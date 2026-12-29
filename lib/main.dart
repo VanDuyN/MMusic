@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:mmusic/common/color_extension.dart';
+import 'package:mmusic/config/app_config.dart';
+import 'package:mmusic/config/configuration_error_app.dart';
 import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/main_tabview/splash_view.dart';
 
@@ -10,6 +12,13 @@ SongHandler _songHandler = SongHandler();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    AppConfig.apiBaseUrl;
+  } on ConfigurationException catch (error) {
+    debugPrint('$error');
+    runApp(ConfigurationErrorApp(message: error.message));
+    return;
+  }
   _songHandler = await AudioService.init(
     builder: () => SongHandler(),
     config: const AudioServiceConfig(

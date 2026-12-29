@@ -1,31 +1,76 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/config/app_config.dart';
+import 'package:mmusic/config/configuration_error_app.dart';
 
 void main() {
   group('resolveBaseUrl', () {
-    test('defaults to the emulator host alias on Android', () {
-      expect(
-        AppConfig.resolveBaseUrl('', TargetPlatform.android),
-        'http://10.0.2.2:3000/',
-      );
-    });
+    String resolve(
+      String value, {
+      bool isRelease = false,
+      TargetPlatform platform = TargetPlatform.android,
+    }) => AppConfig.resolveBaseUrl(
+      value,
+      platform: platform,
+      isRelease: isRelease,
+    );
+    final isRefused = throwsA(isA<ConfigurationException>());
 
-    test('defaults to localhost elsewhere', () {
+    test('debug without a value uses the development machine', () {
+      expect(resolve(''), 'http://10.0.2.2:3000/');
       expect(
-        AppConfig.resolveBaseUrl('', TargetPlatform.iOS),
+        resolve('', platform: TargetPlatform.iOS),
         'http://localhost:3000/',
       );
     });
 
-    test('uses the defined URL and adds the trailing slash once', () {
-      for (final value in ['https://a.test', 'https://a.test/ ']) {
-        expect(
-          AppConfig.resolveBaseUrl(value, TargetPlatform.android),
-          'https://a.test/',
-        );
+    test('debug accepts http', () {
+      expect(resolve('http://192.168.1.20:3000'), 'http://192.168.1.20:3000/');
+    });
+
+    test('release without a value is refused', () {
+      expect(() => resolve('', isRelease: true), isRefused);
+      expect(() => resolve('  ', isRelease: true), isRefused);
+    });
+
+    test('release with http is refused, whatever the case or host', () {
+      for (final value in [
+        'http://api.test',
+        'HTTP://api.test/',
+        'http://localhost:3000/',
+      ]) {
+        expect(() => resolve(value, isRelease: true), isRefused, reason: value);
       }
     });
+
+    test('release with https is accepted', () {
+      expect(
+        resolve('https://api.test/v1', isRelease: true),
+        'https://api.test/v1/',
+      );
+    });
+
+    test('the trailing slash is added exactly once', () {
+      expect(resolve('https://a.test'), 'https://a.test/');
+      expect(resolve(' https://a.test/ '), 'https://a.test/');
+    });
+
+    test('values that are not web addresses are refused in any mode', () {
+      for (final value in [
+        '192.168.1.20:3000',
+        'ftp://a.test',
+        'https://',
+        'abc',
+      ]) {
+        expect(() => resolve(value), isRefused, reason: value);
+      }
+    });
+  });
+
+  testWidgets('a bad configuration is explained on screen', (tester) async {
+    await tester.pumpWidget(const ConfigurationErrorApp(message: 'why'));
+    expect(find.text('Ứng dụng chưa được cấu hình đúng'), findsOneWidget);
+    expect(find.text('why'), findsOneWidget);
   });
 
   group('mediaUrl', () {
