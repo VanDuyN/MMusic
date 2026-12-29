@@ -23,6 +23,8 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- The iPhone app had Flutter's own icon, and both apps opened with a white flash
+  before the black screen.
 - The header of the drawer fits large text and wide screens.
 - The sleep timer button shows when a timer is set.
 - Disabled rows, some icons and the edges of dialogs were black on black.
