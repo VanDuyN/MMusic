@@ -1,0 +1,300 @@
+import 'dart:async';
+
+import 'package:audio_service/audio_service.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mmusic/config/app_config.dart';
+import 'package:mmusic/data/models/song.dart';
+
+/// Plays songs and publishes the state to the UI and the system controls.
+///
+/// The playlist of the [AudioPlayer] is the only source of truth: [queue] and
+/// [mediaItem] are derived from it. A [MediaItem]'s id is the song's id.
+class SongHandler extends BaseAudioHandler with SeekHandler {
+  SongHandler({AudioPlayer? player})
+    : _player = player ?? AudioPlayer(maxSkipsOnError: 3) {
+    _subscriptions = [
+      _player.sequenceStateStream.listen(_onSequenceState),
+      _player.durationStream.listen((_) => _publishCurrentItem()),
+      _player.playbackEventStream.listen((_) => _publishState()),
+      _player.playingStream.listen((_) => _publishState()),
+      _player.processingStateStream
+          .where((state) => state == ProcessingState.completed)
+          .listen((_) => _rewindAtTheEnd()),
+      _player.errorStream.listen((_) => _errors.add(null)),
+    ];
+  }
+
+  final AudioPlayer _player;
+  late final List<StreamSubscription<void>> _subscriptions;
+  final _errors = StreamController<void>.broadcast();
+
+  /// Emits when a song could not be loaded or played.
+  Stream<void> get errors => _errors.stream;
+
+  Stream<Duration> get positionStream => _player.positionStream;
+
+  /// Whether there is a song after or before the current one, taking shuffle
+  /// and repeat into account.
+  bool get hasNext => _player.hasNext;
+  bool get hasPrevious => _player.hasPrevious;
+
+  /// Songs in the order they will be played.
+  List<MediaItem> get playOrder =>
+      _player.sequenceState.effectiveSequence.map(_itemOf).toList();
+
+  /// Plays [songs] starting at [index]. When these songs are the queue already,
+  /// it moves to [index], and leaves the current song alone if it is that one.
+  Future<void> playSongs(List<Song> songs, {int index = 0}) async {
+    if (songs.isEmpty) return;
+    final wanted = songs[index];
+    final playable = songs.where((song) => _urlOf(song) != null).toList();
+    final start = playable.indexOf(wanted);
+    if (start < 0) {
+      _errors.add(null);
+      return;
+    }
+    // An idle player has nothing loaded, for example after an error.
+    if (_isQueue(playable) && _player.processingState != ProcessingState.idle) {
+      if (_player.currentIndex != start) {
+        await _player.seek(Duration.zero, index: start);
+      }
+      return play();
+    }
+    if (await _load(playable, start)) await play();
+  }
+
+  /// Puts [songs] in the queue without playing them.
+  Future<void> prepareSongs(List<Song> songs, {int index = 0}) async {
+    final playable = songs.where((song) => _urlOf(song) != null).toList();
+    if (playable.isEmpty) return;
+    final start = index < songs.length ? playable.indexOf(songs[index]) : 0;
+    await _load(playable, start < 0 ? 0 : start, preload: false);
+  }
+
+  Future<bool> _load(List<Song> songs, int start, {bool preload = true}) async {
+    try {
+      await _player.setAudioSources(
+        songs.map(_sourceOf).toList(),
+        initialIndex: start,
+        preload: preload,
+      );
+      // The previous playlist may have been shuffled.
+      if (_player.shuffleModeEnabled) await _player.shuffle();
+      return true;
+    } on PlayerInterruptedException {
+      return false; // Another song was chosen in the meantime.
+    } on PlayerException {
+      _errors.add(null);
+      // The player moves on to the next song by itself.
+      return start + 1 < songs.length;
+    }
+  }
+
+  /// Plays [song] after the current one.
+  Future<void> playNext(Song song) => _enqueue(song, atEnd: false);
+
+  /// Plays [song] after everything else in the queue.
+  Future<void> addToQueue(Song song) => _enqueue(song, atEnd: true);
+
+  Future<void> _enqueue(Song song, {required bool atEnd}) async {
+    if (_urlOf(song) == null) {
+      _errors.add(null);
+      return;
+    }
+    final current = _player.currentIndex;
+    if (queue.value.isEmpty || current == null) return playSongs([song]);
+    await (atEnd
+        ? _player.addAudioSource(_sourceOf(song))
+        : _player.insertAudioSource(current + 1, _sourceOf(song)));
+  }
+
+  @override
+  Future<void> removeQueueItemAt(int index) async {
+    if (index < 0 || index >= queue.value.length) return;
+    if (queue.value.length == 1) return stop();
+    await _player.removeAudioSourceAt(index);
+  }
+
+  Future<void> moveQueueItem(int from, int to) =>
+      _player.moveAudioSource(from, to);
+
+  @override
+  Future<void> play() async {
+    // Completes only when playback ends.
+    unawaited(_player.play().catchError((Object _) => _errors.add(null)));
+  }
+
+  @override
+  Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
+
+  @override
+  Future<void> skipToNext() => _player.seekToNext();
+
+  /// Goes back to the start of the song first, as music players do.
+  @override
+  Future<void> skipToPrevious() async {
+    if (_player.position > const Duration(seconds: 3) || !hasPrevious) {
+      await _player.seek(Duration.zero);
+    } else {
+      await _player.seekToPrevious();
+    }
+  }
+
+  @override
+  Future<void> skipToQueueItem(int index) async {
+    if (index < 0 || index >= queue.value.length) return;
+    await _player.seek(Duration.zero, index: index);
+    await play();
+  }
+
+  @override
+  Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
+    await _player.setLoopMode(switch (repeatMode) {
+      AudioServiceRepeatMode.none => LoopMode.off,
+      AudioServiceRepeatMode.one => LoopMode.one,
+      AudioServiceRepeatMode.all ||
+      AudioServiceRepeatMode.group => LoopMode.all,
+    });
+    _publishState();
+  }
+
+  @override
+  Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
+    final enabled = shuffleMode != AudioServiceShuffleMode.none;
+    if (enabled) await _player.shuffle();
+    await _player.setShuffleModeEnabled(enabled);
+    _publishState();
+  }
+
+  /// Off, the whole queue, one song, and off again.
+  Future<void> cycleRepeatMode() =>
+      setRepeatMode(switch (playbackState.value.repeatMode) {
+        AudioServiceRepeatMode.none => AudioServiceRepeatMode.all,
+        AudioServiceRepeatMode.all ||
+        AudioServiceRepeatMode.group => AudioServiceRepeatMode.one,
+        AudioServiceRepeatMode.one => AudioServiceRepeatMode.none,
+      });
+
+  Future<void> toggleShuffle() => setShuffleMode(
+    playbackState.value.shuffleMode == AudioServiceShuffleMode.none
+        ? AudioServiceShuffleMode.all
+        : AudioServiceShuffleMode.none,
+  );
+
+  /// Ends playback and empties the queue.
+  @override
+  Future<void> stop() async {
+    await _player.stop();
+    await _player.clearAudioSources();
+    await super.stop();
+  }
+
+  /// The app was swiped away: keep playing, but do not linger when paused.
+  @override
+  Future<void> onTaskRemoved() async {
+    if (!_player.playing) await stop();
+  }
+
+  Future<void> dispose() async {
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    await _errors.close();
+    await _player.dispose();
+  }
+
+  Future<void> _rewindAtTheEnd() async {
+    await _player.pause();
+    final order = _player.effectiveIndices;
+    await _player.seek(Duration.zero, index: order.firstOrNull);
+  }
+
+  bool _isQueue(List<Song> songs) {
+    final items = queue.value;
+    if (items.length != songs.length) return false;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id != songs[i].id) return false;
+    }
+    return true;
+  }
+
+  void _onSequenceState(SequenceState state) {
+    queue.add(state.sequence.map(_itemOf).toList());
+    _publishCurrentItem();
+    _publishState();
+  }
+
+  void _publishCurrentItem() {
+    final source = _player.sequenceState.currentSource;
+    if (source == null) {
+      mediaItem.add(null);
+      return;
+    }
+    mediaItem.add(_itemOf(source).copyWith(duration: source.duration));
+  }
+
+  void _publishState() {
+    final playing = _player.playing;
+    playbackState.add(
+      PlaybackState(
+        controls: [
+          MediaControl.skipToPrevious,
+          if (playing) MediaControl.pause else MediaControl.play,
+          MediaControl.skipToNext,
+        ],
+        systemActions: const {
+          MediaAction.seek,
+          MediaAction.seekForward,
+          MediaAction.seekBackward,
+        },
+        androidCompactActionIndices: const [0, 1, 2],
+        processingState: switch (_player.processingState) {
+          ProcessingState.idle => AudioProcessingState.idle,
+          ProcessingState.loading => AudioProcessingState.loading,
+          ProcessingState.buffering => AudioProcessingState.buffering,
+          ProcessingState.ready => AudioProcessingState.ready,
+          ProcessingState.completed => AudioProcessingState.completed,
+        },
+        playing: playing,
+        updatePosition: _player.position,
+        bufferedPosition: _player.bufferedPosition,
+        speed: _player.speed,
+        queueIndex: _player.currentIndex,
+        repeatMode: switch (_player.loopMode) {
+          LoopMode.off => AudioServiceRepeatMode.none,
+          LoopMode.one => AudioServiceRepeatMode.one,
+          LoopMode.all => AudioServiceRepeatMode.all,
+        },
+        shuffleMode: _player.shuffleModeEnabled
+            ? AudioServiceShuffleMode.all
+            : AudioServiceShuffleMode.none,
+      ),
+    );
+  }
+
+  static String? _urlOf(Song song) => AppConfig.mediaUrl(song.audio);
+
+  static MediaItem _itemOf(IndexedAudioSource source) =>
+      source.tag as MediaItem;
+
+  static AudioSource _sourceOf(Song song) =>
+      AudioSource.uri(Uri.parse(_urlOf(song)!), tag: mediaItemOf(song));
+
+  static MediaItem mediaItemOf(Song song) {
+    final artUrl = AppConfig.mediaUrl(song.image);
+    return MediaItem(
+      id: song.id,
+      title: song.name,
+      artist: song.artistName.isEmpty ? null : song.artistName,
+      artUri: artUrl == null ? null : Uri.tryParse(artUrl),
+      extras: {'lyrics': song.lyrics},
+    );
+  }
+}
+
+extension SongMediaItem on MediaItem {
+  String get lyrics => extras?['lyrics'] as String? ?? '';
+}

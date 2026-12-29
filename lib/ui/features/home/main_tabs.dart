@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:mmusic/common/color_extension.dart';
+import 'package:mmusic/ui/features/home/home_view.dart';
+import 'package:mmusic/ui/features/home/session_notice.dart';
+import 'package:mmusic/ui/features/library/library_view.dart';
+import 'package:mmusic/ui/features/search/search_view.dart';
+
+/// Home, search and library with the bar that switches between them.
+class MainTabs extends StatefulWidget {
+  const MainTabs({super.key});
+
+  @override
+  State<MainTabs> createState() => _MainTabsState();
+}
+
+class _MainTabsState extends State<MainTabs>
+    with SingleTickerProviderStateMixin {
+  late final _controller = TabController(length: 3, vsync: this);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SessionNotice(
+        child: TabBarView(
+          controller: _controller,
+          children: const [HomeView(), SearchView(), LibraryView()],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: TColor.bg,
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black38,
+              blurRadius: 5,
+              offset: Offset(0, -3),
+            ),
+          ],
+        ),
+        child: BottomAppBar(
+          color: Colors.transparent,
+          elevation: 0,
+          child: ListenableBuilder(
+            listenable: _controller,
+            builder: (_, _) => TabBar(
+              controller: _controller,
+              indicatorColor: Colors.transparent,
+              indicatorWeight: 1,
+              labelColor: TColor.primary,
+              labelStyle: const TextStyle(fontSize: 10),
+              unselectedLabelColor: TColor.primaryText28,
+              unselectedLabelStyle: const TextStyle(fontSize: 10),
+              tabs: [
+                _tab(0, 'Trang chủ', 'home_tab'),
+                _tab(1, 'Tìm kiếm', 'search_tab'),
+                _tab(2, 'Thư viện', 'folder_tab'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(int index, String label, String image) {
+    // The coloured images are the ones with the suffix.
+    final suffix = _controller.index == index ? '_un' : '';
+    return Tab(
+      text: label,
+      icon: Image.asset('assets/img/$image$suffix.png', width: 20, height: 20),
+    );
+  }
+}
