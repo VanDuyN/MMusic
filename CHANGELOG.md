@@ -26,6 +26,8 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- A song chosen while another one was still loading was ignored.
+- Next and previous restarted the same song while it was set to repeat.
 - The iPhone app had Flutter's own icon, and both apps opened with a white flash
   before the black screen.
 - The header of the drawer fits large text and wide screens.

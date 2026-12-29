@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
@@ -134,6 +136,77 @@ void main() {
 
     expect(errors, 0);
     expect(player.playing, isFalse);
+  });
+
+  group('while a slow song is loading', () {
+    late Completer<void> slow;
+    setUp(() => slow = player.slowness = Completer());
+
+    test('another song of the list replaces it', () async {
+      final first = handler.playSongs(songs, index: 1);
+      await pumpEventQueue();
+      await handler.playSongs(songs, index: 2);
+      expect(handler.mediaItem.value?.id, '3');
+      expect(player.playing, isTrue);
+
+      slow.complete();
+      await first;
+      expect(player.ids, ['1', '2', '3']);
+      expect(handler.mediaItem.value?.id, '3');
+      expect(errors, 0);
+    });
+
+    test('choosing it again does not start over', () async {
+      final first = handler.playSongs(songs, index: 1);
+      await pumpEventQueue();
+      await handler.playSongs(songs, index: 1);
+      expect(player.loads, 1);
+      slow.complete();
+      await first;
+      expect(player.playing, isTrue);
+    });
+
+    test('next moves on and still plays', () async {
+      final first = handler.playSongs(songs);
+      await pumpEventQueue();
+      await handler.skipToNext();
+      expect(handler.mediaItem.value?.id, '2');
+      expect(player.playing, isTrue);
+      slow.complete();
+      await first;
+    });
+
+    test('next does not start a queue that was only restored', () async {
+      final first = handler.prepareSongs(songs);
+      await pumpEventQueue();
+      await handler.skipToNext();
+      expect(handler.mediaItem.value?.id, '2');
+      expect(player.playing, isFalse);
+      slow.complete();
+      await first;
+    });
+
+    test('pausing keeps it from starting', () async {
+      final first = handler.playSongs(songs);
+      await pumpEventQueue();
+      await handler.pause();
+      slow.complete();
+      await first;
+      expect(player.playing, isFalse);
+    });
+  });
+
+  test('next and previous leave a song that repeats', () async {
+    await handler.playSongs(songs, index: 1);
+    await handler.setRepeatMode(AudioServiceRepeatMode.one);
+
+    await handler.skipToNext();
+    expect(handler.mediaItem.value?.id, '3');
+    expect(handler.hasNext, isFalse);
+    await handler.skipToPrevious();
+    expect(handler.mediaItem.value?.id, '2');
+    await handler.playSongs(songs.take(1).toList());
+    expect(handler.hasNext || handler.hasPrevious, isFalse);
   });
 
   test('previous restarts the song after three seconds', () async {
