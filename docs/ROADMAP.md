@@ -61,7 +61,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Lặp, trộn bài, yêu thích trong trình phát | Nút có mà không chạy | xong, `refactor/playback-and-screens` |
 | Thư viện, tìm kiếm dùng dữ liệu thật | Trước là số giả | xong, `refactor/playback-and-screens` |
 | Xem hàng đợi, menu của bài hát | | xong, `feat/queue-and-song-menu` |
-| Danh sách phát của người dùng | Nút có mà không chạy | chưa làm |
+| Danh sách phát của người dùng | Nút có mà không chạy | xong, `feat/playlists` |
 | Nghe tiếp sau khi mở lại app | | chưa làm |
 | Đổi tên, đổi mật khẩu | | xong, `feat/account-settings` |
 | Xem danh mục khi mất mạng | | chưa làm |

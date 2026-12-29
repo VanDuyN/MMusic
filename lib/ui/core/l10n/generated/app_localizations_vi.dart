@@ -359,4 +359,62 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get moveInQueue => 'Kéo để đổi thứ tự';
+
+  @override
+  String get playlists => 'Danh sách phát';
+
+  @override
+  String get playlistsNeedLogin => 'Đăng nhập để dùng danh sách phát';
+
+  @override
+  String get noPlaylists => 'Bạn chưa có danh sách phát nào';
+
+  @override
+  String get newPlaylist => 'Tạo danh sách phát';
+
+  @override
+  String get playlistName => 'Tên danh sách phát';
+
+  @override
+  String get playlistNameRequired => 'Vui lòng nhập tên danh sách phát';
+
+  @override
+  String get tooManyPlaylists => 'Bạn đã có tối đa số danh sách phát.';
+
+  @override
+  String get playlistFull => 'Danh sách phát này đã đầy.';
+
+  @override
+  String get addToPlaylist => 'Thêm vào danh sách phát';
+
+  @override
+  String addedToPlaylist(String name) {
+    return 'Đã thêm vào $name';
+  }
+
+  @override
+  String get alreadyInPlaylist => 'Đã có trong danh sách này';
+
+  @override
+  String get emptyPlaylist => 'Danh sách phát chưa có bài hát nào';
+
+  @override
+  String get playlistGone => 'Danh sách phát này không còn nữa';
+
+  @override
+  String get removeFromPlaylist => 'Bỏ khỏi danh sách phát';
+
+  @override
+  String get renamePlaylist => 'Đổi tên danh sách phát';
+
+  @override
+  String get deletePlaylist => 'Xoá danh sách phát';
+
+  @override
+  String get deletePlaylistQuestion => 'Xoá danh sách phát?';
+
+  @override
+  String deletePlaylistBody(String name) {
+    return '\"$name\" sẽ bị xoá. Các bài hát vẫn còn trong ứng dụng.';
+  }
 }

@@ -6,7 +6,8 @@ import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
-import 'package:mmusic/ui/features/profile/widgets/rename_dialog.dart';
+import 'package:mmusic/ui/core/widgets/name_dialog.dart';
+import 'package:mmusic/ui/features/profile/view_model/profile_view_model.dart';
 
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
@@ -57,7 +58,14 @@ class ProfileView extends ConsumerWidget {
                     editLabel: context.l10n.changeName,
                     onEdit: () => showDialog<void>(
                       context: context,
-                      builder: (_) => RenameDialog(name: user.name),
+                      builder: (_) => NameDialog(
+                        title: context.l10n.fullName,
+                        initialName: user.name,
+                        emptyMessage: context.l10n.nameRequired,
+                        maxLength: 60,
+                        textCapitalization: TextCapitalization.words,
+                        onSave: ref.read(renameProvider),
+                      ),
                     ),
                   ),
                   _InfoRow(icon: Icons.mail_outline, text: user.email),

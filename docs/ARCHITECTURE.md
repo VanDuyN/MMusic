@@ -103,7 +103,8 @@ a removed package comes back, or when an old folder reappears.
 - `setState` and controllers are only for what a single widget cares about,
   such as whether a password is visible.
 - State that several screens share lives once, in the repository that owns it:
-  the session in `AuthRepository`, favourites in `FavouritesRepository`, the
+  the session in `AuthRepository`, favourites in `FavouritesRepository`,
+  playlists in `PlaylistsRepository`, the
   listening history in `HistoryRepository`. These three are `Notifier`s
   themselves; `CatalogRepository` keeps a cache and has no state to watch.
 - The player's own streams are the truth about playback, because it is also

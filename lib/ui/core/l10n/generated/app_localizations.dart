@@ -781,6 +781,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Kéo để đổi thứ tự'**
   String get moveInQueue;
+
+  /// No description provided for @playlists.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phát'**
+  String get playlists;
+
+  /// No description provided for @playlistsNeedLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để dùng danh sách phát'**
+  String get playlistsNeedLogin;
+
+  /// No description provided for @noPlaylists.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có danh sách phát nào'**
+  String get noPlaylists;
+
+  /// No description provided for @newPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo danh sách phát'**
+  String get newPlaylist;
+
+  /// No description provided for @playlistName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên danh sách phát'**
+  String get playlistName;
+
+  /// No description provided for @playlistNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên danh sách phát'**
+  String get playlistNameRequired;
+
+  /// No description provided for @tooManyPlaylists.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã có tối đa số danh sách phát.'**
+  String get tooManyPlaylists;
+
+  /// No description provided for @playlistFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phát này đã đầy.'**
+  String get playlistFull;
+
+  /// No description provided for @addToPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm vào danh sách phát'**
+  String get addToPlaylist;
+
+  /// No description provided for @addedToPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm vào {name}'**
+  String addedToPlaylist(String name);
+
+  /// No description provided for @alreadyInPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có trong danh sách này'**
+  String get alreadyInPlaylist;
+
+  /// No description provided for @emptyPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phát chưa có bài hát nào'**
+  String get emptyPlaylist;
+
+  /// No description provided for @playlistGone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phát này không còn nữa'**
+  String get playlistGone;
+
+  /// No description provided for @removeFromPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ khỏi danh sách phát'**
+  String get removeFromPlaylist;
+
+  /// No description provided for @renamePlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên danh sách phát'**
+  String get renamePlaylist;
+
+  /// No description provided for @deletePlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá danh sách phát'**
+  String get deletePlaylist;
+
+  /// No description provided for @deletePlaylistQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá danh sách phát?'**
+  String get deletePlaylistQuestion;
+
+  /// No description provided for @deletePlaylistBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'\"{name}\" sẽ bị xoá. Các bài hát vẫn còn trong ứng dụng.'**
+  String deletePlaylistBody(String name);
 }
 
 class _AppLocalizationsDelegate

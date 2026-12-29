@@ -8,6 +8,8 @@ import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/auth/view/register_view.dart';
 import 'package:mmusic/ui/features/notifications/view/notification_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
+import 'package:mmusic/ui/features/playlists/view/playlist_view.dart';
+import 'package:mmusic/ui/features/playlists/view/playlists_view.dart';
 import 'package:mmusic/ui/features/profile/view/profile_view.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
@@ -35,12 +37,16 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// Not a `refreshListenable`: that one also runs on every login, at the moment
 /// the login screen closes itself, and would put the screen back.
 void leavePrivateScreen(GoRouter router) {
-  if (_private.contains(router.state.matchedLocation)) router.refresh();
+  if (_isPrivate(router.state.matchedLocation)) router.refresh();
 }
 
 /// The routes that need a session. Without one they lead to the login screen,
 /// which returns here afterwards.
-const _private = {Routes.profile, Routes.changePassword, Routes.favourites};
+const _private = [Routes.profile, Routes.favourites, Routes.playlists];
+
+/// Also what is below them, such as one playlist.
+bool _isPrivate(String location) =>
+    _private.any((path) => location == path || location.startsWith('$path/'));
 
 /// The route table. Tests replace [home] to start on a single screen.
 GoRouter createRouter({
@@ -50,8 +56,7 @@ GoRouter createRouter({
 }) {
   return GoRouter(
     initialLocation: initialLocation,
-    redirect: (_, state) =>
-        _private.contains(state.matchedLocation) && !isLoggedIn()
+    redirect: (_, state) => _isPrivate(state.matchedLocation) && !isLoggedIn()
         ? Routes.withReturn(Routes.login, state.matchedLocation)
         : null,
     // An address that does not exist, for instance from an old link.
@@ -81,6 +86,17 @@ GoRouter createRouter({
           GoRoute(
             path: 'favourites',
             builder: (_, _) => const FavouriteSongsView(),
+          ),
+          GoRoute(
+            path: 'playlists',
+            builder: (_, _) => const PlaylistsView(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    PlaylistView(id: state.pathParameters['id']!),
+              ),
+            ],
           ),
           _songList('albums', SongListKind.album),
           _songList('artists', SongListKind.artist),

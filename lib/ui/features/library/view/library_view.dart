@@ -115,6 +115,11 @@ class _MyLibrary extends ConsumerWidget {
           label: context.l10n.likedSongs,
           onTap: () => context.go(Routes.favourites),
         ),
+        LibraryAction(
+          icon: Icons.queue_music,
+          label: context.l10n.playlists,
+          onTap: () => context.go(Routes.playlists),
+        ),
         const SizedBox(height: 20),
         Row(
           children: [

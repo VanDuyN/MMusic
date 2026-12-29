@@ -134,5 +134,37 @@
   "addedToQueue": "Đã thêm vào hàng đợi",
   "queue": "Hàng đợi",
   "removeFromQueue": "Bỏ khỏi hàng đợi",
-  "moveInQueue": "Kéo để đổi thứ tự"
+  "moveInQueue": "Kéo để đổi thứ tự",
+  "playlists": "Danh sách phát",
+  "playlistsNeedLogin": "Đăng nhập để dùng danh sách phát",
+  "noPlaylists": "Bạn chưa có danh sách phát nào",
+  "newPlaylist": "Tạo danh sách phát",
+  "playlistName": "Tên danh sách phát",
+  "playlistNameRequired": "Vui lòng nhập tên danh sách phát",
+  "tooManyPlaylists": "Bạn đã có tối đa số danh sách phát.",
+  "playlistFull": "Danh sách phát này đã đầy.",
+  "addToPlaylist": "Thêm vào danh sách phát",
+  "addedToPlaylist": "Đã thêm vào {name}",
+  "@addedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyInPlaylist": "Đã có trong danh sách này",
+  "emptyPlaylist": "Danh sách phát chưa có bài hát nào",
+  "playlistGone": "Danh sách phát này không còn nữa",
+  "removeFromPlaylist": "Bỏ khỏi danh sách phát",
+  "renamePlaylist": "Đổi tên danh sách phát",
+  "deletePlaylist": "Xoá danh sách phát",
+  "deletePlaylistQuestion": "Xoá danh sách phát?",
+  "deletePlaylistBody": "\"{name}\" sẽ bị xoá. Các bài hát vẫn còn trong ứng dụng.",
+  "@deletePlaylistBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

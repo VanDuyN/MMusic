@@ -14,6 +14,8 @@ abstract final class Routes {
   static const profile = '/profile';
   static const changePassword = '/profile/password';
   static const favourites = '/favourites';
+  static const playlists = '/playlists';
+  static String playlist(String id) => '$playlists/${Uri.encodeComponent(id)}';
 
   static String album(String id) => '/albums/${Uri.encodeComponent(id)}';
   static String artist(String id) => '/artists/${Uri.encodeComponent(id)}';

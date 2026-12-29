@@ -372,4 +372,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveInQueue => 'Drag to reorder';
+
+  @override
+  String get playlists => 'Playlists';
+
+  @override
+  String get playlistsNeedLogin => 'Log in to use playlists';
+
+  @override
+  String get noPlaylists => 'You have no playlists yet';
+
+  @override
+  String get newPlaylist => 'New playlist';
+
+  @override
+  String get playlistName => 'Playlist name';
+
+  @override
+  String get playlistNameRequired => 'Please enter a playlist name';
+
+  @override
+  String get tooManyPlaylists => 'You have reached the limit of playlists.';
+
+  @override
+  String get playlistFull => 'This playlist is full.';
+
+  @override
+  String get addToPlaylist => 'Add to playlist';
+
+  @override
+  String addedToPlaylist(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String get alreadyInPlaylist => 'Already in this playlist';
+
+  @override
+  String get emptyPlaylist => 'This playlist has no songs yet';
+
+  @override
+  String get playlistGone => 'This playlist no longer exists';
+
+  @override
+  String get removeFromPlaylist => 'Remove from the playlist';
+
+  @override
+  String get renamePlaylist => 'Rename playlist';
+
+  @override
+  String get deletePlaylist => 'Delete playlist';
+
+  @override
+  String get deletePlaylistQuestion => 'Delete this playlist?';
+
+  @override
+  String deletePlaylistBody(String name) {
+    return '\"$name\" will be deleted. Its songs stay in the app.';
+  }
 }

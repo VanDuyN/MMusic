@@ -1,0 +1,218 @@
+import 'package:dio/dio.dart' show ResponseBody;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
+import 'package:mmusic/ui/features/auth/view/login_view.dart';
+import 'package:mmusic/ui/features/library/view/library_view.dart';
+import 'package:mmusic/ui/features/playlists/view/playlists_view.dart';
+
+import '../support/fake_backend.dart';
+import '../support/pump_app.dart';
+import '../support/sample_catalogue.dart';
+
+const _email = 'an@example.com';
+const _song = Song(id: 's2', name: 'Đêm Trăng', audio: 'audio/s2.mp3');
+
+/// Playlists that remember what was done to them, like the server's.
+class _Playlists {
+  final items = <Map<String, dynamic>>[
+    {
+      '_id': 'p1',
+      'name': 'Chạy bộ',
+      'songs': ['s3', 's1'],
+    },
+  ];
+
+  Map<String, Handler> get handlers => {
+    'getAllPlaylist': (_) => json({'status': true, 'success': items}),
+    'createPlaylist': (request) {
+      final made = {
+        '_id': 'p${items.length + 1}',
+        'name': bodyOf(request)['name'],
+        'songs': <String>[],
+      };
+      items.insert(0, made);
+      return json({'status': true, 'success': made}, status: 201);
+    },
+    'renamePlaylist': (request) =>
+        _change(request.data, (p, body) => p['name'] = body['name']),
+    'addSongToPlaylist': (request) => _change(
+      request.data,
+      (p, body) => (p['songs'] as List).add(body['songId']),
+    ),
+    'removeSongFromPlaylist': (request) => _change(
+      request.data,
+      (p, body) => (p['songs'] as List).remove(body['songId']),
+    ),
+    'deletePlaylist': (request) {
+      items.removeWhere((p) => p['_id'] == bodyOf(request)['id']);
+      return json({'status': true});
+    },
+  };
+
+  ResponseBody _change(
+    Object? data,
+    void Function(Map<String, dynamic> playlist, Map<String, dynamic> body)
+    change,
+  ) {
+    final body = data! as Map<String, dynamic>;
+    final playlist = items.firstWhere((p) => p['_id'] == body['id']);
+    change(playlist, body);
+    return json({'status': true, 'success': playlist});
+  }
+}
+
+void main() {
+  Future<TestApp> open(
+    WidgetTester tester,
+    Widget view, {
+    bool isLoggedIn = true,
+    Map<String, Handler> handlers = const {},
+  }) async {
+    final app = TestApp(
+      FakeBackend({
+        ...catalogueHandlers(),
+        'getDataUser': (_) => json({
+          'status': true,
+          'data': {'email': _email, 'name': 'An', 'image': ''},
+        }),
+        'getAllFavourite': (_) => json({'status': true, 'success': <Object>[]}),
+        ..._Playlists().handlers,
+        ...handlers,
+      }),
+      token: isLoggedIn ? fakeToken(_email) : null,
+    );
+    if (isLoggedIn) await tester.runAsync(app.auth.restore);
+    await app.open(tester, view);
+    await settleAnswers(tester);
+    return app;
+  }
+
+  Future<TestApp> openPlaylist(WidgetTester tester) async {
+    final app = await open(tester, const PlaylistsView());
+    await tapAndSettle(tester, find.text('Chạy bộ'));
+    return app;
+  }
+
+  testWidgets('the library leads to the playlists', (tester) async {
+    await open(tester, const Scaffold(body: LibraryView()));
+    await tapAndSettle(tester, find.text('Danh sách phát'));
+    expect(find.byType(PlaylistsView), findsOneWidget);
+    expect(find.text('2 bài hát'), findsOneWidget);
+  });
+
+  testWidgets('a playlist is made', (tester) async {
+    await open(tester, const PlaylistsView());
+    await tapAndSettle(tester, find.byTooltip('Tạo danh sách phát'));
+    await tapAndSettle(tester, find.text('Lưu'));
+    expect(find.text('Vui lòng nhập tên danh sách phát'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'Học bài');
+    await tapAndSettle(tester, find.text('Lưu'));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Học bài'), findsOneWidget);
+    expect(find.text('0 bài hát'), findsOneWidget);
+  });
+
+  testWidgets('the limit of playlists is explained', (tester) async {
+    await open(
+      tester,
+      const PlaylistsView(),
+      handlers: {'createPlaylist': (_) => json({}, status: 409)},
+    );
+    await tapAndSettle(tester, find.byTooltip('Tạo danh sách phát'));
+    await tester.enterText(find.byType(TextFormField), 'Học bài');
+    await tapAndSettle(tester, find.text('Lưu'));
+    expect(find.text('Bạn đã có tối đa số danh sách phát.'), findsOneWidget);
+  });
+
+  testWidgets('a playlist plays in its own order', (tester) async {
+    final app = await openPlaylist(tester);
+    expect(find.byType(SongTile), findsNWidgets(2));
+    await tapAndSettle(tester, find.text('Có Chàng Trai'));
+    expect(app.player.ids, ['s3', 's1']);
+    expect(app.songHandler.mediaItem.value?.id, 's1');
+  });
+
+  testWidgets('a song is taken out', (tester) async {
+    await openPlaylist(tester);
+    await tapAndSettle(tester, find.byTooltip('Bỏ khỏi danh sách phát').first);
+    expect(find.text('Mưa Rào'), findsNothing);
+    await tapAndSettle(tester, find.byTooltip('Bỏ khỏi danh sách phát').first);
+    expect(find.text('Danh sách phát chưa có bài hát nào'), findsOneWidget);
+  });
+
+  testWidgets('a playlist is renamed', (tester) async {
+    await openPlaylist(tester);
+    await tapAndSettle(tester, find.byTooltip('Đổi tên danh sách phát'));
+    await tester.enterText(find.byType(TextFormField), 'Đi bộ');
+    await tapAndSettle(tester, find.text('Lưu'));
+    expect(find.text('Đi bộ'), findsOneWidget);
+  });
+
+  testWidgets('a playlist is deleted only after asking', (tester) async {
+    await openPlaylist(tester);
+    await tapAndSettle(tester, find.byTooltip('Xoá danh sách phát'));
+    await tapAndSettle(tester, find.text('Huỷ'));
+    expect(find.byType(SongTile), findsNWidgets(2));
+
+    await tapAndSettle(tester, find.byTooltip('Xoá danh sách phát'));
+    await tapAndSettle(tester, find.widgetWithText(TextButton, 'Xoá'));
+    expect(find.byType(PlaylistsView), findsOneWidget);
+    expect(find.text('Bạn chưa có danh sách phát nào'), findsOneWidget);
+  });
+
+  group('the menu of a song', () {
+    Future<TestApp> openPicker(
+      WidgetTester tester, {
+      bool isLoggedIn = true,
+      Map<String, Handler> handlers = const {},
+    }) async {
+      final app = await open(
+        tester,
+        Scaffold(
+          body: SongTile(song: _song, onTap: () {}),
+        ),
+        isLoggedIn: isLoggedIn,
+        handlers: handlers,
+      );
+      await tapAndSettle(tester, find.byTooltip('Tùy chọn'));
+      await tapAndSettle(tester, find.text('Thêm vào danh sách phát'));
+      return app;
+    }
+
+    testWidgets('adds it to a playlist', (tester) async {
+      final app = await openPicker(tester);
+      await tapAndSettle(tester, find.text('Chạy bộ'));
+      expect(bodyOf(app.backend.requests.last), {
+        'email': _email,
+        'id': 'p1',
+        'songId': 's2',
+      });
+      expect(find.text('Đã thêm vào Chạy bộ'), findsOneWidget);
+    });
+
+    testWidgets('makes a playlist for it', (tester) async {
+      await openPicker(tester);
+      await tapAndSettle(tester, find.text('Tạo danh sách phát'));
+      await tester.enterText(find.byType(TextFormField), 'Học bài');
+      await tapAndSettle(tester, find.text('Lưu'));
+      expect(find.text('Đã thêm vào Học bài'), findsOneWidget);
+    });
+
+    testWidgets('says when the playlist is full', (tester) async {
+      await openPicker(
+        tester,
+        handlers: {'addSongToPlaylist': (_) => json({}, status: 409)},
+      );
+      await tapAndSettle(tester, find.text('Chạy bộ'));
+      expect(find.text('Danh sách phát này đã đầy.'), findsOneWidget);
+    });
+
+    testWidgets('leads to the login screen first', (tester) async {
+      await openPicker(tester, isLoggedIn: false);
+      expect(find.byType(LoginView), findsOneWidget);
+    });
+  });
+}
