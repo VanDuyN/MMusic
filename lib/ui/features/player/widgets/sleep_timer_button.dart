@@ -13,7 +13,6 @@ class SleepTimerButton extends ConsumerWidget {
     final isOn = ref.watch(sleepTimerViewModelProvider) != null;
     return IconButton(
       tooltip: context.l10n.sleepTimer,
-      isSelected: isOn,
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: AppColors.darkGray,
@@ -21,8 +20,7 @@ class SleepTimerButton extends ConsumerWidget {
         useSafeArea: true,
         builder: (_) => const _SleepTimerMenu(),
       ),
-      icon: const Icon(Icons.bedtime_outlined),
-      selectedIcon: const Icon(Icons.bedtime),
+      icon: Icon(isOn ? Icons.bedtime : Icons.bedtime_outlined),
     );
   }
 }
