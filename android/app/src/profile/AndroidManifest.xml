@@ -5,4 +5,6 @@
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- The development API is plain HTTP. Release builds keep the Android default, HTTPS only. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>
