@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 
 import '../support/fake_backend.dart';
+import '../support/memory_response_cache.dart';
 
 ResponseBody list(List<Object?> items) =>
     json({'status': true, 'success': items});
@@ -21,6 +23,25 @@ Map<String, Object?> song(String id, [List<String> artists = const ['a1']]) => {
   'idCastegory': ['c1'],
 };
 
+final everything = <String, Handler>{
+  'getAllArist': artists,
+  'getAllCategory': (_) => list([
+    {'_id': 'c1', 'name': 'Pop'},
+  ]),
+  'getAllAlbum': (_) => list([
+    {
+      '_id': 'b1',
+      'name': 'Album',
+      'idAtrist': 'a1',
+      'song': ['2', '1'],
+    },
+  ]),
+  'getAllSong': (_) => list([
+    song('1'),
+    song('2', ['a2']),
+  ]),
+};
+
 void main() {
   test('fills in the names of all artists with one artist request', () async {
     final backend = FakeBackend({
@@ -31,25 +52,25 @@ void main() {
         song('3', ['unknown']),
       ]),
     });
-    final songs = await CatalogRepository(backend.api).songs();
+    final songs = await CatalogRepository(
+      backend.api,
+      MemoryResponseCache(),
+    ).songs();
     expect(songs.map((s) => s.artistName), ['An, Bình', 'An', '']);
     expect(backend.calls('getAllArist'), 1);
   });
 
-  test('shares and keeps a list until it is invalidated', () async {
+  test('shares and keeps a list', () async {
     final backend = FakeBackend({'getAllArist': artists});
-    final catalog = CatalogRepository(backend.api);
+    final catalog = CatalogRepository(backend.api, MemoryResponseCache());
     await Future.wait([catalog.artists(), catalog.artists()]);
     await catalog.artists();
     expect(backend.calls('getAllArist'), 1);
-    catalog.invalidate();
-    await catalog.artists();
-    expect(backend.calls('getAllArist'), 2);
   });
 
   test('retries after a failure instead of keeping it', () async {
     final backend = FakeBackend({'getAllArist': (_) => json({}, status: 500)});
-    final catalog = CatalogRepository(backend.api);
+    final catalog = CatalogRepository(backend.api, MemoryResponseCache());
     await expectLater(catalog.artists(), throwsA(isA<ApiException>()));
     backend.handlers['getAllArist'] = artists;
     expect(await catalog.artists(), hasLength(2));
@@ -60,7 +81,10 @@ void main() {
       'getAllArist': (_) => json({}, status: 500),
       'getAllSong': (_) => list([song('1')]),
     });
-    final songs = await CatalogRepository(backend.api).songs();
+    final songs = await CatalogRepository(
+      backend.api,
+      MemoryResponseCache(),
+    ).songs();
     expect(songs.single.artistName, '');
   });
 
@@ -72,7 +96,10 @@ void main() {
         {'_id': 'a1'},
       ]),
     });
-    final result = await CatalogRepository(backend.api).artists();
+    final result = await CatalogRepository(
+      backend.api,
+      MemoryResponseCache(),
+    ).artists();
     expect(result.single.id, 'a1');
     expect(result.single.name, '');
   });
@@ -84,11 +111,111 @@ void main() {
         'getAllArist': artists,
         'getSongByIds': (_) => list([song('1'), song('2')]),
       });
-      final catalog = CatalogRepository(backend.api);
+      final catalog = CatalogRepository(backend.api, MemoryResponseCache());
       final songs = await catalog.songsByIds(['2', 'gone', '1']);
       expect(songs.map((s) => s.id), ['2', '1']);
       expect(await catalog.songsByIds([]), isEmpty);
       expect(backend.calls('getSongByIds'), 1);
     },
   );
+
+  group('refresh', () {
+    test('replaces the lists', () async {
+      final backend = FakeBackend(everything);
+      final catalog = CatalogRepository(backend.api, MemoryResponseCache());
+      expect(await catalog.songs(), hasLength(2));
+      backend.handlers['getAllSong'] = (_) => list([song('9')]);
+      await catalog.refresh();
+      expect((await catalog.songs()).single.id, '9');
+    });
+
+    test('keeps the old lists and throws when it fails', () async {
+      final backend = FakeBackend(everything);
+      final catalog = CatalogRepository(backend.api, MemoryResponseCache());
+      final before = await catalog.all();
+      backend.handlers['getAllSong'] = offline;
+      await expectLater(catalog.refresh(), throwsA(isA<ApiException>()));
+      expect((await catalog.all()).songs, same(before.songs));
+      expect(catalog.usesSavedCopy, isFalse);
+    });
+  });
+
+  group('without the server', () {
+    late FakeBackend backend;
+    late CatalogRepository catalog;
+
+    // The app was used once, and is started again.
+    setUp(() async {
+      final saved = MemoryResponseCache();
+      backend = FakeBackend(everything);
+      await CatalogRepository(backend.api, saved).all();
+      backend.handlers
+        ..['getSongByIdArtist'] = offline
+        ..['getSongByIdCategory'] = offline
+        ..['getSongByIds'] = offline
+        ..updateAll((_, _) => offline);
+      catalog = CatalogRepository(backend.api, saved);
+    });
+
+    test('shows the saved lists', () async {
+      final all = await catalog.all();
+      expect(all.songs.map((s) => s.artistName), ['An', 'Bình']);
+      expect(all.albums.single.songIds, ['2', '1']);
+      expect(all.categories.single.id, 'c1');
+      expect(catalog.usesSavedCopy, isTrue);
+    });
+
+    test('picks the songs asked for from the saved ones', () async {
+      Future<List<String>> ids(Future<List<Song>> songs) async => [
+        for (final song in await songs) song.id,
+      ];
+      expect(await ids(catalog.songsByArtist('a2')), ['2']);
+      expect(await ids(catalog.songsByCategory('c1')), ['1', '2']);
+      expect(await ids(catalog.songsByIds(['2', 'gone', '1'])), ['2', '1']);
+    });
+
+    test('uses the server again after a refresh', () async {
+      await catalog.all();
+      await expectLater(catalog.refresh(), throwsA(isA<ApiException>()));
+      expect(catalog.usesSavedCopy, isTrue);
+      backend.handlers.addAll(everything);
+      await catalog.refresh();
+      expect(catalog.usesSavedCopy, isFalse);
+    });
+
+    test('reports the failure when nothing was saved', () async {
+      final empty = CatalogRepository(backend.api, MemoryResponseCache());
+      final failure = throwsA(
+        isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.network),
+      );
+      await expectLater(empty.all(), failure);
+      await expectLater(empty.songsByArtist('a1'), failure);
+    });
+  });
+
+  test('a refusal is not hidden behind the saved lists', () async {
+    final saved = MemoryResponseCache();
+    final backend = FakeBackend(everything);
+    await CatalogRepository(backend.api, saved).all();
+    backend.handlers.updateAll(
+      (_, _) =>
+          (_) => json({}, status: 404),
+    );
+    final catalog = CatalogRepository(backend.api, saved);
+    await expectLater(catalog.songs(), throwsA(isA<ApiException>()));
+    await expectLater(
+      catalog.songsByArtist('a1'),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
+  test('does not save an answer it cannot use', () async {
+    final saved = MemoryResponseCache();
+    final backend = FakeBackend({
+      'getAllArist': (_) => json({'status': true}),
+    });
+    final catalog = CatalogRepository(backend.api, saved);
+    await expectLater(catalog.artists(), throwsA(isA<ApiException>()));
+    expect(saved.bodies, isEmpty);
+  });
 }

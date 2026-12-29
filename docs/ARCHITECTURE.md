@@ -44,6 +44,7 @@ State management:
 | Models | `freezed`, `json_serializable` | immutability, equality and JSON without handwritten code |
 | Token | `flutter_secure_storage` | Keychain and Keystore instead of plain preferences |
 | Small local data | `shared_preferences` | a list of ids and one cached JSON document do not need a database |
+| Saved answers | JSON files, `path_provider` | the four catalogue lists are read whole; there is nothing to query |
 | Images | `cached_network_image` | covers survive restarts and scroll smoothly |
 | Text | `flutter_localizations`, ARB files | Vietnamese and English |
 | Logs | `logging` | levels; a release build keeps only unhandled failures |
@@ -125,6 +126,9 @@ Typed exceptions, one way:
 1. A service throws `ApiException` with a `kind` (network, timeout,
    unauthorised…). Nothing else leaves the HTTP client.
 2. A repository lets it through. It never turns a failure into an empty list.
+   `CatalogRepository` falls back to the lists saved on the device when the
+   server cannot be reached, and says so in `usesSavedCopy`; asking again by
+   hand always reports the failure.
 3. The view model's `AsyncValue` carries it.
 4. The view shows `describeError(error)`, the one place that maps a kind to
    text. Text from the server is not shown.

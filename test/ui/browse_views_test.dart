@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
@@ -7,6 +8,7 @@ import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
+import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';
@@ -232,12 +234,28 @@ void main() {
     });
   });
 
+  testWidgets('without the server, the saved catalogue shows', (tester) async {
+    final app = TestApp(FakeBackend({}));
+    // What an earlier run of the app has left behind.
+    await tester.runAsync(() async {
+      final online = FakeBackend(catalogueHandlers());
+      await CatalogRepository(online.api, app.cache).all();
+    });
+    for (final path in catalogueHandlers().keys) {
+      app.backend.handlers[path] = offline;
+    }
+    await app.open(tester, const MainTabs());
+    await tester.pumpAndSettle();
+    expect(find.text('Album Mùa Hè'), findsWidgets);
+    expect(find.textContaining('Đang hiện danh mục đã lưu'), findsOneWidget);
+  });
+
   testWidgets('fit a small phone with large text', (tester) async {
     final app = await open(tester, const Scaffold());
     final songs = await tester.runAsync(app.catalog.songs);
     await app.songHandler.playSongs(songs!);
     // Loaded outside the test's clock, so the screens have to ask again.
-    app.catalog.invalidate();
+    app.container.invalidate(catalogRepositoryProvider);
     tester.view.physicalSize = const Size(320, 568);
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

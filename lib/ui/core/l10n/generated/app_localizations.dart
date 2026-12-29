@@ -889,6 +889,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'\"{name}\" sẽ bị xoá. Các bài hát vẫn còn trong ứng dụng.'**
   String deletePlaylistBody(String name);
+
+  /// No description provided for @savedCatalogue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được máy chủ. Đang hiện danh mục đã lưu.'**
+  String get savedCatalogue;
 }
 
 class _AppLocalizationsDelegate

@@ -15,8 +15,16 @@ class CatalogueViewModel extends AsyncNotifier<Catalogue> {
   /// Asks the server again. What was loaded before stays when it fails, and the
   /// error is thrown so the screen can mention it.
   Future<void> refresh() async {
-    ref.read(catalogRepositoryProvider).invalidate();
+    await ref.read(catalogRepositoryProvider).refresh();
     ref.invalidateSelf();
     await future;
   }
 }
+
+/// Whether the catalogue on screen is the copy saved on the device, because
+/// the server could not be reached.
+final catalogueIsSavedProvider = Provider<bool>((ref) {
+  final catalogue = ref.watch(catalogueViewModelProvider);
+  return catalogue.hasValue &&
+      ref.watch(catalogRepositoryProvider).usesSavedCopy;
+});

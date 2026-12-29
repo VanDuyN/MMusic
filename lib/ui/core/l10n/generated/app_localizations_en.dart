@@ -430,4 +430,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String deletePlaylistBody(String name) {
     return '\"$name\" will be deleted. Its songs stay in the app.';
   }
+
+  @override
+  String get savedCatalogue =>
+      'The server cannot be reached. Showing the saved catalogue.';
 }

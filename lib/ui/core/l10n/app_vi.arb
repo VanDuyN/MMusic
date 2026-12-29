@@ -166,5 +166,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "savedCatalogue": "Không kết nối được máy chủ. Đang hiện danh mục đã lưu."
 }

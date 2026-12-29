@@ -75,6 +75,8 @@ class PlaybackMemory {
     if (last == null) return;
     try {
       final songs = await _catalog.songsByIds(last.songIds);
+      // The songs are known, but they cannot be loaded now either.
+      if (_catalog.usesSavedCopy) return;
       // The user may have chosen something else in the meantime.
       if (_isDisposed || _handler.queue.value.isNotEmpty) return;
       // Songs that are gone from the server move the others forward.

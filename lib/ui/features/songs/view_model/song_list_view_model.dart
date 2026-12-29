@@ -40,6 +40,8 @@ class SongListViewModel extends AsyncNotifier<List<Song>> {
 
   /// Asks the server again; throws when that fails and keeps the old songs.
   Future<void> refresh() async {
+    // An album's songs and the header come from the catalogue.
+    await ref.read(catalogueViewModelProvider.notifier).refresh();
     ref.invalidateSelf();
     await future;
   }
