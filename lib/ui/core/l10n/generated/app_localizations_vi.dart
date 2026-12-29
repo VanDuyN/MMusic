@@ -450,4 +450,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get turnOffSleepTimer => 'Bỏ hẹn giờ';
+
+  @override
+  String get deleteAccount => 'Xóa tài khoản';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tài khoản, bài hát yêu thích và danh sách phát của bạn sẽ bị xóa vĩnh viễn, không khôi phục được.';
+
+  @override
+  String get accountDeleted => 'Đã xóa tài khoản.';
+
+  @override
+  String get wrongPassword => 'Mật khẩu không đúng.';
 }

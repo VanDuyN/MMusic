@@ -139,5 +139,9 @@
   "sleepTimer": "Sleep timer",
   "afterMinutes": "After {minutes} minutes",
   "musicStopsAt": "Music stops at {time}",
-  "turnOffSleepTimer": "Turn off the timer"
+  "turnOffSleepTimer": "Turn off the timer",
+  "deleteAccount": "Delete account",
+  "deleteAccountWarning": "Your account, favourites and playlists will be deleted for good. This cannot be undone.",
+  "accountDeleted": "Your account was deleted.",
+  "wrongPassword": "The password is wrong."
 }

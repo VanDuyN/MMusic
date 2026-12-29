@@ -163,6 +163,23 @@ void main() {
       expect(app.read(authRepositoryProvider).isLoggedIn, isTrue);
     },
   );
+
+  test('deletes the account, after asking for the password', () async {
+    const current = '$password-2';
+    await expectLater(
+      auth().deleteAccount(password: password),
+      _fails(ApiErrorKind.rejected),
+    );
+    expect(app.read(authRepositoryProvider).isLoggedIn, isTrue);
+
+    await auth().deleteAccount(password: current);
+    expect(app.read(authRepositoryProvider).isLoggedIn, isFalse);
+    expect(store.token, isNull);
+    await expectLater(
+      auth().login(email: email, password: current),
+      _fails(ApiErrorKind.unauthorized),
+    );
+  });
 }
 
 Matcher _fails(ApiErrorKind kind) =>

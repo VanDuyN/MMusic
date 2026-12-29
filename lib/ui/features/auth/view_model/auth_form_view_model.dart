@@ -49,6 +49,10 @@ class AuthFormViewModel extends Notifier<bool> {
     required String next,
   }) => _whileBusy(() => _auth.changePassword(current: current, next: next));
 
+  /// Throws an [ApiException] when the account is still there.
+  Future<void> deleteAccount({required String password}) =>
+      _whileBusy(() => _auth.deleteAccount(password: password));
+
   static bool isWrongPassword(ApiException error) => error.statusCode == 403;
 
   Future<T> _whileBusy<T>(Future<T> Function() action) async {

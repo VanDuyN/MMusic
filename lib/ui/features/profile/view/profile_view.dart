@@ -75,6 +75,12 @@ class ProfileView extends ConsumerWidget {
                     editLabel: context.l10n.changePassword,
                     onEdit: () => context.go(Routes.changePassword),
                   ),
+                  _InfoRow(
+                    icon: Icons.delete_outline,
+                    text: context.l10n.deleteAccount,
+                    editLabel: context.l10n.deleteAccount,
+                    onEdit: () => context.go(Routes.deleteAccount),
+                  ),
                 ],
               ),
             ),
