@@ -19,6 +19,11 @@ class FavouritesRepository extends Notifier<Favourites> {
   String? _email;
   final Set<String> _pending = {};
 
+  /// What was added (true) or removed since the current load was asked for: its
+  /// answer may have been written before these.
+  final Map<String, bool> _changes = {};
+  int _loads = 0;
+
   ApiClient get _api => ref.read(apiClientProvider);
 
   @override
@@ -26,6 +31,7 @@ class FavouritesRepository extends Notifier<Favourites> {
     // Only another account starts this over, not a refreshed profile.
     _email = ref.watch(authRepositoryProvider.select((s) => s.user?.email));
     _pending.clear();
+    _changes.clear();
     if (_email == null) return const Favourites();
     // The state cannot be changed while it is being built.
     scheduleMicrotask(() {
@@ -37,17 +43,22 @@ class FavouritesRepository extends Notifier<Favourites> {
   Future<void> load() async {
     final email = _email;
     if (email == null) return;
+    final load = ++_loads;
+    // Only the newest answer counts, should two be on their way.
+    bool isOutdated() => _isStale(email) || load != _loads;
     state = state.copyWith(isLoading: true, error: null);
+    _changes.removeWhere((id, _) => !_pending.contains(id));
     try {
       final body = await _api.post('getAllFavourite', {
         'email': email,
       }, idempotent: true);
       final ids = body['success'];
       if (ids is! List) throw const ApiException(ApiErrorKind.badResponse);
-      if (_isStale(email)) return;
-      state = Favourites(ids: [for (final id in ids) '$id']);
+      if (isOutdated()) return;
+      state = Favourites(ids: [for (final id in ids) '$id'], isLoaded: true);
+      _changes.forEach((id, added) => _apply(id, add: added));
     } on ApiException catch (error) {
-      if (_isStale(email)) return;
+      if (isOutdated()) return;
       state = state.copyWith(isLoading: false, error: error);
     }
   }
@@ -62,13 +73,19 @@ class FavouritesRepository extends Notifier<Favourites> {
 
     final adding = !state.contains(songId);
     _apply(songId, add: adding);
+    _changes[songId] = adding;
     try {
       await _api.post(adding ? 'addFavourite' : 'deleteFavourite', {
         'id': songId,
         'email': email,
       });
+      // The server answers again, so what could not be loaded can be now.
+      if (!_isStale(email) && state.error != null) unawaited(load());
     } on ApiException {
-      if (!_isStale(email)) _apply(songId, add: !adding);
+      if (!_isStale(email)) {
+        _changes.remove(songId);
+        _apply(songId, add: !adding);
+      }
       rethrow;
     } finally {
       _pending.remove(songId);

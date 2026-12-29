@@ -91,4 +91,57 @@ void main() {
     expect(favourites().error, isA<ApiException>());
     expect(favourites().isLoading, isFalse);
   });
+
+  test('a list on its way does not undo a change', () async {
+    await logIn();
+    final answer = Completer<ResponseBody>();
+    backend.handlers['getAllFavourite'] = (_) => answer.future;
+    final loading = repository.load();
+    await repository.toggle('3');
+    await repository.toggle('2');
+    answer.complete(
+      json({
+        'status': true,
+        'success': ['2', '1'],
+      }),
+    );
+    await loading;
+    expect(favourites().ids, ['3', '1']);
+    // The next list is the truth again.
+    backend.handlers['getAllFavourite'] = (_) => json({
+      'status': true,
+      'success': ['1'],
+    });
+    await repository.load();
+    expect(favourites().ids, ['1']);
+  });
+
+  test('a refused change does not come back with the list', () async {
+    await logIn();
+    final answer = Completer<ResponseBody>();
+    backend.handlers['getAllFavourite'] = (_) => answer.future;
+    backend.handlers['addFavourite'] = (_) => json({}, status: 500);
+    final loading = repository.load();
+    await expectLater(repository.toggle('3'), throwsA(isA<ApiException>()));
+    answer.complete(
+      json({
+        'status': true,
+        'success': ['1'],
+      }),
+    );
+    await loading;
+    expect(favourites().ids, ['1']);
+  });
+
+  test('a change after a failed load brings the whole list', () async {
+    final list = backend.handlers['getAllFavourite']!;
+    backend.handlers['getAllFavourite'] = (_) => json({}, status: 500);
+    await logIn();
+    expect(favourites().isLoaded, isFalse);
+    backend.handlers['getAllFavourite'] = list;
+    await repository.toggle('3');
+    await pumpEventQueue();
+    expect(favourites().ids, ['3', '2', '1']);
+    expect(favourites().isLoaded, isTrue);
+  });
 }
