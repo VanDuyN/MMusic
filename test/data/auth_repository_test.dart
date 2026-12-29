@@ -120,4 +120,35 @@ void main() {
     expect(store.token, isNull);
     expect(session().expired, isTrue);
   });
+
+  group('logout', () {
+    Future<(AuthRepository, Session Function(), FakeBackend)> loggedIn(
+      Handler logout,
+    ) async {
+      final backend = FakeBackend({'getDataUser': profile, 'logout': logout});
+      final (auth, session, _) = create(backend, token: fakeToken(email));
+      await auth.restore();
+      return (auth, session, backend);
+    }
+
+    test('ends the session on the server with its own token', () async {
+      final (auth, _, backend) = await loggedIn((_) => json({'status': true}));
+      final token = backend.api.token;
+      await auth.logout();
+      expect(backend.requests.last.path, 'logout');
+      expect(backend.requests.last.headers['Authorization'], 'Bearer $token');
+      expect(backend.api.token, isNull);
+    });
+
+    test('is done here even if the server refuses or is away', () async {
+      for (final answer in <Handler>[
+        (_) => json({'status': false}, status: 401),
+        offline,
+      ]) {
+        final (auth, session, _) = await loggedIn(answer);
+        await auth.logout();
+        expect(session(), const Session());
+      }
+    });
+  });
 }

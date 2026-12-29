@@ -7,7 +7,7 @@ final authFormViewModelProvider =
       AuthFormViewModel.new,
     );
 
-/// Sends the login and register forms. The state is whether a request is under
+/// Sends the login, register and password forms. The state is whether a request is under
 /// way.
 class AuthFormViewModel extends Notifier<bool> {
   AuthRepository get _auth => ref.read(authRepositoryProvider.notifier);
@@ -41,6 +41,15 @@ class AuthFormViewModel extends Notifier<bool> {
       return false;
     }
   });
+
+  /// Throws an [ApiException] when the password was not changed;
+  /// [isWrongPassword] tells whether the current one was mistyped.
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => _whileBusy(() => _auth.changePassword(current: current, next: next));
+
+  static bool isWrongPassword(ApiException error) => error.statusCode == 403;
 
   Future<T> _whileBusy<T>(Future<T> Function() action) async {
     state = true;

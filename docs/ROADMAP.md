@@ -63,7 +63,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Xem hàng đợi, menu của bài hát | | chưa làm |
 | Danh sách phát của người dùng | Nút có mà không chạy | chưa làm |
 | Nghe tiếp sau khi mở lại app | | chưa làm |
-| Đổi tên, đổi mật khẩu | | chưa làm |
+| Đổi tên, đổi mật khẩu | | xong, `feat/account-settings` |
 | Xem danh mục khi mất mạng | | chưa làm |
 | Tải bài về máy | | chưa làm, cần quyết về bản quyền và dung lượng |
 | Thông báo đẩy | | chưa làm, cần dự án Firebase |

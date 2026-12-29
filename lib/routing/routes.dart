@@ -12,6 +12,7 @@ abstract final class Routes {
   /// For a logged-in user. Open these with `go`: only then does the router
   /// lead away from them when the session ends.
   static const profile = '/profile';
+  static const changePassword = '/profile/password';
   static const favourites = '/favourites';
 
   static String album(String id) => '/albums/${Uri.encodeComponent(id)}';

@@ -313,4 +313,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get category => 'Thể loại';
+
+  @override
+  String get save => 'Lưu';
+
+  @override
+  String get changeName => 'Đổi tên';
+
+  @override
+  String get changePassword => 'Đổi mật khẩu';
+
+  @override
+  String get currentPassword => 'Mật khẩu hiện tại';
+
+  @override
+  String get newPassword => 'Mật khẩu mới';
+
+  @override
+  String get wrongCurrentPassword => 'Mật khẩu hiện tại không đúng.';
+
+  @override
+  String get passwordChanged =>
+      'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.';
 }

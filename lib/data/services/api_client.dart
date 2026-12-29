@@ -51,16 +51,21 @@ class ApiClient {
       _send(path, Options(method: 'GET', extra: RetryInterceptor.allowed));
 
   /// Set [idempotent] when sending the request twice does no harm, which lets
-  /// it be retried. The API uses POST for some reads as well.
+  /// it be retried. The API uses POST for some reads as well. With [token] the
+  /// request speaks for that session instead of the current one.
   Future<Map<String, dynamic>> post(
     String path,
     Map<String, dynamic> body, {
     bool idempotent = false,
+    String? token,
   }) => _send(
     path,
     Options(
       method: 'POST',
-      extra: idempotent ? RetryInterceptor.allowed : null,
+      extra: {
+        if (idempotent) ...RetryInterceptor.allowed,
+        SessionInterceptor.ownToken: ?token,
+      },
     ),
     body,
   );
