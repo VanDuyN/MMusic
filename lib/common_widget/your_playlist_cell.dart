@@ -4,7 +4,6 @@ import 'package:mmusic/api/api.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/list_song/list_song_album.dart';
-import 'package:mmusic/view/play_list/play_list_view.dart';
 import 'package:mmusic/view_model/album_model.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
 import 'package:mmusic/view_model/song_model.dart';
