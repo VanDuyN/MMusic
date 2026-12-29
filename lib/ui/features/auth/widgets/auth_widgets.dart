@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 
 /// Where to go once logged in: [from], or back to the screen below.
@@ -126,7 +127,9 @@ class _AuthTextFieldState extends State<AuthTextField> {
           icon: Icon(widget.icon, color: faded),
           suffixIcon: widget.isPassword
               ? IconButton(
-                  tooltip: _isObscured ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                  tooltip: _isObscured
+                      ? context.l10n.showPassword
+                      : context.l10n.hidePassword,
                   icon: Icon(
                     _isObscured ? Icons.visibility : Icons.visibility_off,
                     color: faded,

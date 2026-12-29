@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
@@ -16,10 +17,10 @@ class ProfileView extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const BackButton(color: AppColors.lightGray),
-        title: const FittedBox(
+        title: FittedBox(
           child: Text(
-            'Thông tin cá nhân',
-            style: TextStyle(
+            context.l10n.profile,
+            style: const TextStyle(
               color: AppColors.accent,
               fontSize: 27,
               fontWeight: FontWeight.w900,
@@ -29,10 +30,10 @@ class ProfileView extends ConsumerWidget {
       ),
       // The session can end while this screen is open.
       body: user == null
-          ? const Center(
+          ? Center(
               child: Text(
-                'Bạn chưa đăng nhập',
-                style: TextStyle(color: AppColors.lightGray),
+                context.l10n.notLoggedIn,
+                style: const TextStyle(color: AppColors.lightGray),
               ),
             )
           : SingleChildScrollView(

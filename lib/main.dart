@@ -14,6 +14,7 @@ import 'package:mmusic/config/startup_error_app.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/preferences.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _log = Logger('main');
@@ -29,7 +30,7 @@ Future<void> main() async {
     _log.severe('Unusable configuration', error);
     runApp(
       StartupErrorApp(
-        title: 'Ứng dụng chưa được cấu hình đúng',
+        title: _startupTexts().startupMisconfigured,
         message: error.message,
       ),
     );
@@ -37,13 +38,21 @@ Future<void> main() async {
     _log.severe('Start failed', error, stack);
     // Better than staying on an empty screen.
     runApp(
-      const StartupErrorApp(
-        title: 'Không khởi động được ứng dụng',
-        message: 'Hãy đóng hẳn ứng dụng rồi mở lại.',
+      StartupErrorApp(
+        title: _startupTexts().startupFailed,
+        message: _startupTexts().startupFailedHint,
       ),
     );
   }
 }
+
+/// The error screen is shown without the app around it that picks the language.
+AppLocalizations _startupTexts() => lookupAppLocalizations(
+  basicLocaleListResolution(
+    WidgetsBinding.instance.platformDispatcher.locales,
+    AppLocalizations.supportedLocales,
+  ),
+);
 
 Future<void> _start() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

@@ -5,7 +5,7 @@ MMusic uses MVVM on top of repositories and services, as in Flutter's
 Riverpod holding the state and wiring the parts together. State flows up, user
 actions flow down.
 
-> This is the target. [ROADMAP.md](ROADMAP.md) says which parts have landed.
+What the app does not do yet is in [ROADMAP.md](ROADMAP.md).
 
 ```text
 View ──actions──▶ ViewModel ──calls──▶ Repository ──▶ Service ──▶ HTTP, disk
@@ -47,7 +47,7 @@ State management:
 | Images | `cached_network_image` | covers survive restarts and scroll smoothly |
 | Text | `flutter_localizations`, ARB files | Vietnamese and English |
 | Logs | `logging` | levels; a release build keeps only unhandled failures |
-| Tests | `flutter_test`, `mocktail`, `ProviderContainer.test` | |
+| Tests | `flutter_test` with hand-written fakes, `ProviderContainer.test` | |
 
 Riverpod's code generator is not used: the providers are short, and generated
 providers would add a step without removing much code.
@@ -60,14 +60,13 @@ lib/
   app.dart          MaterialApp.router: theme, languages, router
   config/           settings given at build time
   routing/          the route table and the sign-in redirect
-  l10n/             ARB files
   audio/            the queue and playback
   data/
     models/         immutable classes with fromJson
     services/       HTTP client, token storage
     repositories/   the source of truth for one kind of data
   ui/
-    core/           shared: theme/ widgets/ view_models/ utils/
+    core/           shared: l10n/ (ARB files) theme/ widgets/ view_models/ utils/
     features/<feature>/
       view/         whole screens
       view_model/   their state and actions
@@ -161,7 +160,8 @@ For example, comments on a song:
 2. `CommentsRepository` and its provider, with a test.
 3. `ui/features/comments/view_model/comments_view_model.dart`, with a test of
    loading, failure and each action.
-4. `ui/features/comments/view/comments_view.dart`; texts go in `l10n/*.arb`.
+4. `ui/features/comments/view/comments_view.dart`; texts go in
+   `ui/core/l10n/*.arb`, read with `context.l10n`.
 5. An address in `routing/routes.dart` and its screen in `routing/app_router.dart`.
    Screens navigate with `context.push(Routes.x)`. A screen that needs a session
    goes into `_private` there and is opened with `context.go`, so that the router

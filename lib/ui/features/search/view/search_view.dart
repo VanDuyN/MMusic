@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
@@ -56,9 +57,9 @@ class _SearchViewState extends ConsumerState<SearchView>
           padding: const EdgeInsets.only(left: 10),
           child: Image.asset('assets/img/logo_app.png'),
         ),
-        title: const Text(
-          'Tìm kiếm',
-          style: TextStyle(
+        title: Text(
+          context.l10n.search,
+          style: const TextStyle(
             color: AppColors.primary,
             fontSize: 27,
             fontWeight: FontWeight.w700,
@@ -124,12 +125,12 @@ class _SearchField extends StatelessWidget {
             builder: (_, value, _) => value.text.isEmpty
                 ? const SizedBox.shrink()
                 : IconButton(
-                    tooltip: 'Xoá nội dung tìm kiếm',
+                    tooltip: context.l10n.clearSearch,
                     onPressed: controller.clear,
                     icon: Icon(Icons.clear, color: hintColor),
                   ),
           ),
-          hintText: 'Nhập tên bài hát hoặc tên ca sĩ',
+          hintText: context.l10n.searchHint,
           hintStyle: TextStyle(color: hintColor, fontSize: 13),
         ),
       ),
@@ -145,7 +146,7 @@ class _Browse extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categories = catalogue.categories;
-    if (categories.isEmpty) return const EmptyText('Chưa có thể loại nào');
+    if (categories.isEmpty) return EmptyText(context.l10n.noCategories);
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -172,25 +173,25 @@ class _Results extends ConsumerWidget {
         categories.isEmpty &&
         albums.isEmpty &&
         songs.isEmpty) {
-      return const EmptyText('Không tìm thấy kết quả nào');
+      return EmptyText(context.l10n.noResults);
     }
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         if (songs.isNotEmpty) ...[
-          const _Heading('Bài hát'),
+          _Heading(context.l10n.songs),
           _songList(ref, songs),
         ],
         if (artists.isNotEmpty) ...[
-          const _Heading('Nghệ sĩ'),
+          _Heading(context.l10n.artists),
           _list(artists.length, (index) => ArtistTile(artists[index])),
         ],
         if (albums.isNotEmpty) ...[
-          const _Heading('Album'),
+          _Heading(context.l10n.albums),
           _list(albums.length, (index) => AlbumTile(albums[index])),
         ],
         if (categories.isNotEmpty) ...[
-          const _Heading('Thể loại'),
+          _Heading(context.l10n.categories),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             sliver: SliverGrid.builder(

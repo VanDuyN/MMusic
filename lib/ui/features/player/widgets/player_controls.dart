@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/play_pause_button.dart';
@@ -23,9 +24,9 @@ class PlayerControls extends ConsumerWidget {
         children: [
           IconButton(
             tooltip: switch (repeat) {
-              AudioServiceRepeatMode.none => 'Lặp lại: tắt',
-              AudioServiceRepeatMode.one => 'Lặp lại: một bài',
-              _ => 'Lặp lại: tất cả',
+              AudioServiceRepeatMode.none => context.l10n.repeatOff,
+              AudioServiceRepeatMode.one => context.l10n.repeatOne,
+              _ => context.l10n.repeatAll,
             },
             onPressed: viewModel.cycleRepeatMode,
             icon: Icon(
@@ -38,22 +39,22 @@ class PlayerControls extends ConsumerWidget {
             ),
           ),
           _SkipButton(
-            tooltip: 'Bài trước',
+            tooltip: context.l10n.previousSong,
             icon: Icons.skip_previous,
             isActive: playback.hasPrevious,
             onPressed: viewModel.skipToPrevious,
           ),
           const PlayPauseButton(size: 56),
           _SkipButton(
-            tooltip: 'Bài tiếp theo',
+            tooltip: context.l10n.nextSong,
             icon: Icons.skip_next,
             isActive: playback.hasNext,
             onPressed: viewModel.skipToNext,
           ),
           IconButton(
             tooltip: isShuffled
-                ? 'Phát ngẫu nhiên: bật'
-                : 'Phát ngẫu nhiên: tắt',
+                ? context.l10n.shuffleOn
+                : context.l10n.shuffleOff,
             onPressed: viewModel.toggleShuffle,
             icon: Image.asset(
               'assets/img/shuffle.png',

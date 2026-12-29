@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 
@@ -8,9 +9,9 @@ class NotificationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PageScaffold(
-      title: 'Thông báo',
-      body: EmptyText('Chưa có thông báo nào'),
+    return PageScaffold(
+      title: context.l10n.notifications,
+      body: EmptyText(context.l10n.noNotifications),
     );
   }
 }

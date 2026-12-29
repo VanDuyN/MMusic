@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
@@ -16,13 +17,13 @@ class FavouriteSongsView extends ConsumerWidget {
     final value = ref.watch(favouriteSongsProvider);
     final reload = ref.read(reloadFavouriteSongsProvider);
     return PageScaffold(
-      title: 'Bài hát yêu thích',
+      title: context.l10n.favouriteSongs,
       body: value == null
-          ? const EmptyText('Đăng nhập để xem bài hát yêu thích')
+          ? EmptyText(context.l10n.favouritesNeedLogin)
           : LoaderView(
               value: value,
               onRetry: reload,
-              emptyText: 'Không có bài hát yêu thích nào',
+              emptyText: context.l10n.noFavourites,
               builder: (context, songs) => RefreshIndicator(
                 onRefresh: reload,
                 child: ListView.builder(

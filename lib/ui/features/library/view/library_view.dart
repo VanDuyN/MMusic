@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
@@ -30,9 +31,9 @@ class LibraryView extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 5),
             child: Image.asset('assets/img/logo_app.png'),
           ),
-          title: const Text(
-            'Thư viện của bạn',
-            style: TextStyle(
+          title: Text(
+            context.l10n.yourLibrary,
+            style: const TextStyle(
               color: AppColors.accent,
               fontSize: 27,
               fontWeight: FontWeight.w900,
@@ -42,7 +43,7 @@ class LibraryView extends ConsumerWidget {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _tabBar(),
+            _tabBar(context),
             Expanded(
               child: TabBarView(
                 children: [
@@ -75,7 +76,7 @@ class LibraryView extends ConsumerWidget {
     );
   }
 
-  Widget _tabBar() {
+  Widget _tabBar(BuildContext context) {
     const style = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
     return SizedBox(
       height: kToolbarHeight,
@@ -90,10 +91,10 @@ class LibraryView extends ConsumerWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.primary, width: 2),
         ),
-        tabs: const [
-          Tab(text: 'Thư viện'),
-          Tab(text: 'Nghệ sĩ'),
-          Tab(text: 'Albums'),
+        tabs: [
+          Tab(text: context.l10n.library),
+          Tab(text: context.l10n.artists),
+          Tab(text: context.l10n.albums),
         ],
       ),
     );
@@ -111,7 +112,7 @@ class _MyLibrary extends ConsumerWidget {
       children: [
         LibraryAction(
           icon: Icons.favorite_border,
-          label: 'Bài hát bạn yêu thích',
+          label: context.l10n.likedSongs,
           onTap: () => context.go(Routes.favourites),
         ),
         const SizedBox(height: 20),
@@ -119,10 +120,10 @@ class _MyLibrary extends ConsumerWidget {
           children: [
             Image.asset('assets/img/sort.png', width: 17, height: 13),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Danh sách nghe gần đây',
-                style: TextStyle(
+                context.l10n.recentlyPlayed,
+                style: const TextStyle(
                   color: AppColors.sectionTitle,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -134,7 +135,7 @@ class _MyLibrary extends ConsumerWidget {
         LoaderView(
           value: ref.watch(recentSongsProvider),
           onRetry: () => ref.invalidate(catalogueViewModelProvider),
-          emptyText: 'Bài hát bạn nghe sẽ hiện ở đây',
+          emptyText: context.l10n.noHistory,
           builder: (context, songs) => Column(
             children: [
               for (final (index, song) in songs.indexed)

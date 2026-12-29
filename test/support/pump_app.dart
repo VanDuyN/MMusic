@@ -10,6 +10,7 @@ import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/preferences.dart';
 import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,9 +21,11 @@ import 'test_container.dart';
 
 /// The real app on top of a [FakeBackend] and a [FakeAudioPlayer].
 class TestApp {
-  TestApp(this.backend, {String? token}) : store = MemorySessionStore(token);
+  TestApp(this.backend, {String? token, this.locale = const Locale('vi')})
+    : store = MemorySessionStore(token);
 
   final FakeBackend backend;
+  final Locale locale;
   final MemorySessionStore store;
   final player = FakeAudioPlayer();
   late final songHandler = SongHandler(player: player);
@@ -56,6 +59,9 @@ class TestApp {
   Widget wrap(Widget home) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (_, child) => PlaybackErrorNotice(child: child!),
       routerConfig: _router(home),
     ),

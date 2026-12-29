@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
@@ -63,18 +64,18 @@ class HomeView extends ConsumerWidget {
       backgroundColor: AppColors.primary30,
       elevation: 0,
       leading: const _ProfileButton(),
-      title: const Column(
+      title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Chào mừng quay trở lại !!!',
-            style: TextStyle(
+            context.l10n.welcomeBack,
+            style: const TextStyle(
               color: AppColors.text,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
-          Text(
+          const Text(
             'mmusic',
             style: TextStyle(
               color: AppColors.text60,
@@ -86,12 +87,12 @@ class HomeView extends ConsumerWidget {
       ),
       actions: [
         IconButton(
-          tooltip: 'Thông báo',
+          tooltip: context.l10n.notifications,
           onPressed: () => context.push<void>(Routes.notifications),
           icon: Image.asset('assets/img/bell_tab.png', width: 25, height: 25),
         ),
         IconButton(
-          tooltip: 'Cài đặt',
+          tooltip: context.l10n.settings,
           onPressed: () => context.push<void>(Routes.settings),
           icon: Image.asset(
             'assets/img/setting_tab.png',
@@ -114,7 +115,7 @@ class _ProfileButton extends ConsumerWidget {
       sessionViewModelProvider.select((session) => session.user?.image ?? ''),
     );
     return IconButton(
-      tooltip: 'Mở menu',
+      tooltip: context.l10n.openMenu,
       onPressed: () => Scaffold.of(context).openDrawer(),
       icon: CircleAvatar(
         radius: 49,
@@ -141,10 +142,10 @@ class _Sections extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: 25),
       children: [
-        const SectionTitle('Album nghe nhiều'),
+        SectionTitle(context.l10n.topAlbums),
         const SizedBox(height: 5),
         if (albums.isEmpty)
-          const EmptyText('Chưa có album nào')
+          EmptyText(context.l10n.noAlbums)
         else
           GridView.builder(
             shrinkWrap: true,
@@ -160,23 +161,23 @@ class _Sections extends ConsumerWidget {
             itemBuilder: (_, index) => AlbumCard(albums[index]),
           ),
         const SizedBox(height: 20),
-        const SectionTitle('Thể loại đề xuất'),
+        SectionTitle(context.l10n.suggestedCategories),
         _Row(
           name: 'categories',
           height: 200,
-          emptyText: 'Chưa có thể loại nào',
+          emptyText: context.l10n.noCategories,
           children: [
             for (final category in catalogue.categories.take(10))
               CategoryCover(category),
           ],
         ),
         const SizedBox(height: 20),
-        const SectionTitle('Dành cho bạn'),
+        SectionTitle(context.l10n.forYou),
         const SizedBox(height: 10),
         _Row(
           name: 'songs',
           height: 250,
-          emptyText: 'Chưa có bài hát nào',
+          emptyText: context.l10n.noSongs,
           children: [
             for (final (index, song) in songs.indexed)
               SongCard(
@@ -190,13 +191,13 @@ class _Sections extends ConsumerWidget {
               ),
           ],
         ),
-        const SectionTitle('Nghệ sĩ'),
+        SectionTitle(context.l10n.artists),
         const SizedBox(height: 10),
         _Row(
           name: 'artists',
           height: 210,
           padding: const EdgeInsets.only(left: 20),
-          emptyText: 'Chưa có nghệ sĩ nào',
+          emptyText: context.l10n.noArtists,
           children: [
             for (final artist in catalogue.artists.take(10)) ArtistCard(artist),
           ],

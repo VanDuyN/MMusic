@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_form_view_model.dart';
-import 'package:mmusic/ui/features/auth/view_model/auth_validators.dart';
+import 'package:mmusic/ui/features/auth/widgets/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
 
 /// Closes itself after a successful login, or goes on to [from].
@@ -52,8 +53,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
       showNotice(
         context,
         error.kind == ApiErrorKind.unauthorized
-            ? 'Email hoặc mật khẩu không đúng.'
-            : describeError(error),
+            ? context.l10n.wrongCredentials
+            : describeError(context, error),
       );
     }
   }
@@ -61,23 +62,24 @@ class _LoginViewState extends ConsumerState<LoginView> {
   @override
   Widget build(BuildContext context) {
     return AuthPage(
-      title: 'Đăng nhập',
+      title: context.l10n.logIn,
       formKey: _formKey,
       children: [
         AuthTextField(
-          label: 'Email',
+          label: context.l10n.email,
           icon: Icons.email_outlined,
           controller: _email,
-          validator: validateEmail,
+          validator: (value) => validateEmail(context.l10n, value),
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
         ),
         AuthTextField(
-          label: 'Mật khẩu',
+          label: context.l10n.password,
           icon: Icons.lock_outline,
           controller: _password,
-          validator: (value) =>
-              value == null || value.isEmpty ? 'Vui lòng nhập mật khẩu' : null,
+          validator: (value) => value == null || value.isEmpty
+              ? context.l10n.passwordRequired
+              : null,
           isPassword: true,
           autofillHints: const [AutofillHints.password],
           onSubmitted: _submit,
@@ -86,7 +88,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           value: _remember,
           onChanged: (value) => setState(() => _remember = value ?? false),
           title: Text(
-            'Ghi nhớ đăng nhập',
+            context.l10n.rememberMe,
             style: TextStyle(
               color: AppColors.lightGray.withValues(alpha: 0.7),
               fontWeight: FontWeight.w500,
@@ -100,13 +102,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
           dense: true,
         ),
         AuthSubmitButton(
-          label: 'Đăng nhập',
+          label: context.l10n.logIn,
           isBusy: ref.watch(authFormViewModelProvider),
           onPressed: _submit,
         ),
         AuthSwitchLink(
-          question: 'Bạn chưa có tài khoản?',
-          action: 'Đăng ký ngay',
+          question: context.l10n.noAccountQuestion,
+          action: context.l10n.registerNow,
           onTap: () => context.pushReplacement(
             Routes.withReturn(Routes.register, widget.from),
           ),

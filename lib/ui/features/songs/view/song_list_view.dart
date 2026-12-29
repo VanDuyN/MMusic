@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
@@ -22,9 +23,9 @@ class SongListView extends ConsumerWidget {
     final songs = value.value ?? const [];
     return PageScaffold(
       title: switch (listKey.kind) {
-        SongListKind.album => 'Album',
-        SongListKind.artist => 'Nghệ sĩ',
-        SongListKind.category => 'Thể loại',
+        SongListKind.album => context.l10n.album,
+        SongListKind.artist => context.l10n.artist,
+        SongListKind.category => context.l10n.category,
       },
       body: RefreshIndicator(
         onRefresh: () =>
@@ -42,7 +43,7 @@ class SongListView extends ConsumerWidget {
                 child: LoaderView(
                   value: value,
                   onRetry: () => ref.invalidate(provider),
-                  emptyText: 'Chưa có bài hát nào',
+                  emptyText: context.l10n.noSongs,
                   builder: (_, _) => const SizedBox.shrink(),
                 ),
               )

@@ -2,6 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
@@ -24,7 +25,7 @@ class PlayerView extends ConsumerWidget {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Quay lại',
+          tooltip: context.l10n.back,
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
@@ -38,7 +39,7 @@ class PlayerView extends ConsumerWidget {
         ),
       ),
       body: song == null
-          ? const EmptyText('Chưa có bài hát nào đang phát')
+          ? EmptyText(context.l10n.nothingPlaying)
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -114,11 +115,11 @@ class _Lyrics extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 30),
+            Padding(
+              padding: const EdgeInsets.only(left: 30),
               child: Text(
-                'Lời',
-                style: TextStyle(
+                context.l10n.lyrics,
+                style: const TextStyle(
                   color: AppColors.text60,
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
@@ -144,9 +145,7 @@ class _Lyrics extends StatelessWidget {
             borderRadius: BorderRadius.circular(25),
           ),
           child: Text(
-            song.lyrics.trim().isEmpty
-                ? 'Bài hát này chưa có lời'
-                : song.lyrics,
+            song.lyrics.trim().isEmpty ? context.l10n.noLyrics : song.lyrics,
             style: const TextStyle(
               color: AppColors.text,
               fontWeight: FontWeight.w600,

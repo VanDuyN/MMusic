@@ -1,0 +1,8 @@
+arb-dir: lib/ui/core/l10n
+template-arb-file: app_vi.arb
+output-dir: lib/ui/core/l10n/generated
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# English for a phone set to neither language.
+preferred-supported-locales: [en, vi]
+format: true
