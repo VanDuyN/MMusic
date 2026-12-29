@@ -18,6 +18,9 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   Object? failWith;
   int loads = 0;
 
+  /// Holds back the next [setAudioSources], like a slow network.
+  Completer<void>? slowness;
+
   /// The order given with the last playlist, kept up to date like the real
   /// player does.
   ShuffleOrder? shuffleOrder;
@@ -61,19 +64,6 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   List<int> get effectiveIndices => shuffleModeEnabled
       ? shuffleIndices
       : [for (var i = 0; i < _sources.length; i++) i];
-
-  int? _neighbour(int step) {
-    if (_index == null || _sources.isEmpty) return null;
-    final order = effectiveIndices;
-    final at = order.indexOf(_index!) + step;
-    if (loopMode == LoopMode.all) return order[at % order.length];
-    return at < 0 || at >= order.length ? null : order[at];
-  }
-
-  @override
-  bool get hasNext => _neighbour(1) != null;
-  @override
-  bool get hasPrevious => _neighbour(-1) != null;
 
   @override
   SequenceState get sequenceState => SequenceState(
@@ -121,7 +111,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
     Duration? initialPosition,
     ShuffleOrder? shuffleOrder,
   }) async {
-    loads++;
+    final load = ++loads;
     this.shuffleOrder = shuffleOrder?..insert(0, audioSources.length);
     _sources = audioSources.cast<IndexedAudioSource>().toList();
     // The real player announces the new playlist with the old index first.
@@ -129,6 +119,12 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
     _index = initialIndex ?? 0;
     position = initialPosition ?? Duration.zero;
     _changed();
+    if (slowness case final slow?) {
+      slowness = null;
+      setProcessingState(ProcessingState.loading);
+      await slow.future;
+      if (load != loads) throw PlayerInterruptedException('newer');
+    }
     final failure = failWith;
     failWith = null;
     if (failure != null) {
@@ -162,20 +158,11 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
 
   @override
   Future<void> seek(Duration? position, {int? index}) async {
+    if (processingState == ProcessingState.loading) return;
     this.position = position ?? Duration.zero;
     if (index != null) _index = index;
     _positions.add(this.position);
     _changed();
-  }
-
-  @override
-  Future<void> seekToNext() async {
-    if (hasNext) await seek(Duration.zero, index: _neighbour(1));
-  }
-
-  @override
-  Future<void> seekToPrevious() async {
-    if (hasPrevious) await seek(Duration.zero, index: _neighbour(-1));
   }
 
   @override

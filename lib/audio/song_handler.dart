@@ -47,8 +47,19 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
 
   /// Whether there is a song after or before the current one, taking shuffle
   /// and repeat into account.
-  bool get hasNext => _player.hasNext;
-  bool get hasPrevious => _player.hasPrevious;
+  bool get hasNext => _neighbour(1) != null;
+  bool get hasPrevious => _neighbour(-1) != null;
+
+  /// Index of the song [step] places further in the play order. The player's
+  /// own answer is the current song itself while that repeats.
+  int? _neighbour(int step) {
+    final order = _player.effectiveIndices;
+    final at = order.indexOf(currentIndex ?? -1);
+    if (at < 0) return null;
+    final to = at + step;
+    if (_player.loopMode == LoopMode.all) return order[to % order.length];
+    return to < 0 || to >= order.length ? null : order[to];
+  }
 
   /// Indices in [queue], in the order they will be played.
   List<int> get playOrder => _player.effectiveIndices;
@@ -66,6 +77,9 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   /// would announce, and add to the history, a song that nobody chose.
   IndexedAudioSource? _starting;
 
+  /// Whether to play once the playlist being loaded is ready.
+  bool _playWhenLoaded = false;
+
   /// Plays [songs] starting at [index]. When these songs are the queue already,
   /// it moves to [index], and leaves the current song alone if it is that one.
   Future<void> playSongs(List<Song> songs, {int index = 0}) async {
@@ -78,12 +92,24 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     final start = _playableBefore(songs, index);
     // An idle player has nothing loaded, for example after an error.
     if (_isQueue(playable) && _player.processingState != ProcessingState.idle) {
-      if (_player.currentIndex != start) {
-        await _player.seek(Duration.zero, index: start);
-      }
-      return play();
+      return currentIndex == start ? play() : _moveTo(start, thenPlay: true);
     }
-    if (await _load(playable, start)) await play();
+    await _load(playable.map(_sourceOf).toList(), start, thenPlay: true);
+  }
+
+  Future<void> _moveTo(int index, {bool thenPlay = false}) async {
+    if (_player.processingState == ProcessingState.loading) {
+      // The player ignores a seek until the first song has loaded, which can
+      // take long on a slow network. Loading again replaces that one.
+      final sources = [
+        for (final source
+            in _player.sequenceState.sequence.cast<UriAudioSource>())
+          AudioSource.uri(source.uri, tag: source.tag),
+      ];
+      return _load(sources, index, thenPlay: thenPlay || _playWhenLoaded);
+    }
+    await _player.seek(Duration.zero, index: index);
+    if (thenPlay) await play();
   }
 
   /// Puts [songs] in the queue, ready to continue at [position] of the song at
@@ -98,9 +124,10 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     final start = _playableBefore(songs, index);
     // Loaded right away: only then does the player know its song and position.
     await _load(
-      playable,
+      playable.map(_sourceOf).toList(),
       start < playable.length ? start : 0,
       position: position,
+      thenPlay: false,
     );
   }
 
@@ -108,12 +135,13 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   static int _playableBefore(List<Song> songs, int index) =>
       songs.take(index).where((song) => _urlOf(song) != null).length;
 
-  Future<bool> _load(
-    List<Song> songs,
+  Future<void> _load(
+    List<IndexedAudioSource> sources,
     int start, {
+    required bool thenPlay,
     Duration position = Duration.zero,
   }) async {
-    final sources = songs.map(_sourceOf).toList();
+    _playWhenLoaded = thenPlay;
     final starting = _starting = sources[start];
     try {
       await _player.setAudioSources(
@@ -124,14 +152,15 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
       );
       // The previous playlist may have been shuffled.
       if (_player.shuffleModeEnabled) await _player.shuffle();
-      return true;
     } on PlayerInterruptedException {
-      return false; // Another song was chosen in the meantime.
+      return; // Another song was chosen in the meantime.
     } on PlayerException {
       _errors.add(null);
       // The player moves on to the next song by itself.
-      return start + 1 < songs.length ||
-          (_player.loopMode == LoopMode.all && songs.length > 1);
+      final canGoOn =
+          start + 1 < sources.length ||
+          (_player.loopMode == LoopMode.all && sources.length > 1);
+      if (!canGoOn) _playWhenLoaded = false;
     } finally {
       // Unless a newer playlist is being loaded by now.
       if (identical(_starting, starting)) {
@@ -139,6 +168,10 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
         _publishCurrentItem();
         _publishState();
       }
+    }
+    if (_playWhenLoaded) {
+      _playWhenLoaded = false;
+      await play();
     }
   }
 
@@ -155,7 +188,7 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
       _errors.add(null);
       return false;
     }
-    final current = _player.currentIndex;
+    final current = currentIndex;
     if (queue.value.isEmpty || current == null) {
       await playSongs([song]);
       return true;
@@ -187,29 +220,34 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> pause() => _player.pause();
+  Future<void> pause() {
+    _playWhenLoaded = false;
+    return _player.pause();
+  }
 
   @override
   Future<void> seek(Duration position) => _player.seek(position);
 
   @override
-  Future<void> skipToNext() => _player.seekToNext();
+  Future<void> skipToNext() async {
+    if (_neighbour(1) case final next?) await _moveTo(next);
+  }
 
   /// Goes back to the start of the song first, as music players do.
   @override
   Future<void> skipToPrevious() async {
-    if (_player.position > const Duration(seconds: 3) || !hasPrevious) {
+    final previous = _neighbour(-1);
+    if (_player.position > const Duration(seconds: 3) || previous == null) {
       await _player.seek(Duration.zero);
     } else {
-      await _player.seekToPrevious();
+      await _moveTo(previous);
     }
   }
 
   @override
   Future<void> skipToQueueItem(int index) async {
     if (index < 0 || index >= queue.value.length) return;
-    await _player.seek(Duration.zero, index: index);
-    await play();
+    await _moveTo(index, thenPlay: true);
   }
 
   @override
@@ -249,6 +287,7 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   /// Ends playback and empties the queue.
   @override
   Future<void> stop() async {
+    _playWhenLoaded = false;
     await _player.stop();
     await _player.clearAudioSources();
     await super.stop();
