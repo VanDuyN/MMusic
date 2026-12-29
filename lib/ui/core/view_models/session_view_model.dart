@@ -13,6 +13,10 @@ class SessionViewModel extends Notifier<Session> {
 
   Future<void> logout() => ref.read(authRepositoryProvider.notifier).logout();
 
+  /// Call when the user comes back to the app.
+  Future<void> keepAlive() =>
+      ref.read(authRepositoryProvider.notifier).renewIfOld();
+
   /// Call once the user has been told that the session ended.
   void acknowledgeExpiry() =>
       ref.read(authRepositoryProvider.notifier).acknowledgeExpiry();

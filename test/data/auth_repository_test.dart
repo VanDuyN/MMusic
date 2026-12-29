@@ -181,6 +181,24 @@ void main() {
       expect(session().isLoggedIn, isFalse);
     });
 
+    test('also works later, and stores only what was stored', () async {
+      final backend = FakeBackend({
+        'login': (_) => json({'status': true, 'token': old}),
+        'getDataUser': profile,
+        'renewToken': renew,
+      });
+      for (final remember in [true, false]) {
+        final (auth, _, store) = create(backend);
+        await auth.renewIfOld();
+        await auth.login(email: email, password: 'x', remember: remember);
+        await auth.renewIfOld();
+        expect(backend.api.token, renewed);
+        expect(store.token, remember ? renewed : isNull);
+        backend.api.token = null;
+      }
+      expect(backend.calls('renewToken'), 2);
+    });
+
     test('is not tried after the server refused the token', () async {
       final backend = FakeBackend({
         'getDataUser': (_) => json({'status': false}, status: 401),
