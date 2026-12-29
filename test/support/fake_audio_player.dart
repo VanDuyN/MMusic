@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:mmusic/data/models/song.dart';
 
 /// Keeps a playlist like the real player, without sound. Streams deliver
 /// synchronously.
@@ -29,7 +29,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   int? _index;
 
   List<String> get ids => [
-    for (final source in _sources) (source.tag as MediaItem).id,
+    for (final source in _sources) (source.tag as Song).id,
   ];
 
   /// Like the player does once it has read the file of the current song.

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mmusic/audio/queue_shuffle_order.dart';
@@ -63,6 +64,9 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
 
   /// Indices in [queue], in the order they will be played.
   List<int> get playOrder => _player.effectiveIndices;
+
+  /// Emits when the queue, its play order or the current song changes.
+  Stream<void> get playOrderStream => _player.sequenceStateStream;
 
   /// Index in [queue] of the current song.
   int? get currentIndex {
@@ -322,8 +326,16 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     return true;
   }
 
+  /// What [queue] was last made from.
+  List<IndexedAudioSource> _queued = const [];
+
   void _onSequenceState(SequenceState state) {
-    queue.add(state.sequence.map(_itemOf).toList());
+    // This also runs for every new song, and each update of the queue sends all
+    // of it to the system.
+    if (!listEquals(state.sequence, _queued)) {
+      _queued = [...state.sequence];
+      queue.add(_queued.map(_itemOf).toList());
+    }
     _publishCurrentItem();
     _publishState();
   }
@@ -338,7 +350,12 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
       mediaItem.add(null);
       return;
     }
-    mediaItem.add(_itemOf(source).copyWith(duration: source.duration));
+    mediaItem.add(
+      _itemOf(source).copyWith(
+        duration: source.duration,
+        extras: {_lyricsKey: _songOf(source).lyrics},
+      ),
+    );
   }
 
   void _publishState() {
@@ -382,24 +399,27 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
 
   static String? _urlOf(Song song) => AppConfig.mediaUrl(song.audio);
 
-  static MediaItem _itemOf(IndexedAudioSource source) =>
-      source.tag as MediaItem;
+  static Song _songOf(IndexedAudioSource source) => source.tag as Song;
 
   static IndexedAudioSource _sourceOf(Song song) =>
-      AudioSource.uri(Uri.parse(_urlOf(song)!), tag: mediaItemOf(song));
+      AudioSource.uri(Uri.parse(_urlOf(song)!), tag: song);
 
-  static MediaItem mediaItemOf(Song song) {
+  /// Without the lyrics: in a long queue they would add up to megabytes.
+  static MediaItem _itemOf(IndexedAudioSource source) {
+    final song = _songOf(source);
     final artUrl = AppConfig.mediaUrl(song.image);
     return MediaItem(
       id: song.id,
       title: song.name,
       artist: song.artistName.isEmpty ? null : song.artistName,
       artUri: artUrl == null ? null : Uri.tryParse(artUrl),
-      extras: {'lyrics': song.lyrics},
     );
   }
 }
 
+const _lyricsKey = 'lyrics';
+
+/// Only [SongHandler.mediaItem], the current song, has its lyrics.
 extension SongMediaItem on MediaItem {
-  String get lyrics => extras?['lyrics'] as String? ?? '';
+  String get lyrics => extras?[_lyricsKey] as String? ?? '';
 }

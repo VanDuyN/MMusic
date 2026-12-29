@@ -57,7 +57,8 @@ A rebuild from the inside. The screens look the same.
 ### Changed
 
 - Typing in the search and saving the catalogue no longer hold up the screen
-  with thousands of songs.
+  with thousands of songs, and a new song no longer sends the whole queue, lyrics
+  included, to the system again.
 - Flutter 3.47, current packages and Android build files.
 - One architecture and one state-management library (Riverpod) instead of GetX,
   Provider and `setState` side by side.

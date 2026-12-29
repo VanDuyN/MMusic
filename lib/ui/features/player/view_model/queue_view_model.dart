@@ -19,7 +19,9 @@ class QueueViewModel extends Notifier<List<QueueEntry>> {
   @override
   List<QueueEntry> build() {
     final handler = ref.watch(songHandlerProvider);
-    final subscription = handler.queue.listen((_) => state = _read(handler));
+    final subscription = handler.playOrderStream.listen(
+      (_) => state = _read(handler),
+    );
     ref.onDispose(subscription.cancel);
     return _read(handler);
   }
