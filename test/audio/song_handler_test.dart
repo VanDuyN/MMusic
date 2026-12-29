@@ -38,6 +38,21 @@ void main() {
     expect(handler.playbackState.value.playing, isTrue);
   });
 
+  test('announces only the chosen song while a list is loading', () async {
+    await handler.playSongs(songs, index: 1);
+    final announced = <String?>[];
+    handler.mediaItem.listen((item) => announced.add(item?.id));
+    await pumpEventQueue();
+    announced.clear();
+
+    await handler.playSongs([song('4'), song('5'), song('6')], index: 2);
+    await pumpEventQueue();
+
+    expect(announced.toSet(), {'6'});
+    expect(handler.currentIndex, 2);
+    expect(handler.playbackState.value.queueIndex, 2);
+  });
+
   test('choosing a song of the same list does not load it again', () async {
     await handler.playSongs(songs);
     await handler.playSongs(songs, index: 2);
