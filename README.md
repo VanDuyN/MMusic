@@ -5,17 +5,18 @@
 A music streaming app for Android and iOS, written in Flutter, with its own
 REST API: [mmusic-backend](https://github.com/VanDuyN/mmusic-backend).
 
-It started in 2024. In December 2026 it was rebuilt from the inside: one architecture, one state-management library, a real backend, and
-tests, with the original look of the screens kept.
+It started in 2024. In December 2026 it was rebuilt from the inside: one
+architecture, one state-management library, a real backend, and tests, with the
+original look of the screens kept.
 [CHANGELOG.md](CHANGELOG.md) has the details.
 
 ## What it does
 
 - **Listen**: streaming with background playback and controls in the
   notification and on the lock screen; seek, shuffle, repeat, lyrics, a mini
-  player on every tab. A sleep timer. A queue you can reorder, "play next" and "add to queue";
-  the last one is back, paused where it was, when the app starts again with a
-  connection.
+  player on every tab. A sleep timer. A queue you can reorder, "play next" and
+  "add to queue"; the last one is back, paused where it was, when the app starts
+  again with a connection.
 - **Browse**: popular albums, genres, suggestions, artists and all songs. Search
   by song or artist, with or without Vietnamese accents. Without a connection
   the lists from the last visit show; playing a song needs the network.

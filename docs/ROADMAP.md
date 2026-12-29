@@ -88,6 +88,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
+| Giấy phép của font Roboto | Font đi kèm app theo Apache 2.0, phải kèm bản giấy phép | xong, `fix/font-licence`: có trong repo và trong trang giấy phép của app |
 | README, cài đặt, xử lý sự cố | Người mới chạy được trong vài phút | xong, `docs/readme` |
 | CHANGELOG | | xong, `docs/readme` |
 | Ảnh chụp màn hình | | chưa làm, cần máy ảo |

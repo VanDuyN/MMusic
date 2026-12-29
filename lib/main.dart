@@ -11,6 +11,7 @@ import 'package:mmusic/audio/play_counter.dart';
 import 'package:mmusic/audio/playback_memory.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
+import 'package:mmusic/config/font_licence.dart';
 import 'package:mmusic/config/logging.dart';
 import 'package:mmusic/config/startup_error_app.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   configureLogging();
   installErrorHandler();
+  registerFontLicence();
   try {
     AppConfig.apiBaseUrl;
     await _start();
