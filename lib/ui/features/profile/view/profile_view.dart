@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
+import 'package:mmusic/ui/features/profile/widgets/rename_dialog.dart';
 
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
@@ -48,8 +51,22 @@ class ProfileView extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 40),
-                  _InfoRow(icon: Icons.person_outline, text: user.name),
+                  _InfoRow(
+                    icon: Icons.person_outline,
+                    text: user.name,
+                    editLabel: context.l10n.changeName,
+                    onEdit: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => RenameDialog(name: user.name),
+                    ),
+                  ),
                   _InfoRow(icon: Icons.mail_outline, text: user.email),
+                  _InfoRow(
+                    icon: Icons.lock_outline,
+                    text: context.l10n.password,
+                    editLabel: context.l10n.changePassword,
+                    onEdit: () => context.go(Routes.changePassword),
+                  ),
                 ],
               ),
             ),
@@ -58,35 +75,58 @@ class ProfileView extends ConsumerWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.editLabel,
+    this.onEdit,
+  });
 
   final IconData icon;
   final String text;
 
+  /// Set both for something the user can change: the row then opens the editor.
+  final String? editLabel;
+  final VoidCallback? onEdit;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-      decoration: BoxDecoration(
+    final faded = AppColors.lightGray.withValues(alpha: 0.5);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Material(
         color: AppColors.darkGray,
         borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.lightGray.withValues(alpha: 0.5)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 18,
-                color: AppColors.lightGray,
-                fontWeight: FontWeight.w700,
-              ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onEdit,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+            child: Row(
+              children: [
+                Icon(icon, color: faded),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: AppColors.lightGray,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (onEdit != null)
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: faded,
+                    semanticLabel: editLabel,
+                  ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -98,5 +98,12 @@
   "album": "Album",
   "albums": "Albums",
   "artist": "Artist",
-  "category": "Genre"
+  "category": "Genre",
+  "save": "Save",
+  "changeName": "Change the name",
+  "changePassword": "Change password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "wrongCurrentPassword": "The current password is wrong.",
+  "passwordChanged": "Password changed. Other devices have been logged out."
 }

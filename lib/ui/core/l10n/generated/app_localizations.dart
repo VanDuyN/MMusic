@@ -691,6 +691,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thể loại'**
   String get category;
+
+  /// No description provided for @save.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get save;
+
+  /// No description provided for @changeName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên'**
+  String get changeName;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mật khẩu'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu hiện tại'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu mới'**
+  String get newPassword;
+
+  /// No description provided for @wrongCurrentPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu hiện tại không đúng.'**
+  String get wrongCurrentPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.'**
+  String get passwordChanged;
 }
 
 class _AppLocalizationsDelegate

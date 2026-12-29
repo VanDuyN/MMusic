@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
+import 'package:mmusic/ui/features/auth/view/change_password_view.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/auth/view/register_view.dart';
 import 'package:mmusic/ui/features/notifications/view/notification_view.dart';
@@ -39,7 +40,7 @@ void leavePrivateScreen(GoRouter router) {
 
 /// The routes that need a session. Without one they lead to the login screen,
 /// which returns here afterwards.
-const _private = {Routes.profile, Routes.favourites};
+const _private = {Routes.profile, Routes.changePassword, Routes.favourites};
 
 /// The route table. Tests replace [home] to start on a single screen.
 GoRouter createRouter({
@@ -67,7 +68,16 @@ GoRouter createRouter({
             path: 'notifications',
             builder: (_, _) => const NotificationView(),
           ),
-          GoRoute(path: 'profile', builder: (_, _) => const ProfileView()),
+          GoRoute(
+            path: 'profile',
+            builder: (_, _) => const ProfileView(),
+            routes: [
+              GoRoute(
+                path: 'password',
+                builder: (_, _) => const ChangePasswordView(),
+              ),
+            ],
+          ),
           GoRoute(
             path: 'favourites',
             builder: (_, _) => const FavouriteSongsView(),

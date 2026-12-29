@@ -119,5 +119,12 @@
   "album": "Album",
   "albums": "Album",
   "artist": "Nghệ sĩ",
-  "category": "Thể loại"
+  "category": "Thể loại",
+  "save": "Lưu",
+  "changeName": "Đổi tên",
+  "changePassword": "Đổi mật khẩu",
+  "currentPassword": "Mật khẩu hiện tại",
+  "newPassword": "Mật khẩu mới",
+  "wrongCurrentPassword": "Mật khẩu hiện tại không đúng.",
+  "passwordChanged": "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất."
 }

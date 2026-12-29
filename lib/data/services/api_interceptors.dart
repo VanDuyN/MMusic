@@ -10,11 +10,14 @@ class SessionInterceptor extends Interceptor {
   final String? Function() _token;
   final void Function() _onTokenRejected;
 
+  /// Put a token here in [Options.extra] to send it instead of the current one.
+  static const ownToken = 'ownToken';
+
   static const _sentToken = 'sentToken';
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final token = _token();
+    final token = options.extra[ownToken] as String? ?? _token();
     options.extra[_sentToken] = token;
     if (token == null) {
       options.headers.remove('Authorization');

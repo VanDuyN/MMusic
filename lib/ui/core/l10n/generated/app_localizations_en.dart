@@ -326,4 +326,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get category => 'Genre';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get changeName => 'Change the name';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get wrongCurrentPassword => 'The current password is wrong.';
+
+  @override
+  String get passwordChanged =>
+      'Password changed. Other devices have been logged out.';
 }

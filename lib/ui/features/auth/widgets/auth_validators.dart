@@ -14,6 +14,9 @@ String? validateEmail(AppLocalizations l10n, String? value) {
   return _emailPattern.hasMatch(value.trim()) ? null : l10n.emailInvalid;
 }
 
+String? validatePassword(AppLocalizations l10n, String? value) =>
+    value == null || value.isEmpty ? l10n.passwordRequired : null;
+
 String? validateNewPassword(AppLocalizations l10n, String? value) {
   if (value == null || value.isEmpty) return l10n.passwordRequired;
   return value.length < minPasswordLength

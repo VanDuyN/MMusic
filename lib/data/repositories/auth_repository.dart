@@ -93,7 +93,46 @@ class AuthRepository extends Notifier<Session> {
     }
   }
 
-  Future<void> logout() => _end(const Session());
+  Future<void> rename(String name) async {
+    final email = state.user?.email;
+    if (email == null) return;
+    final body = await _api.post('updateName', {
+      'email': email,
+      'name': name.trim(),
+    }, idempotent: true);
+    final data = body['data'];
+    if (data is! Map<String, dynamic>) {
+      throw const ApiException(ApiErrorKind.badResponse);
+    }
+    // The session may have ended, or changed hands, while waiting.
+    if (!ref.mounted || state.user?.email != email) return;
+    state = Session(user: UserProfile.fromJson(data));
+  }
+
+  /// This session goes on; the server ends those on other devices.
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    await _api.post('changePassword', {
+      'email': state.user?.email,
+      'currentPassword': current,
+      'newPassword': next,
+    });
+  }
+
+  /// Logged out here at once, and on the server when it can be reached. If it
+  /// cannot, the token is forgotten and runs out by itself.
+  Future<void> logout() async {
+    final token = _api.token;
+    await _end(const Session());
+    if (token == null) return;
+    try {
+      await _api.post('logout', {}, idempotent: true, token: token);
+    } on ApiException catch (error) {
+      _log.info('Session not ended on the server', error);
+    }
+  }
 
   void _start(String token, String email) {
     _api.token = token;
