@@ -5,7 +5,6 @@ import 'package:mmusic/common_widget/your_folder_cell.dart';
 import 'package:mmusic/common_widget/title_selection_color.dart';
 import 'package:mmusic/components/player_deck.dart';
 import 'package:mmusic/services/song_handler.dart';
-import 'package:mmusic/view/folders/is_folder_view.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
 class YourFolderView extends StatefulWidget {
   final SongHandler songHandler;
@@ -173,43 +172,6 @@ class _YourFolderState extends State<YourFolderView> {
                   ),
                 ],
               ),
-            ),
-            InkWell(
-              onTap: (){
-                Get.to(()=> IsFolderView(songHandler: widget.songHandler));
-              },
-              child:Container(
-              margin: const EdgeInsets.only(top: 15),
-              child: Row(
-                children:[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: Image.asset(
-                      "assets/img/folder.png",
-                      width: 84,
-                      height: 82,
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                   Container(
-                      margin: const EdgeInsets.only(left: 5),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Có trong máy của bạn",
-                            style: TextStyle(
-                                color: TColor.primaryText,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),),
             ),
             PlayerDeck(
               songHandler:widget.songHandler,

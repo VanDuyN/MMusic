@@ -3,10 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:mmusic/common/color_extension.dart';
-import 'package:mmusic/notifiers/song_provider.dart';
 import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/main_tabview/splash_view.dart';
-import 'package:provider/provider.dart';
 
 SongHandler _songHandler = SongHandler();
 
@@ -21,18 +19,7 @@ Future<void> main() async {
       androidShowNotificationBadge: true,
     )
   );
-  runApp(
-    MultiProvider(
-      providers: [
-        // Provide the SongsProvider with the loaded songs and SongHandler
-        ChangeNotifierProvider(
-          create: (context) => SongsProvider()..loadSong(_songHandler),
-        ),
-      ],
-      // Use the MainApp widget as the root of the application
-      child: const MyApp(),
-    ),
-  );
+  runApp(const MyApp());
 
   // Set preferred orientations for the app
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
