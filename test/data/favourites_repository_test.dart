@@ -5,17 +5,16 @@ import 'package:http/http.dart' as http;
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/services/api_exception.dart';
-import 'package:mmusic/data/services/session_store.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
 
 void main() {
   late FakeBackend backend;
   late AuthRepository auth;
   late FavouritesRepository favourites;
 
-  setUp(() async {
+  setUp(() {
     backend = FakeBackend({
       'getDataUser': (_) => json({
         'status': true,
@@ -28,11 +27,7 @@ void main() {
       'addFavourite': (_) => json({'status': true}),
       'deleteFavourite': (_) => json({'status': true}),
     });
-    SharedPreferences.setMockInitialValues({'token': fakeToken('a@b.c')});
-    auth = AuthRepository(
-      backend.api,
-      SessionStore(await SharedPreferences.getInstance()),
-    );
+    auth = AuthRepository(backend.api, MemorySessionStore(fakeToken('a@b.c')));
     favourites = FavouritesRepository(backend.api, auth);
   });
 
