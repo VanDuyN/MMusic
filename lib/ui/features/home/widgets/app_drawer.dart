@@ -28,9 +28,12 @@ class AppDrawer extends ConsumerWidget {
               ),
               child: Column(
                 children: [
-                  Image.asset(
-                    'assets/img/logo_app.png',
-                    width: MediaQuery.sizeOf(context).width * 0.30,
+                  // Shrinks on a wide screen, where the header is no taller.
+                  Flexible(
+                    child: Image.asset(
+                      'assets/img/logo_app.png',
+                      width: MediaQuery.sizeOf(context).width * 0.30,
+                    ),
                   ),
                   const SizedBox(height: 5),
                   const _CatalogueSize(),
@@ -120,10 +123,12 @@ class _CatalogueSize extends ConsumerWidget {
           (catalogue.albums.length, context.l10n.albums),
           (catalogue.artists.length, context.l10n.artists),
         ])
-          Text(
-            '$count\n$label',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+          Flexible(
+            child: Text(
+              '$count\n$label',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+            ),
           ),
       ],
     );

@@ -16,6 +16,8 @@ void main() {
     (Size(320, 568), 1.0),
     (Size(360, 740), 1.3),
     (Size(360, 740), 2.0),
+    // A tablet on its side: Android 16 ignores the portrait lock there.
+    (Size(1280, 800), 1.0),
   ]) {
     group('${size.width.round()} wide, text x$scale:', () {
       Future<TestApp> open(WidgetTester tester, {bool loggedIn = true}) async {
@@ -31,6 +33,16 @@ void main() {
         await settleAnswers(tester);
         return app;
       }
+
+      testWidgets('drawer', (tester) async {
+        await open(tester);
+        final homes = find.byWidgetPredicate(
+          (widget) => widget is Scaffold && widget.drawer != null,
+        );
+        tester.state<ScaffoldState>(homes).openDrawer();
+        await settleAnswers(tester);
+        expect(find.text('Đăng xuất'), findsOneWidget);
+      });
 
       for (var tab = 0; tab < 3; tab++) {
         testWidgets('tab $tab', (tester) async {
