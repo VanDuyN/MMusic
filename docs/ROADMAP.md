@@ -72,8 +72,8 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
-| README, cài đặt, xử lý sự cố | Người mới chạy được trong vài phút | chưa làm |
-| CHANGELOG | | chưa làm |
+| README, cài đặt, xử lý sự cố | Người mới chạy được trong vài phút | xong, `docs/readme` |
+| CHANGELOG | | xong, `docs/readme` |
 | Ảnh chụp màn hình | | chưa làm, cần máy ảo |
 
 ## Vận hành
