@@ -33,7 +33,8 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
   }
 
   Future<void> _initialize(String email) async {
-    List<String> favoriteSongs = await HomeViewModel().getAllFavorite(email) ?? [];
+    List<String> favoriteSongs =
+        await HomeViewModel().getAllFavorite(email) ?? [];
     if (favoriteSongs.isNotEmpty) {
       await _initSongsAndNavigate(favoriteSongs);
     }
@@ -68,7 +69,6 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
   }
 
   Widget _checkFavorite(String userEmail) {
-
     return FutureBuilder<List<String>?>(
       future: HomeViewModel().getAllFavorite(userEmail),
       builder: (context, songSnapshot) {
@@ -139,7 +139,8 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
 
   Future<String?> _getEmail() async {
     try {
-      SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+      SharedPreferences sharedPreferences =
+          await SharedPreferences.getInstance();
       String? token = sharedPreferences.getString('token');
       if (token == null) return null;
       Map<String, dynamic> jwtDecodeToken = JwtDecoder.decode(token);
@@ -164,10 +165,7 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(
-            Icons.arrow_back_sharp,
-            size: 28,
-          ),
+          icon: const Icon(Icons.arrow_back_sharp, size: 28),
         ),
         title: Center(
           child: Text(
@@ -184,10 +182,7 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
             padding: const EdgeInsets.only(right: 5),
             child: IconButton(
               onPressed: () {},
-              icon: const Icon(
-                Icons.more_vert,
-                size: 24,
-              ),
+              icon: const Icon(Icons.more_vert, size: 24),
             ),
           ),
         ],
@@ -205,7 +200,11 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
                   children: [
                     _checkUser(),
                     const SizedBox(height: 30),
-                    PlayerDeck(songHandler: widget.songHandler, isLast: true, onTap: _scrollTo),
+                    PlayerDeck(
+                      songHandler: widget.songHandler,
+                      isLast: true,
+                      onTap: _scrollTo,
+                    ),
                   ],
                 ),
               ),

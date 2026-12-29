@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:get/get.dart';
+
 import '../../view_model/home_view_model.dart';
 
-
-class NotificationView extends StatefulWidget{
+class NotificationView extends StatefulWidget {
   const NotificationView({super.key});
   @override
   State<NotificationView> createState() => _NotificationView();
@@ -14,7 +14,8 @@ class _NotificationView extends State<NotificationView> {
   final homeVM = Get.put(HomeViewModel());
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: TColor.bg,
+    return Scaffold(
+      backgroundColor: TColor.bg,
       appBar: AppBar(
         titleSpacing: 0.0,
         leadingWidth: 70,
@@ -22,29 +23,24 @@ class _NotificationView extends State<NotificationView> {
         elevation: 0,
         leading: Container(
           margin: const EdgeInsets.only(left: 10),
-          child: Image.asset(
-            'assets/img/logo_app.png',
-            fit: BoxFit.contain,
-          ),
+          child: Image.asset('assets/img/logo_app.png', fit: BoxFit.contain),
         ),
-        title:
-        Container(
+        title: Container(
           margin: const EdgeInsets.only(left: 5),
           child: Text(
             "Hôm nay nghe gì ? ",
             style: TextStyle(
-                color: TColor.primaryTextM,
-                fontSize: 27,
-                fontWeight: FontWeight.w900
+              color: TColor.primaryTextM,
+              fontSize: 27,
+              fontWeight: FontWeight.w900,
             ),
           ),
         ),
-
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 25,),
+            const SizedBox(height: 25),
             Card(
               color: TColor.primaryLine.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
@@ -85,7 +81,9 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withValues(alpha: 0.8),
+                                      color: TColor.secondaryText.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -94,14 +92,19 @@ class _NotificationView extends State<NotificationView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 30)
+                              const SizedBox(width: 30),
                             ],
                           ),
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: TColor.secondaryText.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -151,7 +154,9 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withValues(alpha: 0.8),
+                                      color: TColor.secondaryText.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -160,14 +165,19 @@ class _NotificationView extends State<NotificationView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 30)
+                              const SizedBox(width: 30),
                             ],
                           ),
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: TColor.secondaryText.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -217,7 +227,9 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withValues(alpha: 0.8),
+                                      color: TColor.secondaryText.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -226,14 +238,19 @@ class _NotificationView extends State<NotificationView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 30)
+                              const SizedBox(width: 30),
                             ],
                           ),
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: TColor.secondaryText.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -283,7 +300,9 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withValues(alpha: 0.8),
+                                      color: TColor.secondaryText.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -292,14 +311,19 @@ class _NotificationView extends State<NotificationView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 30)
+                              const SizedBox(width: 30),
                             ],
                           ),
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: TColor.secondaryText.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -349,7 +373,9 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withValues(alpha: 0.8),
+                                      color: TColor.secondaryText.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -358,14 +384,19 @@ class _NotificationView extends State<NotificationView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 30)
+                              const SizedBox(width: 30),
                             ],
                           ),
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: TColor.secondaryText.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -415,7 +446,9 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withValues(alpha: 0.8),
+                                      color: TColor.secondaryText.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -424,14 +457,19 @@ class _NotificationView extends State<NotificationView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 30)
+                              const SizedBox(width: 30),
                             ],
                           ),
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: TColor.secondaryText.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
                             ),
                           ),
                         ],

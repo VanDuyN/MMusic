@@ -7,10 +7,15 @@ import 'package:mmusic/view_model/album_model.dart';
 import 'package:get/get.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
 import 'package:mmusic/view_model/song_model.dart';
+
 class ContinueCell extends StatelessWidget {
   final AlbumModel album;
   final SongHandler songHandler;
-  const ContinueCell({super.key, required this.album, required this.songHandler,});
+  const ContinueCell({
+    super.key,
+    required this.album,
+    required this.songHandler,
+  });
   Future<void> _initSongsAndNavigate() async {
     final SongHandler songHD = SongHandler();
     List<String> id = album.song;
@@ -21,7 +26,9 @@ class ContinueCell extends StatelessWidget {
       return; // Dừng thực hiện tiếp tục nếu không có bài hát
     }
 
-    if (songHandler.mediaItem.value == null  || songHandler.queue.value.length <= 1 || songHandler.category != album.id) {
+    if (songHandler.mediaItem.value == null ||
+        songHandler.queue.value.length <= 1 ||
+        songHandler.category != album.id) {
       songHandler.initListSongs(songs: songs);
       songHandler.category = album.id;
 
@@ -29,16 +36,17 @@ class ContinueCell extends StatelessWidget {
       return;
     }
     _navigateToListSongCategory(songHandler: songHandler);
-
   }
+
   void _navigateToListSongCategory({required SongHandler songHandler}) {
     Get.to(() => ListSongAlbum(songHandler: songHandler, albumModel: album));
   }
+
   @override
   Widget build(BuildContext context) {
     final url = API().getUrl();
     return InkWell(
-      onTap: (){
+      onTap: () {
         _initSongsAndNavigate();
       },
       child: Container(
@@ -49,7 +57,7 @@ class ContinueCell extends StatelessWidget {
           borderRadius: BorderRadius.circular(9),
         ),
         //color: TColor.primaryItem20,
-        margin: const EdgeInsets.symmetric(horizontal:5,vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
 
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,18 +72,17 @@ class ContinueCell extends StatelessWidget {
               ),
             ),
             Center(
-                child:
-                Container(
-                  padding:const EdgeInsets.only(left: 10,right: 5),
-                    child: Text(
-                      album.name,
-                      style: TextStyle(
-                        color: TColor.primaryText,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                )
+              child: Container(
+                padding: const EdgeInsets.only(left: 10, right: 5),
+                child: Text(
+                  album.name,
+                  style: TextStyle(
+                    color: TColor.primaryText,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

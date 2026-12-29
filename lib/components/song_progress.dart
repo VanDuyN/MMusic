@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/services/song_handler.dart';
+
 class SongProgress extends StatelessWidget {
   final Duration totalDuration;
   final SongHandler songHandler;
@@ -11,8 +12,7 @@ class SongProgress extends StatelessWidget {
     super.key,
     required this.totalDuration,
     required this.songHandler,
-    required this.isPlayDeck
-
+    required this.isPlayDeck,
   });
 
   @override
@@ -27,7 +27,9 @@ class SongProgress extends StatelessWidget {
         Duration safePosition = position ?? Duration.zero;
 
         // Display the appropriate ProgressBar widget
-        return isPlayDeck ? _buildPlayDeck(safePosition) : _buildNoPlayDeck(safePosition);
+        return isPlayDeck
+            ? _buildPlayDeck(safePosition)
+            : _buildNoPlayDeck(safePosition);
       },
     );
   }
@@ -50,25 +52,25 @@ class SongProgress extends StatelessWidget {
   }
 
   Widget _buildNoPlayDeck(Duration position) {
-     return Container(
-       color: TColor.bg.withValues(alpha: 0),
-       height: 2, // Ensure the parent Container has a height
-       child: FractionallySizedBox(
-         heightFactor: 0.1, // Display 50% height of its parent
-         child: ProgressBar(
-           progress: position,
-           total: totalDuration,
-           onSeek: (position) {
-             songHandler.seek(position);
-           },
-           barHeight: 6,
-           thumbRadius: 0,
-           thumbGlowRadius: 0,
-           timeLabelLocation: TimeLabelLocation.none,
-           thumbColor: TColor.primary,
-           thumbGlowColor: TColor.primary,
-         ),
-       ),
-     );
+    return Container(
+      color: TColor.bg.withValues(alpha: 0),
+      height: 2, // Ensure the parent Container has a height
+      child: FractionallySizedBox(
+        heightFactor: 0.1, // Display 50% height of its parent
+        child: ProgressBar(
+          progress: position,
+          total: totalDuration,
+          onSeek: (position) {
+            songHandler.seek(position);
+          },
+          barHeight: 6,
+          thumbRadius: 0,
+          thumbGlowRadius: 0,
+          timeLabelLocation: TimeLabelLocation.none,
+          thumbColor: TColor.primary,
+          thumbGlowColor: TColor.primary,
+        ),
+      ),
+    );
   }
 }

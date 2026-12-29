@@ -10,20 +10,21 @@ SongHandler _songHandler = SongHandler();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  _songHandler= await AudioService.init(
-      builder: ()=> SongHandler(),
+  _songHandler = await AudioService.init(
+    builder: () => SongHandler(),
     config: const AudioServiceConfig(
       androidNotificationChannelId: "huflit.edu.vn.mmusic",
       androidNotificationChannelName: 'Music MFA',
       androidNotificationOngoing: true,
       androidShowNotificationBadge: true,
-    )
+    ),
   );
   runApp(const MyApp());
 
   // Set preferred orientations for the app
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
@@ -38,13 +39,10 @@ class MyApp extends StatelessWidget {
           bodyColor: TColor.primaryText,
           displayColor: TColor.primaryText,
         ),
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: TColor.primary),
+        colorScheme: ColorScheme.fromSeed(seedColor: TColor.primary),
         useMaterial3: false,
-
       ),
       home: SplashView(songHandler: _songHandler),
     );
   }
 }
-

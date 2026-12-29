@@ -8,10 +8,15 @@ import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view_model/category_model.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:get/get.dart';
+
 class ListSongCategory extends StatefulWidget {
   final SongHandler songHandler;
   final CategoryModel mObj;
-  const ListSongCategory({super.key, required this.songHandler,required this.mObj});
+  const ListSongCategory({
+    super.key,
+    required this.songHandler,
+    required this.mObj,
+  });
 
   @override
   State<ListSongCategory> createState() => _ListSongCategoryState();
@@ -25,11 +30,13 @@ class _ListSongCategoryState extends State<ListSongCategory> {
     super.initState();
     _autoScrollController = AutoScrollController();
   }
+
   @override
   void dispose() {
     _autoScrollController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final url = API().getUrl();
@@ -41,18 +48,15 @@ class _ListSongCategoryState extends State<ListSongCategory> {
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(
-            Icons.arrow_back_sharp,
-            weight: 28,
-          ),
+          icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
         title: Center(
           child: Text(
             "Nghệ sĩ",
             style: TextStyle(
-                color: TColor.primaryText80,
-                fontSize: 20,
-                fontWeight: FontWeight.w600
+              color: TColor.primaryText80,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -61,10 +65,7 @@ class _ListSongCategoryState extends State<ListSongCategory> {
             padding: const EdgeInsets.only(right: 5),
             child: IconButton(
               onPressed: () {},
-              icon: const Icon(
-                Icons.more_vert,
-                weight: 24,
-              ),
+              icon: const Icon(Icons.more_vert, weight: 24),
             ),
           ),
         ],
@@ -84,50 +85,59 @@ class _ListSongCategoryState extends State<ListSongCategory> {
                       url + widget.mObj.image,
                       width: double.maxFinite,
                       height: 320,
-                      fit: BoxFit.cover,),
+                      fit: BoxFit.cover,
+                    ),
                     Container(
-                      margin:const  EdgeInsets.symmetric(vertical: 10),
-                      child: Text(widget.mObj.name, style: TextStyle(
+                      margin: const EdgeInsets.symmetric(vertical: 10),
+                      child: Text(
+                        widget.mObj.name,
+                        style: TextStyle(
                           color: TColor.primaryText,
                           fontSize: 34,
-                          fontWeight: FontWeight.w900
-                      )),
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
-                    Text(widget.mObj.title,
+                    Text(
+                      widget.mObj.title,
                       style: TextStyle(
-                          color: TColor.primaryText60,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600
+                        color: TColor.primaryText60,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     StreamBuilder<List<MediaItem>>(
-                        stream: _getQueueStream(),
-                        builder: (context, snapshot) {
-                          List<MediaItem> songs = snapshot.data!;
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            primary: false,
-                            itemCount: songs.length,
-                            itemBuilder: (context, index) {
-                                return SongsPlaylistCell(
-                                mObj: songs[index],
-                                songHandler: widget.songHandler,
-                                isArtist: false,
-                                songs: songs,
-                                index: index,
-                              );
-                            },
-                          );
-                        }
+                      stream: _getQueueStream(),
+                      builder: (context, snapshot) {
+                        List<MediaItem> songs = snapshot.data!;
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          primary: false,
+                          itemCount: songs.length,
+                          itemBuilder: (context, index) {
+                            return SongsPlaylistCell(
+                              mObj: songs[index],
+                              songHandler: widget.songHandler,
+                              isArtist: false,
+                              songs: songs,
+                              index: index,
+                            );
+                          },
+                        );
+                      },
                     ),
-                    const SizedBox(height: 30,),
-                    PlayerDeck(songHandler: widget.songHandler, isLast: true, onTap: _scrollTo)
+                    const SizedBox(height: 30),
+                    PlayerDeck(
+                      songHandler: widget.songHandler,
+                      isLast: true,
+                      onTap: _scrollTo,
+                    ),
                   ],
                 ),
               ),
             ),
           ),
-           _buildPlayerDeck()
+          _buildPlayerDeck(),
         ],
       ),
     );
@@ -153,12 +163,16 @@ class _ListSongCategoryState extends State<ListSongCategory> {
         ),
         Container(
           color: TColor.bg,
-          child: const SizedBox(height: 30,width: double.maxFinite,),
-        )
+          child: const SizedBox(height: 30, width: double.maxFinite),
+        ),
       ],
     );
   }
+
   Stream<List<MediaItem>> _getQueueStream() {
-    return widget.songHandler.queue.stream; // Truy cập vào queue của songHandler
+    return widget
+        .songHandler
+        .queue
+        .stream; // Truy cập vào queue của songHandler
   }
 }

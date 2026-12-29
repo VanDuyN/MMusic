@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
@@ -23,6 +24,7 @@ import 'package:mmusic/view_model/song_model.dart';
 import 'package:mmusic/view_model/splash_view_model.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 class HomeView extends StatefulWidget {
   final SongHandler songHandler;
   const HomeView({super.key, required this.songHandler});
@@ -35,10 +37,10 @@ class _HomeViewState extends State<HomeView> {
   final homeVM = Get.put(HomeViewModel());
   late final SharedPreferences prefs;
   late bool isCheckUser = false;
-  late String linkImg ="";
+  late String linkImg = "";
   late String emailUser = "";
   late String name = "";
-  late Map<String,dynamic> jwtDecodeToken;
+  late Map<String, dynamic> jwtDecodeToken;
 
   void _scrollTo(int index) {
     _autoScrollController.scrollToIndex(
@@ -47,33 +49,32 @@ class _HomeViewState extends State<HomeView> {
       duration: const Duration(milliseconds: 800),
     );
   }
-  void getImage(String email) async{
 
-    var  jsonResponse =jsonDecode(await API().getUser(email));
-    var url =  API().getUrl();
+  void getImage(String email) async {
+    var jsonResponse = jsonDecode(await API().getUser(email));
+    var url = API().getUrl();
     linkImg = url + jsonResponse['data']['image'];
     name = jsonResponse['data']['name'];
     emailUser = email;
-    setState(() {
-
-    });
+    setState(() {});
   }
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     initSharedPref();
   }
-  void initSharedPref() async{
+
+  void initSharedPref() async {
     prefs = await SharedPreferences.getInstance();
     jwtDecodeToken = JwtDecoder.decode(prefs.getString('token')!);
     setState(() {
-      prefs.getString('token') != null ? isCheckUser = true : isCheckUser = false;
-      isCheckUser
-        ? getImage(jwtDecodeToken['email'])
-        :const SizedBox();
+      prefs.getString('token') != null
+          ? isCheckUser = true
+          : isCheckUser = false;
+      isCheckUser ? getImage(jwtDecodeToken['email']) : const SizedBox();
     });
-
   }
 
   @override
@@ -82,7 +83,8 @@ class _HomeViewState extends State<HomeView> {
     var splashVM = Get.find<SplashViewModel>();
     final Future<List<Artist>> artistArr = HomeViewModel().getDataArist();
     final Future<List<SongModel>> songArr = HomeViewModel().getDataSong();
-    final Future<List<CategoryModel>> categoriesArr = HomeViewModel().getAllCategory();
+    final Future<List<CategoryModel>> categoriesArr = HomeViewModel()
+        .getAllCategory();
     final Future<List<AlbumModel>> albumArr = HomeViewModel().getAllAlbum();
 
     return Scaffold(
@@ -97,47 +99,46 @@ class _HomeViewState extends State<HomeView> {
         title: _buildTitle(),
         actions: [
           IconButton(
-              onPressed: () {},
-              icon: Image.asset(
-                'assets/img/vector_tab.png',
-                width: 25,
-                height: 25,
-                fit: BoxFit.contain,)
+            onPressed: () {},
+            icon: Image.asset(
+              'assets/img/vector_tab.png',
+              width: 25,
+              height: 25,
+              fit: BoxFit.contain,
+            ),
           ),
           IconButton(
-              onPressed: () {
-                Get.to(const NotificationView());
-              },
-              icon: Image.asset(
-                'assets/img/bell_tab.png',
-                width: 25,
-                height: 25,
-                fit: BoxFit.contain,)
+            onPressed: () {
+              Get.to(const NotificationView());
+            },
+            icon: Image.asset(
+              'assets/img/bell_tab.png',
+              width: 25,
+              height: 25,
+              fit: BoxFit.contain,
+            ),
           ),
           IconButton(
-              onPressed: () {
-                Get.to(const SettingView());
-              },
-              icon: Image.asset(
-                'assets/img/setting_tab.png',
-                width: 25,
-                height: 25,
-                fit: BoxFit.contain,)
+            onPressed: () {
+              Get.to(const SettingView());
+            },
+            icon: Image.asset(
+              'assets/img/setting_tab.png',
+              width: 25,
+              height: 25,
+              fit: BoxFit.contain,
+            ),
           ),
         ],
       ),
       body: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                TColor.primary30,
-                Colors.transparent,
-                Colors.transparent,
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            )
+          gradient: LinearGradient(
+            colors: [TColor.primary30, Colors.transparent, Colors.transparent],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
         ),
         child: Stack(
           children: [
@@ -145,28 +146,31 @@ class _HomeViewState extends State<HomeView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 25,),
+                  const SizedBox(height: 25),
                   const TitleSelection(title: "Album nghe nhiều"),
-                  const SizedBox(height: 5,),
-                  _buildAlbum(context,albumArr),
+                  const SizedBox(height: 5),
+                  _buildAlbum(context, albumArr),
 
-                  const SizedBox(height: 20,),
+                  const SizedBox(height: 20),
 
                   const TitleSelection(title: "Thể loại đề xuất"),
 
-                  _buildCategories(context,categoriesArr),
-                  const  SizedBox(height: 20,),
+                  _buildCategories(context, categoriesArr),
+                  const SizedBox(height: 20),
                   const TitleSelection(title: "Dành cho bạn"),
-                  const SizedBox(height: 10,),
+                  const SizedBox(height: 10),
 
-                  _buildSongs(context,songArr),
+                  _buildSongs(context, songArr),
 
                   const TitleSelection(title: "Nghệ sĩ"),
 
                   _buildArtist(context, artistArr),
 
-                   PlayerDeck(songHandler: widget.songHandler, isLast: true, onTap: () {},),
-
+                  PlayerDeck(
+                    songHandler: widget.songHandler,
+                    isLast: true,
+                    onTap: () {},
+                  ),
                 ],
               ),
             ),
@@ -176,26 +180,32 @@ class _HomeViewState extends State<HomeView> {
       ),
     );
   }
-  Widget _buildTitle(){
+
+  Widget _buildTitle() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Chào mừng quay trở lại !!!",
+        Text(
+          "Chào mừng quay trở lại !!!",
           style: TextStyle(
-              color: TColor.primaryText,
-              fontSize: 15,
-              fontWeight: FontWeight.w600
-          ),),
-        Text("mmusic",
+            color: TColor.primaryText,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          "mmusic",
           style: TextStyle(
             color: TColor.primaryText60,
             fontSize: 12,
             fontWeight: FontWeight.w500,
-          ),)
+          ),
+        ),
       ],
     );
   }
-  Widget _buildDrawer(media ,splashVM){
+
+  Widget _buildDrawer(media, splashVM) {
     return Drawer(
       backgroundColor: TColor.bg,
       child: ListView(
@@ -213,7 +223,7 @@ class _HomeViewState extends State<HomeView> {
                     "assets/img/logo_app.png",
                     width: media.width * 0.30,
                   ),
-                  const SizedBox(height: 5,),
+                  const SizedBox(height: 5),
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -253,41 +263,17 @@ class _HomeViewState extends State<HomeView> {
                           ),
                         ],
                       ),
-                    ],)
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
           !isCheckUser
               ? ListTile(
-            leading: Icon(
-              Icons.person,
-              color: TColor.primary,
-              size: 24,
-            ),
-            title: Text(
-              "Đăng nhập",
-              style: TextStyle(
-                color: TColor.primaryText.withValues(alpha: 0.9),
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            onTap: () {
-              Get.to(() => LoginView(songHandler: widget.songHandler,));
-              splashVM.closeDrawer();
-            },
-          ) :
-          Column(
-            children: [
-              ListTile(
-                  leading: Icon(
-                    Icons.person,
-                    color: TColor.primary,
-                    size: 24,
-                  ),
+                  leading: Icon(Icons.person, color: TColor.primary, size: 24),
                   title: Text(
-                    "Thông tin cá nhân",
+                    "Đăng nhập",
                     style: TextStyle(
                       color: TColor.primaryText.withValues(alpha: 0.9),
                       fontSize: 14,
@@ -295,50 +281,78 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
                   onTap: () {
-                    Get.to( MyProfileView(email: emailUser,img: linkImg,name: name,));
+                    Get.to(() => LoginView(songHandler: widget.songHandler));
                     splashVM.closeDrawer();
-
-                  }
-              ),
-              Divider(
-                color: TColor.primary.withValues(alpha: 0.3),
-                indent: 70,
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.logout,
-                  color: TColor.primary,
-                  size: 24,
+                  },
+                )
+              : Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(
+                        Icons.person,
+                        color: TColor.primary,
+                        size: 24,
+                      ),
+                      title: Text(
+                        "Thông tin cá nhân",
+                        style: TextStyle(
+                          color: TColor.primaryText.withValues(alpha: 0.9),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onTap: () {
+                        Get.to(
+                          MyProfileView(
+                            email: emailUser,
+                            img: linkImg,
+                            name: name,
+                          ),
+                        );
+                        splashVM.closeDrawer();
+                      },
+                    ),
+                    Divider(
+                      color: TColor.primary.withValues(alpha: 0.3),
+                      indent: 70,
+                    ),
+                    ListTile(
+                      leading: Icon(
+                        Icons.logout,
+                        color: TColor.primary,
+                        size: 24,
+                      ),
+                      title: Text(
+                        "Đăng xuất",
+                        style: TextStyle(
+                          color: TColor.primaryText.withValues(alpha: 0.9),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onTap: () {
+                        Get.to(
+                          () => LoginView(songHandler: widget.songHandler),
+                        );
+                        prefs.remove('token');
+                        isCheckUser == false;
+                        setState(() {});
+                        splashVM.closeDrawer();
+                      },
+                    ),
+                    Divider(
+                      color: TColor.primaryText.withValues(alpha: 0.3),
+                      indent: 70,
+                    ),
+                  ],
                 ),
-                title: Text(
-                  "Đăng xuất",
-                  style: TextStyle(
-                    color: TColor.primaryText.withValues(alpha: 0.9),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onTap: () {
-                  Get.to(() => LoginView(songHandler: widget.songHandler,));
-                  prefs.remove('token');
-                  isCheckUser == false;
-                  setState(() {
-                  });
-                  splashVM.closeDrawer();
-                },
-              ),
-              Divider(
-                color: TColor.primaryText.withValues(alpha: 0.3),
-                indent: 70,
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
-  Widget _buildLeading(){
-    return  IconButton(
+
+  Widget _buildLeading() {
+    return IconButton(
       onPressed: () {
         Get.find<SplashViewModel>().openDrawer();
       },
@@ -349,37 +363,42 @@ class _HomeViewState extends State<HomeView> {
           padding: const EdgeInsets.all(5), // Border radius
           child: ClipOval(
             child: Image.network(
-                linkImg,
-                width: 35,
-                height: 35,
-                fit: BoxFit.cover,
-                errorBuilder: (BuildContext context, Object exception, StackTrace? stackTrace) {
-                  return Image.asset(
+              linkImg,
+              width: 35,
+              height: 35,
+              fit: BoxFit.cover,
+              errorBuilder:
+                  (
+                    BuildContext context,
+                    Object exception,
+                    StackTrace? stackTrace,
+                  ) {
+                    return Image.asset(
                       "assets/img/logo_app.png",
                       width: 80,
                       height: 80,
                       color: TColor.primaryText,
-                      fit: BoxFit.cover
-                  );
-                }
+                      fit: BoxFit.cover,
+                    );
+                  },
             ),
           ),
         ),
       ),
     );
   }
-  
+
   Widget _buildPlayerDeck() {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          PlayerDeck(
-            songHandler: widget.songHandler,
-            isLast: false,
-            onTap: _scrollTo,
-          ),
-        ]
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        PlayerDeck(
+          songHandler: widget.songHandler,
+          isLast: false,
+          onTap: _scrollTo,
+        ),
+      ],
     );
   }
 
@@ -422,8 +441,10 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-
-  Widget _buildCategories(BuildContext context, Future<List<CategoryModel>> categoriesArr){
+  Widget _buildCategories(
+    BuildContext context,
+    Future<List<CategoryModel>> categoriesArr,
+  ) {
     return SizedBox(
       height: 200,
       child: FutureBuilder<List<CategoryModel>>(
@@ -437,22 +458,24 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: Text('No data found'));
           } else {
             final categories = snapshot.data!;
-            return  ListView.builder(
-              key:const  PageStorageKey('categories'),
+            return ListView.builder(
+              key: const PageStorageKey('categories'),
               scrollDirection: Axis.horizontal,
               itemCount: categories.length >= 10 ? 10 : categories.length,
               itemBuilder: (context, index) {
-                return RecentlyCell(category: categories[index], songHandler: widget.songHandler);
+                return RecentlyCell(
+                  category: categories[index],
+                  songHandler: widget.songHandler,
+                );
               },
-
             );
           }
         },
       ),
     );
   }
-  
-  Widget _buildSongs(BuildContext context,Future<List<SongModel>> songArr){
+
+  Widget _buildSongs(BuildContext context, Future<List<SongModel>> songArr) {
     return SizedBox(
       height: 250,
       child: FutureBuilder<List<SongModel>>(
@@ -472,7 +495,10 @@ class _HomeViewState extends State<HomeView> {
               scrollDirection: Axis.horizontal,
               itemCount: songs.length >= 20 ? 20 : songs.length,
               itemBuilder: (context, index) {
-                return ForYouCell(mObj: songs[index], songHandler: widget.songHandler);
+                return ForYouCell(
+                  mObj: songs[index],
+                  songHandler: widget.songHandler,
+                );
               },
             );
           }
@@ -480,7 +506,8 @@ class _HomeViewState extends State<HomeView> {
       ),
     );
   }
-  Widget _buildArtist(BuildContext context, Future<List<Artist>> artistArr){
+
+  Widget _buildArtist(BuildContext context, Future<List<Artist>> artistArr) {
     return SizedBox(
       height: 220,
       child: FutureBuilder<List<Artist>>(
@@ -495,13 +522,16 @@ class _HomeViewState extends State<HomeView> {
           } else {
             List<Artist> artists = snapshot.data!;
             return ListView.builder(
-              key:const PageStorageKey('artist'),
+              key: const PageStorageKey('artist'),
               padding: const EdgeInsets.only(left: 20),
               scrollDirection: Axis.horizontal,
               itemCount: artists.length > 10 ? 10 : artists.length,
               itemBuilder: (context, index) {
                 Artist artist = artists[index];
-                return ArtistCell(mObj: artist,songHandler: widget.songHandler,);
+                return ArtistCell(
+                  mObj: artist,
+                  songHandler: widget.songHandler,
+                );
               },
             );
           }

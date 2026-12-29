@@ -7,14 +7,21 @@ import 'package:mmusic/view_model/arist_model.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
 import 'package:mmusic/view_model/song_model.dart';
 import 'package:get/get.dart';
+
 class YourArtistCell extends StatelessWidget {
   final Artist artist;
   final SongHandler songHandler;
-  const YourArtistCell({super.key, required this.artist, required this.songHandler});
+  const YourArtistCell({
+    super.key,
+    required this.artist,
+    required this.songHandler,
+  });
 
   Future<void> _initSongsAndNavigate() async {
     final SongHandler songHD = SongHandler();
-    final List<SongModel> songs = await HomeViewModel().getSongByArtist(artist.id);
+    final List<SongModel> songs = await HomeViewModel().getSongByArtist(
+      artist.id,
+    );
 
     if (songs.isEmpty) {
       Get.to(() => ListSongArtist(songHandler: songHD, mObj: artist));
@@ -22,7 +29,8 @@ class YourArtistCell extends StatelessWidget {
     }
     final currentMediaItem = songHandler.mediaItem.value;
 
-    final shouldInitSongs = currentMediaItem == null ||
+    final shouldInitSongs =
+        currentMediaItem == null ||
         currentMediaItem.artist != artist.name ||
         (currentMediaItem.artist == artist.name && songs.length > 1);
 
@@ -34,23 +42,24 @@ class YourArtistCell extends StatelessWidget {
       Get.to(() => ListSongArtist(songHandler: songHandler, mObj: artist));
     }
   }
+
   @override
   Widget build(BuildContext context) {
-    String url  = API().getUrl();
+    String url = API().getUrl();
 
     return InkWell(
-      onTap: (){
+      onTap: () {
         _initSongsAndNavigate();
       },
       child: Container(
-        margin: const EdgeInsets.only(top: 5,bottom: 10),
+        margin: const EdgeInsets.only(top: 5, bottom: 10),
         child: Row(
           children: [
             CircleAvatar(
               radius: 43,
               child: ClipOval(
                 child: Image.network(
-                  url +artist.image,
+                  url + artist.image,
                   width: double.infinity,
                   height: double.infinity,
                   fit: BoxFit.cover,

@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:mmusic/api/api.dart';
 import 'package:mmusic/common/color_extension.dart';
@@ -7,6 +8,7 @@ import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/main_tabview/main_tabview.dart';
 import 'package:mmusic/view/register/register_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 class LoginView extends StatefulWidget {
   final SongHandler songHandler;
   const LoginView({super.key, required this.songHandler});
@@ -21,8 +23,6 @@ class _LoginViewState extends State<LoginView> {
   bool isChecked = false;
   late SharedPreferences prefs;
 
-
-
   final _formKey = GlobalKey<FormState>();
   @override
   void initState() {
@@ -30,9 +30,11 @@ class _LoginViewState extends State<LoginView> {
     super.initState();
     initSharedPref();
   }
-  void initSharedPref() async{
+
+  void initSharedPref() async {
     prefs = await SharedPreferences.getInstance();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,10 +47,7 @@ class _LoginViewState extends State<LoginView> {
             SizedBox(
               height: 215,
               width: 275,
-              child: Image.asset(
-                "assets/img/logo_app.png",
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset("assets/img/logo_app.png", fit: BoxFit.cover),
             ),
             const SizedBox(height: 28),
             Text(
@@ -61,9 +60,18 @@ class _LoginViewState extends State<LoginView> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    _buildTextField("Email", Icons.email_outlined,_emailController),
+                    _buildTextField(
+                      "Email",
+                      Icons.email_outlined,
+                      _emailController,
+                    ),
                     const SizedBox(height: 16),
-                    _buildPasswordTextField("Mật khẩu", _isObscurePassword, Icons.lock_outline,_passwordController),
+                    _buildPasswordTextField(
+                      "Mật khẩu",
+                      _isObscurePassword,
+                      Icons.lock_outline,
+                      _passwordController,
+                    ),
                     Row(
                       children: [
                         Container(
@@ -94,15 +102,19 @@ class _LoginViewState extends State<LoginView> {
                         Text(
                           "Nhớ mật khẩu",
                           style: TextStyle(
-                              color: TColor.lightGray.withValues(alpha: 0.7),
-                              fontWeight: FontWeight.w500,
-                              fontSize: 12),
+                            color: TColor.lightGray.withValues(alpha: 0.7),
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                          ),
                         ),
                         Expanded(
                           child: Text(
                             "Quên mật khẩu?",
                             textAlign: TextAlign.end,
-                            style: TextStyle(fontSize: 12, color: TColor.primary.withValues(alpha: 0.5)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: TColor.primary.withValues(alpha: 0.5),
+                            ),
                           ),
                         ),
                       ],
@@ -110,14 +122,20 @@ class _LoginViewState extends State<LoginView> {
                     Container(
                       margin: const EdgeInsets.fromLTRB(0, 20, 0, 5),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50.0), // Độ cong của góc
+                        borderRadius: BorderRadius.circular(
+                          50.0,
+                        ), // Độ cong của góc
                         border: Border.all(
-                          color: TColor.primary.withValues(alpha: 0.5), // Màu viền và độ mờ của nó
+                          color: TColor.primary.withValues(
+                            alpha: 0.5,
+                          ), // Màu viền và độ mờ của nó
                           width: 0, // Độ dày của viền
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: TColor.primary.withValues(alpha: 0.8), // Màu của shadow
+                            color: TColor.primary.withValues(
+                              alpha: 0.8,
+                            ), // Màu của shadow
                             spreadRadius: 1, // Bán kính lan rộng của shadow
                             blurRadius: 10, // Độ mờ của shadow
                             offset: const Offset(0, 2), // Độ dịch chuyển của shadow theo chiều dọc và ngang
@@ -128,43 +146,68 @@ class _LoginViewState extends State<LoginView> {
                         onPressed: () async {
                           if (_formKey.currentState?.validate() ?? false) {
                             // Xử lý khi form hợp lệ và button được nhấn
-                            var jsonResponse= jsonDecode(await API().login(_emailController.text, _passwordController.text));
+                            var jsonResponse = jsonDecode(
+                              await API().login(
+                                _emailController.text,
+                                _passwordController.text,
+                              ),
+                            );
                             var status = jsonResponse['status'];
-                            if(status){
+                            if (status) {
                               var myToken = jsonResponse['token'];
                               prefs.setString('token', myToken);
                             }
-                            status ?
-                            Get.offAll(()=>MainTabview(songHandler: widget.songHandler,),)
-                                :ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Center(
-                                    child: Text('${jsonResponse['success']}', style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: TColor.primaryText,
-                                        fontSize: 20
-                                    ),),
-                                  ),
-                                  duration: const Duration(seconds: 2),
-                                  behavior: SnackBarBehavior.floating,
-                                  backgroundColor: TColor.primary,
-                                  padding:const EdgeInsets.all(20),
-                                  margin:const EdgeInsets.only(bottom: 400,left: 20,right: 20),
-                                ),
-                            );
+                            status
+                                ? Get.offAll(
+                                    () => MainTabview(
+                                      songHandler: widget.songHandler,
+                                    ),
+                                  )
+                                : ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Center(
+                                        child: Text(
+                                          '${jsonResponse['success']}',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: TColor.primaryText,
+                                            fontSize: 20,
+                                          ),
+                                        ),
+                                      ),
+                                      duration: const Duration(seconds: 2),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: TColor.primary,
+                                      padding: const EdgeInsets.all(20),
+                                      margin: const EdgeInsets.only(
+                                        bottom: 400,
+                                        left: 20,
+                                        right: 20,
+                                      ),
+                                    ),
+                                  );
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: TColor.primary, // Màu chữ của button khi được nhấn
+                          backgroundColor: TColor
+                              .primary, // Màu chữ của button khi được nhấn
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(50.0), // Độ cong của góc
+                            borderRadius: BorderRadius.circular(
+                              50.0,
+                            ), // Độ cong của góc
                           ),
                           elevation: 5,
-                          fixedSize: const Size(200, 50), // Kích thước cố định của button
+                          fixedSize: const Size(
+                            200,
+                            50,
+                          ), // Kích thước cố định của button
                         ),
                         child: const Text(
                           'Đăng nhập',
-                          style: TextStyle(color: Colors.white, fontSize: 16), // Màu chữ của button
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ), // Màu chữ của button
                         ),
                       ),
                     ), //button dnhap
@@ -173,7 +216,10 @@ class _LoginViewState extends State<LoginView> {
                       children: [
                         Text(
                           "Bạn chưa có tài khoản? ",
-                          style: TextStyle(fontSize: 12, color: TColor.lightGray.withValues(alpha: 0.7)),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: TColor.lightGray.withValues(alpha: 0.7),
+                          ),
                         ),
                         Container(
                           decoration: BoxDecoration(
@@ -189,16 +235,20 @@ class _LoginViewState extends State<LoginView> {
                           ),
                           child: GestureDetector(
                             onTap: () {
-                              Get.off(()=> RegisterView(songHandler: widget.songHandler,));
+                              Get.off(
+                                () => RegisterView(
+                                  songHandler: widget.songHandler,
+                                ),
+                              );
                             },
                             child: Text(
                               " Đăng ký ngay",
                               style: TextStyle(color: TColor.primary),
                             ),
                           ),
-                        )
+                        ),
                       ],
-                    ) // bạn chưa có tai khoan
+                    ), // bạn chưa có tai khoan
                   ],
                 ),
               ),
@@ -209,7 +259,11 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  Widget _buildTextField(String labelText, IconData icon,TextEditingController controller) {
+  Widget _buildTextField(
+    String labelText,
+    IconData icon,
+    TextEditingController controller,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       decoration: BoxDecoration(
@@ -236,7 +290,12 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  Widget _buildPasswordTextField(String labelText, bool obscureText, IconData icon,TextEditingController controller) {
+  Widget _buildPasswordTextField(
+    String labelText,
+    bool obscureText,
+    IconData icon,
+    TextEditingController controller,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(

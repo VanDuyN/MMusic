@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/components/play_pause_button.dart';
 import 'package:mmusic/services/song_handler.dart';
+
 class PlayerButton extends StatelessWidget {
   final SongHandler songHandler;
   const PlayerButton({super.key, required this.songHandler});
@@ -17,7 +18,9 @@ class PlayerButton extends StatelessWidget {
           // Retrieve the playing status from the playback state
           int? currentIndex = snapshot.data!.queueIndex;
           bool hasPrevious = currentIndex != null && currentIndex > 0;
-          bool hasNext = currentIndex != null && currentIndex < songHandler.queue.value.length -1;
+          bool hasNext =
+              currentIndex != null &&
+              currentIndex < songHandler.queue.value.length - 1;
           // Return an IconButton that toggles play/pause on press
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -25,11 +28,7 @@ class PlayerButton extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: () {},
-                icon: Icon(
-                  Icons.repeat,
-                  weight: 14,
-                  color:  TColor.primaryText,
-                ),
+                icon: Icon(Icons.repeat, weight: 14, color: TColor.primaryText),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -44,7 +43,9 @@ class PlayerButton extends StatelessWidget {
                         weight: 14,
                         size: 40,
                         Icons.skip_previous,
-                        color: hasPrevious?  TColor.primaryText: TColor.primaryText28,
+                        color: hasPrevious
+                            ? TColor.primaryText
+                            : TColor.primaryText28,
                       ),
                     ),
                   ),
@@ -59,8 +60,9 @@ class PlayerButton extends StatelessWidget {
                         weight: 14,
                         size: 40,
                         Icons.skip_next,
-                        color:
-                        hasNext ? TColor.primaryText: TColor.primaryText28,
+                        color: hasNext
+                            ? TColor.primaryText
+                            : TColor.primaryText28,
                       ),
                     ),
                   ),
@@ -86,11 +88,7 @@ class PlayerButton extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: () {},
-                icon: Icon(
-                  Icons.repeat,
-                  weight: 14,
-                  color: TColor.primaryText,
-                ),
+                icon: Icon(Icons.repeat, weight: 14, color: TColor.primaryText),
               ),
 
               Row(
@@ -143,8 +141,6 @@ class PlayerButton extends StatelessWidget {
     );
   }
 }
-
-
 
 // class  extends StatelessWidget {
 //   final SongHandler songHandler;

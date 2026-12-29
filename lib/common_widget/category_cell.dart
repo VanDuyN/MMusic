@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:mmusic/api/api.dart';
 import 'package:mmusic/common/color_extension.dart';
@@ -12,7 +13,11 @@ import 'package:get/get.dart';
 class CategoryCell extends StatefulWidget {
   final SongHandler songHandler;
   final CategoryModel category;
-  const CategoryCell({super.key, required this.songHandler, required this.category});
+  const CategoryCell({
+    super.key,
+    required this.songHandler,
+    required this.category,
+  });
 
   @override
   _CategoryCellState createState() => _CategoryCellState();
@@ -24,7 +29,8 @@ class _CategoryCellState extends State<CategoryCell> {
   @override
   void initState() {
     super.initState();
-    _backgroundColor = Colors.primaries[Random().nextInt(Colors.primaries.length)];
+    _backgroundColor =
+        Colors.primaries[Random().nextInt(Colors.primaries.length)];
   }
 
   Future<void> _initSongsAndNavigate() async {
@@ -40,7 +46,6 @@ class _CategoryCellState extends State<CategoryCell> {
     if (widget.songHandler.mediaItem.value == null ||
         widget.songHandler.queue.value.length <= 1 ||
         widget.songHandler.category != widget.category.id) {
-
       widget.songHandler.initListSongs(songs: songs);
       widget.songHandler.category = widget.category.id;
       _navigateToListSongCategory(songHandler: widget.songHandler);
@@ -50,7 +55,9 @@ class _CategoryCellState extends State<CategoryCell> {
   }
 
   void _navigateToListSongCategory({required SongHandler songHandler}) {
-    Get.to(() => ListSongCategory(songHandler: songHandler, mObj: widget.category));
+    Get.to(
+      () => ListSongCategory(songHandler: songHandler, mObj: widget.category),
+    );
   }
 
   @override
