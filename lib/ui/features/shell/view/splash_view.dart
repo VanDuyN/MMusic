@@ -26,6 +26,8 @@ class _SplashViewState extends State<SplashView> {
   @override
   void dispose() {
     _timer.cancel();
+    // Nothing else brings the status bar back on iOS.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
 

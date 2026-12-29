@@ -16,6 +16,7 @@ class CatalogueViewModel extends AsyncNotifier<Catalogue> {
   /// error is thrown so the screen can mention it.
   Future<void> refresh() async {
     await ref.read(catalogRepositoryProvider).refresh();
+    if (!ref.mounted) return; // The screen was closed in the meantime.
     ref.invalidateSelf();
     await future;
   }

@@ -895,6 +895,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không kết nối được máy chủ. Đang hiện danh mục đã lưu.'**
   String get savedCatalogue;
+
+  /// No description provided for @passwordTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu dài nhất {count} ký tự'**
+  String passwordTooLong(int count);
 }
 
 class _AppLocalizationsDelegate

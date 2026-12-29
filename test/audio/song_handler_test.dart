@@ -114,6 +114,19 @@ void main() {
     expect(player.playing, isTrue);
   });
 
+  test('goes on after a broken last song when the list repeats', () async {
+    player.loopMode = LoopMode.all;
+    player.failWith = PlayerException(0, 'gone', 2);
+    await handler.playSongs(songs, index: 2);
+    expect(player.playing, isTrue);
+  });
+
+  test('stops after a broken last song otherwise', () async {
+    player.failWith = PlayerException(0, 'gone', 2);
+    await handler.playSongs(songs, index: 2);
+    expect(player.playing, isFalse);
+  });
+
   test('a load replaced by a newer one is not an error', () async {
     player.failWith = PlayerInterruptedException('newer');
     await handler.playSongs(songs);

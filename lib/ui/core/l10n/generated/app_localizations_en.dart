@@ -434,4 +434,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get savedCatalogue =>
       'The server cannot be reached. Showing the saved catalogue.';
+
+  @override
+  String passwordTooLong(int count) {
+    return 'The password can have at most $count characters';
+  }
 }

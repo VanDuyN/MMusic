@@ -42,6 +42,7 @@ class SongListViewModel extends AsyncNotifier<List<Song>> {
   Future<void> refresh() async {
     // An album's songs and the header come from the catalogue.
     await ref.read(catalogueViewModelProvider.notifier).refresh();
+    if (!ref.mounted) return; // The screen was closed in the meantime.
     ref.invalidateSelf();
     await future;
   }

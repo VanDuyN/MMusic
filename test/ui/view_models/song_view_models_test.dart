@@ -34,6 +34,18 @@ void main() {
   });
 
   group('song list', () {
+    test('a refresh may outlive its screen', () async {
+      final provider = songListViewModelProvider((
+        kind: SongListKind.artist,
+        id: 'a2',
+      ));
+      final screen = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+      final refreshing = container.read(provider.notifier).refresh();
+      screen.close();
+      await expectLater(refreshing, completes);
+    });
+
     Future<List<String>> idsOf(SongListKind kind, String id) async {
       final provider = songListViewModelProvider((kind: kind, id: id));
       container.listen(provider, (_, _) {});
