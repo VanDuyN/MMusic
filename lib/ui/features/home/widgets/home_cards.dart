@@ -9,6 +9,14 @@ import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/cover_color.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 
+/// What [height] has to be when the phone's text size is larger than normal, for
+/// a card whose lines of text have [fontSize] in total.
+double heightWithText(BuildContext context, double height, double fontSize) {
+  final growth = MediaQuery.textScalerOf(context).scale(fontSize) - fontSize;
+  const lineHeight = 1.4;
+  return growth <= 0 ? height : height + growth * lineHeight;
+}
+
 class AlbumCard extends StatelessWidget {
   const AlbumCard(this.album, {super.key});
 
@@ -66,7 +74,7 @@ class CategoryCover extends StatelessWidget {
           children: [
             SizedBox(
               width: 150,
-              height: 30,
+              height: heightWithText(context, 30, 16),
               child: Text(
                 category.name,
                 maxLines: 1,

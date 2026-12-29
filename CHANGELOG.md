@@ -26,7 +26,10 @@ A rebuild from the inside. The screens look the same.
 - Shuffle, repeat and the heart in the player, which did nothing.
 - Search now ignores Vietnamese accents.
 - The status bar comes back on iOS after the splash screen.
+- The player shows how long a song is as soon as that is known.
 - A repeated list goes on when its last song cannot be loaded.
+- The home screen fits with the phone's text at double size, and screen readers
+  get the playback position as a time and hear which song is the current one.
 - A heart tapped while the favourites are still loading stays as tapped, and the
   favourites screen reports a failed load instead of showing a partial list.
 

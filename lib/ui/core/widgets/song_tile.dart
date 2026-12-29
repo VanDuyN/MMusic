@@ -40,14 +40,18 @@ class SongTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    song.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: isCurrent ? AppColors.primary : AppColors.text,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                  Semantics(
+                    // The colour says nothing to a screen reader.
+                    selected: isCurrent,
+                    child: Text(
+                      song.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isCurrent ? AppColors.primary : AppColors.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   if (showArtist && song.artistName.isNotEmpty)

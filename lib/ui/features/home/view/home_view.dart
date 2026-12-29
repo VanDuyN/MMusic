@@ -164,7 +164,7 @@ class _Sections extends ConsumerWidget {
         SectionTitle(context.l10n.suggestedCategories),
         _Row(
           name: 'categories',
-          height: 200,
+          height: heightWithText(context, 200, 16),
           emptyText: context.l10n.noCategories,
           children: [
             for (final category in catalogue.categories.take(10))
@@ -176,7 +176,7 @@ class _Sections extends ConsumerWidget {
         const SizedBox(height: 10),
         _Row(
           name: 'songs',
-          height: 250,
+          height: heightWithText(context, 250, 23),
           emptyText: context.l10n.noSongs,
           children: [
             for (final (index, song) in songs.indexed)
@@ -195,7 +195,7 @@ class _Sections extends ConsumerWidget {
         const SizedBox(height: 10),
         _Row(
           name: 'artists',
-          height: 210,
+          height: heightWithText(context, 210, 15),
           padding: const EdgeInsets.only(left: 20),
           emptyText: context.l10n.noArtists,
           children: [

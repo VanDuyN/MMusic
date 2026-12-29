@@ -59,9 +59,9 @@ class PlayerView extends ConsumerWidget {
                     fit: BoxFit.contain,
                   ),
                   _Title(song),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: SongProgress(total: song.duration ?? Duration.zero),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: SongProgress(),
                   ),
                   const PlayerControls(),
                   _Lyrics(song),

@@ -11,6 +11,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   final _playing = StreamController<bool>.broadcast(sync: true);
   final _processing = StreamController<ProcessingState>.broadcast(sync: true);
   final _errors = StreamController<PlayerException>.broadcast(sync: true);
+  final _durations = StreamController<Duration?>.broadcast(sync: true);
   final _positions = StreamController<Duration>.broadcast(sync: true);
 
   /// Thrown by the next [setAudioSources].
@@ -27,6 +28,12 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   List<String> get ids => [
     for (final source in _sources) (source.tag as MediaItem).id,
   ];
+
+  /// Like the player does once it has read the file of the current song.
+  void setDuration(Duration value) {
+    _sources[_index!].duration = value;
+    _durations.add(value);
+  }
 
   @override
   bool playing = false;
@@ -79,7 +86,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   @override
   Stream<SequenceState> get sequenceStateStream => _sequenceStates.stream;
   @override
-  Stream<Duration?> get durationStream => const Stream.empty();
+  Stream<Duration?> get durationStream => _durations.stream;
   @override
   Stream<PlaybackEvent> get playbackEventStream => const Stream.empty();
   @override

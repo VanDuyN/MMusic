@@ -133,5 +133,7 @@
   "deletePlaylistQuestion": "Delete this playlist?",
   "deletePlaylistBody": "\"{name}\" will be deleted. Its songs stay in the app.",
   "savedCatalogue": "The server cannot be reached. Showing the saved catalogue.",
-  "passwordTooLong": "The password can have at most {count} characters"
+  "passwordTooLong": "The password can have at most {count} characters",
+  "playbackPosition": "Playback position",
+  "playbackTime": "{position} of {total}"
 }

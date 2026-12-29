@@ -901,6 +901,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mật khẩu dài nhất {count} ký tự'**
   String passwordTooLong(int count);
+
+  /// No description provided for @playbackPosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí phát'**
+  String get playbackPosition;
+
+  /// No description provided for @playbackTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'{position} trên {total}'**
+  String playbackTime(String position, String total);
 }
 
 class _AppLocalizationsDelegate

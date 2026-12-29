@@ -175,5 +175,17 @@
         "type": "int"
       }
     }
+  },
+  "playbackPosition": "Vị trí phát",
+  "playbackTime": "{position} trên {total}",
+  "@playbackTime": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }
