@@ -168,6 +168,27 @@ void main() {
       expect(order(), ['2', '3', '1', '4', '5']);
     });
 
+    test('waits for the move before it, and does not jump back', () async {
+      final answers = [Completer<ResponseBody>(), Completer<ResponseBody>()];
+      var asked = 0;
+      backend.handlers['moveSongInPlaylist'] = (_) => answers[asked++].future;
+      ResponseBody answer(List<String> songs) =>
+          json({'status': true, 'success': _playlist('p2', 'Tối', songs)});
+
+      final first = repository.moveSong('p2', '1');
+      final second = repository.moveSong('p2', '2');
+      await pumpEventQueue();
+      expect(asked, 1);
+      answers[0].complete(answer(['2', '3', '4', '1']));
+      await first;
+      expect(order(), ['3', '4', '1', '2']);
+      await pumpEventQueue();
+      expect(asked, 2);
+      answers[1].complete(answer(['3', '4', '1', '2']));
+      await second;
+      expect(order(), ['3', '4', '1', '2']);
+    });
+
     test('goes back to what the server has when that refuses', () async {
       final answers = [Completer<ResponseBody>(), Completer<ResponseBody>()];
       var asked = 0;

@@ -139,6 +139,46 @@ void main() {
     expect(app.songHandler.mediaItem.value?.id, 's1');
   });
 
+  testWidgets('pulling down brings in a song that is new on the server', (
+    tester,
+  ) async {
+    final app = await openPlaylist(tester);
+    Future<void> pullDown() async {
+      await tester.fling(find.text('Mưa Rào'), const Offset(0, 600), 1000);
+      await tester.pumpAndSettle();
+      await settleAnswers(tester);
+    }
+
+    await pullDown();
+    expect(app.backend.calls('getAllSong'), 1);
+
+    app.backend.handlers['getAllPlaylist'] = (_) => json({
+      'status': true,
+      'success': [
+        {
+          '_id': 'p1',
+          'name': 'Chạy bộ',
+          'songs': ['s3', 's4'],
+        },
+      ],
+    });
+    app.backend.handlers['getAllSong'] = (_) => json({
+      'status': true,
+      'success': [
+        for (final (id, name) in [('s3', 'Mưa Rào'), ('s4', 'Nắng Mới')])
+          {
+            '_id': id,
+            'name': name,
+            'idAtrist': ['a1'],
+            'idCastegory': ['c1'],
+            'song': 'audio/$id.mp3',
+          },
+      ],
+    });
+    await pullDown();
+    expect(find.text('Nắng Mới'), findsOneWidget);
+  });
+
   testWidgets('a long press moves a song', (tester) async {
     final app = await openPlaylist(tester);
     final gesture = await tester.startGesture(

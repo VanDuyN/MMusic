@@ -26,6 +26,9 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- Artist names stayed away after a retry when only their request had failed.
+- Pulling down on the favourites or a playlist brings in songs that are new on
+  the server.
 - A song chosen while another one was still loading was ignored.
 - Next and previous restarted the same song while it was set to repeat.
 - The iPhone app had Flutter's own icon, and both apps opened with a white flash

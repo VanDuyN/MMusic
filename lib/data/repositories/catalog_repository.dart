@@ -58,7 +58,8 @@ class CatalogRepository {
 
   Future<List<Artist>> artists() => _artists ??= _keepUnlessFailed(
     _load('getAllArist', (body) => _parse(body, Artist.fromJson)),
-    () => _artists = null,
+    // The other lists went without the names, so they are asked for again too.
+    () => _artists = _albums = _songs = null,
   );
 
   Future<List<MusicCategory>> categories() => _categories ??= _keepUnlessFailed(

@@ -96,6 +96,19 @@ void main() {
     expect(await catalog.artists(), hasLength(2));
   });
 
+  test('the names come once the artists load after all', () async {
+    final backend = FakeBackend({
+      ...everything,
+      'getAllArist': (_) => json({'status': false}, status: 500),
+    });
+    final catalog = CatalogRepository(backend.api, MemoryResponseCache());
+    await expectLater(catalog.all(), throwsA(isA<ApiException>()));
+    backend.handlers['getAllArist'] = artists;
+    final all = await catalog.all();
+    expect(all.songs.map((s) => s.artistName), ['An', 'Bình']);
+    expect(all.albums.single.artistName, 'An');
+  });
+
   test('songs load without artist names when artists fail', () async {
     final backend = FakeBackend({
       'getAllArist': (_) => json({}, status: 500),

@@ -20,6 +20,13 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
   /// The playlists as the server last sent them.
   final _confirmed = <String, Playlist>{};
 
+  /// How many moves the server still has to answer, by playlist.
+  final _moving = <String, int>{};
+
+  /// Ends when the last move has been answered. They are sent one by one: each
+  /// place only makes sense in the order the one before it left.
+  Future<void> _lastMove = Future.value();
+
   ApiClient get _api => ref.read(apiClientProvider);
 
   @override
@@ -70,15 +77,26 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
     final to = next < 0 ? songIds.length : next;
     songIds.insert(to, songId);
     _replace(email, playlist.copyWith(songIds: songIds));
-    try {
+    _moving.update(id, (count) => count + 1, ifAbsent: () => 1);
+    final move = _lastMove.then((_) async {
+      if (_isStale(email)) return;
       await _change('moveSongInPlaylist', {
         'id': id,
         'songId': songId,
         'to': to,
       });
-    } on ApiException {
-      if (_confirmed[id] case final confirmed?) _replace(email, confirmed);
-      rethrow;
+    });
+    _lastMove = move.then((_) {}, onError: (_) {});
+    try {
+      await move;
+    } finally {
+      final left = _moving[id]! - 1;
+      if (left > 0) {
+        _moving[id] = left;
+      } else {
+        _moving.remove(id);
+        if (_confirmed[id] case final confirmed?) _replace(email, confirmed);
+      }
     }
   }
 
@@ -88,6 +106,7 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
       'email': email,
       'id': id,
     }, idempotent: true);
+    if (!_isStale(email)) _confirmed.remove(id);
     _update(email, (all) => [...all.where((playlist) => playlist.id != id)]);
   }
 
@@ -113,7 +132,8 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
       rethrow;
     }
     if (!_isStale(email)) _confirmed[changed.id] = changed;
-    _replace(email, changed);
+    // Would undo the moves that are still on their way.
+    if (!_moving.containsKey(changed.id)) _replace(email, changed);
     return changed;
   }
 
