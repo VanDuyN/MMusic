@@ -33,7 +33,7 @@ class AuthRepository extends ChangeNotifier {
   /// Picks up the stored session. Never throws: a missing, damaged or expired
   /// token means logged out, and an unreachable server keeps the session.
   Future<void> restore() async {
-    final token = _store.readToken();
+    final token = await _store.readToken();
     if (token == null) return;
     final email = _emailIn(token);
     if (email == null) {
