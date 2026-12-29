@@ -80,5 +80,5 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
-| GitHub Actions: định dạng, analyze, test | Lỗi lộ ra trước khi gộp | chưa làm |
+| GitHub Actions: định dạng, analyze, test | Lỗi lộ ra trước khi gộp | xong, `ci/analyze-and-test` |
 | Bản dựng ký phát hành | | chưa làm, cần khóa ký của chủ |
