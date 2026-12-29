@@ -62,6 +62,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
+| Tải lại danh mục khi quay lại app | App mở cả ngày vẫn hiện danh sách cũ, có mạng lại vẫn phải tự kéo | xong, `feat/refresh-on-return` |
 | Đổi thứ tự bài trong danh sách phát | Chỉ thêm được vào cuối | xong, `feat/reorder-playlist` |
 | Mục "Album nghe nhiều" xếp theo lượt nghe thật | Trước đây chỉ là sáu album đầu danh sách | xong, `feat/play-counts` |
 | Trạng thái đang tải, rỗng, lỗi, thử lại | Trước đó màn hình trắng | xong, `refactor/playback-and-screens` |
