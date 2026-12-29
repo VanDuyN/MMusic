@@ -78,7 +78,7 @@ class CatalogRepository {
   Future<List<Song>> songsByIds(List<String> ids) async {
     if (ids.isEmpty) return const [];
     final songs = await _api
-        .post('getSongByIds', {'ids': ids})
+        .post('getSongByIds', {'ids': ids}, idempotent: true)
         .then(_parseSongs);
     final byId = {for (final song in songs) song.id: song};
     return [
