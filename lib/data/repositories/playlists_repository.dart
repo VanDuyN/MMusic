@@ -11,10 +11,14 @@ final playlistsRepositoryProvider =
 
 /// The playlists of the logged-in user, newest first; none when logged out.
 ///
-/// Changes show once the server has made them. They throw an [ApiException]
-/// when it has not.
+/// Changes show once the server has made them, except for a moved song, which
+/// stays where the finger left it. They throw an [ApiException] when the server
+/// has not made them.
 class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
   String? _email;
+
+  /// The playlists as the server last sent them.
+  final _confirmed = <String, Playlist>{};
 
   ApiClient get _api => ref.read(apiClientProvider);
 
@@ -24,13 +28,18 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
     final email = _email = ref.watch(
       authRepositoryProvider.select((session) => session.user?.email),
     );
+    _confirmed.clear();
     if (email == null) return const [];
     final body = await _api.post('getAllPlaylist', {
       'email': email,
     }, idempotent: true);
     final items = body['success'];
     if (items is! List) throw const ApiException(ApiErrorKind.badResponse);
-    return items.map(_read).toList();
+    final playlists = items.map(_read).toList();
+    if (!_isStale(email)) {
+      _confirmed.addEntries([for (final it in playlists) MapEntry(it.id, it)]);
+    }
+    return playlists;
   }
 
   Future<void> reload() {
@@ -50,6 +59,28 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
 
   Future<void> removeSong(String id, String songId) =>
       _change('removeSongFromPlaylist', {'id': id, 'songId': songId});
+
+  /// Puts the song in front of the song [before], or last without one.
+  Future<void> moveSong(String id, String songId, {String? before}) async {
+    final email = _requireEmail();
+    final playlist = state.value?.where((it) => it.id == id).firstOrNull;
+    if (playlist == null) throw const ApiException(ApiErrorKind.notFound);
+    final songIds = [...playlist.songIds]..remove(songId);
+    final next = before == null ? -1 : songIds.indexOf(before);
+    final to = next < 0 ? songIds.length : next;
+    songIds.insert(to, songId);
+    _replace(email, playlist.copyWith(songIds: songIds));
+    try {
+      await _change('moveSongInPlaylist', {
+        'id': id,
+        'songId': songId,
+        'to': to,
+      });
+    } on ApiException {
+      if (_confirmed[id] case final confirmed?) _replace(email, confirmed);
+      rethrow;
+    }
+  }
 
   Future<void> delete(String id) async {
     final email = _requireEmail();
@@ -81,16 +112,21 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
       }
       rethrow;
     }
-    _update(email, (all) {
-      final isKnown = all.any((playlist) => playlist.id == changed.id);
-      return [
-        if (!isKnown) changed,
-        for (final playlist in all)
-          playlist.id == changed.id ? changed : playlist,
-      ];
-    });
+    if (!_isStale(email)) _confirmed[changed.id] = changed;
+    _replace(email, changed);
     return changed;
   }
+
+  /// Shows [changed] in place of the playlist with the same id. A new one comes
+  /// first.
+  void _replace(String email, Playlist changed) => _update(email, (all) {
+    final isKnown = all.any((playlist) => playlist.id == changed.id);
+    return [
+      if (!isKnown) changed,
+      for (final playlist in all)
+        playlist.id == changed.id ? changed : playlist,
+    ];
+  });
 
   void _update(String email, List<Playlist> Function(List<Playlist> all) next) {
     if (_isStale(email)) return;

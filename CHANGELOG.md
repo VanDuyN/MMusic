@@ -8,7 +8,8 @@ A rebuild from the inside. The screens look the same.
 
 - A backend of its own, [mmusic-backend](https://github.com/VanDuyN/mmusic-backend),
   and a configurable address for it.
-- Playlists, a queue that can be reordered, "play next", "add to queue".
+- Playlists whose songs can be moved with a long press, a queue that can be
+  reordered, "play next", "add to queue".
 - A sleep timer in the player.
 - "Most played albums" on the home screen really is that: songs listened to for
   30 seconds, or half their length, are counted by the backend.

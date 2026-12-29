@@ -58,6 +58,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
+| Đổi thứ tự bài trong danh sách phát | Chỉ thêm được vào cuối | xong, `feat/reorder-playlist` |
 | Mục "Album nghe nhiều" xếp theo lượt nghe thật | Trước đây chỉ là sáu album đầu danh sách | xong, `feat/play-counts` |
 | Trạng thái đang tải, rỗng, lỗi, thử lại | Trước đó màn hình trắng | xong, `refactor/playback-and-screens` |
 | Lặp, trộn bài, yêu thích trong trình phát | Nút có mà không chạy | xong, `refactor/playback-and-screens` |
