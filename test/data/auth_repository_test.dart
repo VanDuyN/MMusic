@@ -83,6 +83,19 @@ void main() {
     expect(session().user?.email, email);
   });
 
+  test('restore does not replace a login that was quicker', () async {
+    final backend = FakeBackend({
+      'login': (_) => json({'status': true, 'token': fakeToken(email)}),
+      'getDataUser': offline,
+    });
+    final (auth, session, _) = create(backend, token: fakeToken('old@b.c'));
+    final login = auth.login(email: email, password: 'irrelevant');
+    // The old token is read while the login is under way, or after it.
+    await login;
+    await auth.restore();
+    expect(session().user?.email, email);
+  });
+
   test('expired and damaged tokens end in a clean logged-out state', () async {
     final expired = fakeToken(email, validFor: const Duration(hours: -1));
     for (final token in [expired, 'not-a-token']) {

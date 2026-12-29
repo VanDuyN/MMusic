@@ -31,7 +31,8 @@ class AuthRepository extends Notifier<Session> {
   /// token means logged out, and an unreachable server keeps the session.
   Future<void> restore() async {
     final token = await _store.readToken();
-    if (token == null) return;
+    // The user may have been quicker with the login form.
+    if (token == null || state.isLoggedIn) return;
     final email = _emailIn(token);
     if (email == null) {
       state = const Session(expired: true);
