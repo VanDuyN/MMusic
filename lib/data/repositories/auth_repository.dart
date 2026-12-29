@@ -82,7 +82,9 @@ class AuthRepository extends ChangeNotifier {
     final email = _user?.email;
     if (email == null) return;
     try {
-      final body = await _api.post('getDataUser', {'email': email});
+      final body = await _api.post('getDataUser', {
+        'email': email,
+      }, idempotent: true);
       final data = body['data'];
       if (data is! Map<String, dynamic> || _user?.email != email) return;
       _user = UserProfile.fromJson(data);

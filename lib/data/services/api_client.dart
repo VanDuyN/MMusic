@@ -1,19 +1,37 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/services/api_interceptors.dart';
 
 /// JSON over HTTP. Every failure leaves this class as an [ApiException].
 class ApiClient {
   ApiClient({
-    required this._client,
     required String baseUrl,
+    HttpClientAdapter? adapter,
     this._timeout = const Duration(seconds: 12),
-  }) : _baseUri = Uri.parse(baseUrl);
+    Duration retryDelay = const Duration(milliseconds: 400),
+  }) : _dio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl,
+           contentType: 'application/json',
+           // The API never redirects, and the token must not follow one.
+           followRedirects: false,
+         ),
+       ) {
+    if (adapter != null) _dio.httpClientAdapter = adapter;
+    _dio.interceptors.addAll([
+      SessionInterceptor(
+        token: () => token,
+        onTokenRejected: () => onTokenRejected?.call(),
+      ),
+      RetryInterceptor(_dio, delay: retryDelay),
+    ]);
+  }
 
-  final http.Client _client;
-  final Uri _baseUri;
+  final Dio _dio;
+
+  /// For the whole call, retries included.
   final Duration _timeout;
 
   /// Bearer token sent with every request while set.
@@ -23,64 +41,68 @@ class ApiClient {
   void Function()? onTokenRejected;
 
   Future<Map<String, dynamic>> get(String path) =>
-      _send((uri, headers) => _client.get(uri, headers: headers), path);
+      _send(path, Options(method: 'GET', extra: RetryInterceptor.allowed));
 
-  Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body) =>
-      _send(
-        (uri, headers) =>
-            _client.post(uri, headers: headers, body: jsonEncode(body)),
-        path,
-      );
+  /// Set [idempotent] when sending the request twice does no harm, which lets
+  /// it be retried. The API uses POST for some reads as well.
+  Future<Map<String, dynamic>> post(
+    String path,
+    Map<String, dynamic> body, {
+    bool idempotent = false,
+  }) => _send(
+    path,
+    Options(
+      method: 'POST',
+      extra: idempotent ? RetryInterceptor.allowed : null,
+    ),
+    body,
+  );
 
   Future<Map<String, dynamic>> _send(
-    Future<http.Response> Function(Uri uri, Map<String, String> headers) send,
     String path,
-  ) async {
-    final sentToken = token;
-    final http.Response response;
+    Options options, [
+    Map<String, dynamic>? body,
+  ]) async {
+    final cancel = CancelToken();
     try {
-      response = await send(_baseUri.resolve(path), {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        if (sentToken != null) 'Authorization': 'Bearer $sentToken',
-      }).timeout(_timeout);
-    } on TimeoutException {
-      throw const ApiException(ApiErrorKind.timeout);
-    } on Exception catch (error) {
-      // SocketException, HandshakeException and http.ClientException alike.
-      throw ApiException(ApiErrorKind.network, message: '$error');
-    }
-
-    final body = _decode(response);
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401 &&
-          sentToken != null &&
-          sentToken == token) {
-        onTokenRejected?.call();
-      }
-      final message = body?['success'];
-      throw ApiException.fromStatus(
-        response.statusCode,
-        message: message is String ? message : null,
-      );
-    }
-    if (body == null) {
+      final response = await _dio
+          .request<Object?>(
+            path,
+            data: body,
+            options: options,
+            cancelToken: cancel,
+          )
+          .timeout(_timeout);
+      final data = response.data;
+      if (data is Map<String, dynamic>) return data;
       throw ApiException(
         ApiErrorKind.badResponse,
         statusCode: response.statusCode,
       );
+    } on TimeoutException {
+      cancel.cancel();
+      throw const ApiException(ApiErrorKind.timeout);
+    } on DioException catch (error) {
+      throw _translate(error);
     }
-    return body;
   }
 
-  static Map<String, dynamic>? _decode(http.Response response) {
-    try {
-      // bodyBytes: without a charset header, `body` would decode as Latin-1
-      // and mangle Vietnamese text.
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } on FormatException {
-      return null;
+  static ApiException _translate(DioException error) {
+    final response = error.response;
+    if (error.type == DioExceptionType.badResponse && response != null) {
+      final body = response.data;
+      final message = body is Map<String, dynamic> ? body['success'] : null;
+      return ApiException.fromStatus(
+        response.statusCode ?? 0,
+        message: message is String ? message : null,
+      );
     }
+    if (error.error is FormatException) {
+      return ApiException(
+        ApiErrorKind.badResponse,
+        statusCode: response?.statusCode,
+      );
+    }
+    return ApiException(ApiErrorKind.network, message: '${error.error}');
   }
 }

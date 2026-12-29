@@ -1,43 +1,69 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'package:dio/dio.dart';
 import 'package:mmusic/data/services/api_client.dart';
 
-typedef Handler = FutureOr<http.Response> Function(http.Request request);
+typedef Handler = FutureOr<ResponseBody> Function(RequestOptions request);
 
 /// Answers requests by path, without a network, and records them.
-class FakeBackend {
+class FakeBackend implements HttpClientAdapter {
   FakeBackend([Map<String, Handler>? handlers]) : handlers = {...?handlers};
 
   final Map<String, Handler> handlers;
-  final List<http.Request> requests = [];
+  final List<RequestOptions> requests = [];
 
   late final ApiClient api = ApiClient(
     baseUrl: 'http://backend.test/',
-    timeout: const Duration(milliseconds: 50),
-    client: MockClient((request) async {
-      requests.add(request);
-      final handler = handlers[request.url.path.substring(1)];
-      return handler == null
-          ? json({'status': false}, status: 404)
-          : await handler(request);
-    }),
+    timeout: const Duration(milliseconds: 300),
+    retryDelay: Duration.zero,
+    adapter: this,
   );
 
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    // A copy: a retry sends the same options object again.
+    requests.add(options.copyWith());
+    final handler = handlers[options.uri.path.substring(1)];
+    return handler == null
+        ? json({'status': false}, status: 404)
+        : await handler(options);
+  }
+
+  @override
+  void close({bool force = false}) {}
+
   int calls(String path) =>
-      requests.where((request) => request.url.path == '/$path').length;
+      requests.where((request) => request.uri.path == '/$path').length;
 }
 
-http.Response json(Object? body, {int status = 200}) => http.Response.bytes(
-  utf8.encode(jsonEncode(body)),
+ResponseBody json(Object? body, {int status = 200}) =>
+    text(jsonEncode(body), status: status);
+
+ResponseBody text(
+  String body, {
+  int status = 200,
+  String type = 'application/json',
+}) => ResponseBody.fromBytes(
+  utf8.encode(body),
   status,
-  headers: {'content-type': 'application/json'},
+  headers: {
+    'content-type': [type],
+  },
 );
 
-Map<String, dynamic> bodyOf(http.Request request) =>
-    jsonDecode(request.body) as Map<String, dynamic>;
+/// What a dropped connection looks like.
+Never offline(RequestOptions _) =>
+    throw const SocketException('Connection refused');
+
+Map<String, dynamic> bodyOf(RequestOptions request) =>
+    request.data as Map<String, dynamic>;
 
 /// An unsigned token shaped like the backend's; the app never checks the
 /// signature.

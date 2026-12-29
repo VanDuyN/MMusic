@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 
@@ -16,7 +16,7 @@ const email = 'an@example.com';
   return (AuthRepository(backend.api, store), store);
 }
 
-http.Response profile(http.Request request) => json({
+ResponseBody profile(RequestOptions request) => json({
   'status': true,
   'data': {'email': email, 'name': 'An', 'image': ''},
 });
@@ -70,9 +70,7 @@ void main() {
   });
 
   test('restore survives an unreachable server', () async {
-    final backend = FakeBackend({
-      'getDataUser': (_) => throw http.ClientException('offline'),
-    });
+    final backend = FakeBackend({'getDataUser': offline});
     final (auth, _) = create(backend, token: fakeToken(email));
     await auth.restore();
     expect(auth.user?.email, email);
