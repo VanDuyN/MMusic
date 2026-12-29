@@ -295,4 +295,46 @@ void main() {
     expect(handler.mediaItem.value, isNull);
     expect(handler.queue.value, isEmpty);
   });
+
+  test('the queue is announced when it changes, not for every song', () async {
+    var announcements = 0;
+    handler.queue.skip(1).listen((_) => announcements++);
+    await handler.playSongs(songs);
+    await pumpEventQueue();
+    announcements = 0;
+
+    await handler.skipToNext();
+    await handler.toggleShuffle();
+    await pumpEventQueue();
+    expect(announcements, 0);
+
+    await handler.moveQueueItem(0, 2);
+    await handler.addToQueue(song('4'));
+    await handler.removeQueueItemAt(0);
+    await pumpEventQueue();
+    expect(announcements, 3);
+    expect(handler.queue.value.map((item) => item.id), player.ids);
+  });
+
+  test('only the current song carries its lyrics', () async {
+    await handler.playSongs(songs);
+    expect(handler.mediaItem.value?.lyrics, 'lời 1');
+    expect(handler.queue.value.map((item) => item.extras), everyElement(null));
+  });
+
+  group('swiping the app away', () {
+    test('ends a paused player', () async {
+      await handler.playSongs(songs);
+      await handler.pause();
+      await handler.onTaskRemoved();
+      expect(handler.queue.value, isEmpty);
+    });
+
+    test('leaves the music playing', () async {
+      await handler.playSongs(songs);
+      await handler.onTaskRemoved();
+      expect(player.playing, isTrue);
+      expect(handler.queue.value, hasLength(3));
+    });
+  });
 }
