@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Playlist {
 
-@JsonKey(name: '_id', fromJson: readId) String get id;@JsonKey(fromJson: readString) String get name;/// In the order they were added.
+@JsonKey(name: '_id', fromJson: readId) String get id;@JsonKey(fromJson: readString) String get name;/// In the order they are played.
 @JsonKey(name: 'songs', fromJson: readStringList) List<String> get songIds;
 /// Create a copy of Playlist
 /// with the given fields replaced by the non-null parameter values.
@@ -221,9 +221,9 @@ class _Playlist implements Playlist {
 
 @override@JsonKey(name: '_id', fromJson: readId) final  String id;
 @override@JsonKey(fromJson: readString) final  String name;
-/// In the order they were added.
+/// In the order they are played.
  final  List<String> _songIds;
-/// In the order they were added.
+/// In the order they are played.
 @override@JsonKey(name: 'songs', fromJson: readStringList) List<String> get songIds {
   if (_songIds is EqualUnmodifiableListView) return _songIds;
   // ignore: implicit_dynamic_type
