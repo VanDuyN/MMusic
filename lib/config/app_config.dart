@@ -15,8 +15,8 @@ class ConfigurationException implements Exception {
 /// The backend address is set when the app is built or run:
 ///
 /// ```sh
-/// flutter run --dart-define=API_BASE_URL=http://192.168.1.20:3000
-/// flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com
+/// flutter run --dart-define-from-file=env/dev.json
+/// flutter build apk --release --dart-define-from-file=env/prod.json
 /// ```
 class AppConfig {
   const AppConfig._();

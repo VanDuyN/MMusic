@@ -41,3 +41,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Your own addresses; the examples are kept
+/env/*.json
+!/env/*.example.json

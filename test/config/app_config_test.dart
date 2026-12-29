@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/config/app_config.dart';
@@ -73,6 +76,25 @@ void main() {
     );
     expect(find.text('Title'), findsOneWidget);
     expect(find.text('why'), findsOneWidget);
+  });
+
+  test('the example profiles are usable', () {
+    String address(String profile) {
+      final file = File('env/$profile.example.json').readAsStringSync();
+      final values = jsonDecode(file) as Map<String, Object?>;
+      return values['API_BASE_URL']! as String;
+    }
+
+    for (final (profile, isRelease) in [('dev', false), ('prod', true)]) {
+      expect(
+        AppConfig.resolveBaseUrl(
+          address(profile),
+          platform: TargetPlatform.android,
+          isRelease: isRelease,
+        ),
+        '${address(profile)}/',
+      );
+    }
   });
 
   group('mediaUrl', () {

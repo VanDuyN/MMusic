@@ -5,17 +5,20 @@ A Flutter music streaming app. It talks to
 
 ## Backend address
 
-The address is compiled in with `API_BASE_URL`.
+The address is compiled in with `API_BASE_URL`. A debug build needs none: it
+uses `http://10.0.2.2:3000` on Android (the emulator's name for your computer)
+and `http://localhost:3000` elsewhere. For anything else, copy a profile from
+`env/`, put your address in it, and name it when you run or build:
 
 ```sh
-# Debug and profile: optional, plain HTTP allowed.
-# Default: http://10.0.2.2:3000 on Android (the emulator's name for your
-# computer), http://localhost:3000 elsewhere.
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:3000
+cp env/dev.example.json env/dev.json      # a phone on the same network
+flutter run --dart-define-from-file=env/dev.json
 
-# Release: required, and it must be https.
-flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com
+cp env/prod.example.json env/prod.json    # must be https
+flutter build apk --release --dart-define-from-file=env/prod.json
 ```
+
+Git ignores the copies. `--dart-define=API_BASE_URL=...` works as well.
 
 The app sends passwords and login tokens to this address. A release build
 without an `https` address therefore does not start; it shows a screen that
