@@ -67,12 +67,31 @@ void main() {
         id: 'a2',
       ));
       await idsOf(SongListKind.artist, 'a2');
-      backend.handlers['getSongByIdArtist'] = (_) => json({}, status: 500);
+      backend.handlers.updateAll((_, _) => offline);
       await expectLater(
         container.read(provider.notifier).refresh(),
         throwsA(isA<ApiException>()),
       );
       expect(container.read(provider).value, hasLength(1));
+    });
+
+    test('an album has its new songs after asking again', () async {
+      final provider = songListViewModelProvider((
+        kind: SongListKind.album,
+        id: 'b1',
+      ));
+      expect(await idsOf(SongListKind.album, 'b1'), ['s1', 's3']);
+      backend.handlers['getAllAlbum'] = (_) => json({
+        'status': true,
+        'success': [
+          {
+            '_id': 'b1',
+            'song': ['s2'],
+          },
+        ],
+      });
+      await container.read(provider.notifier).refresh();
+      expect(container.read(provider).value?.single.id, 's2');
     });
   });
 

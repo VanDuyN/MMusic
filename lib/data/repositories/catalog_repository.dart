@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:mmusic/data/api_exception.dart';
@@ -7,52 +9,70 @@ import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/services/api_client.dart';
+import 'package:mmusic/data/services/response_cache.dart';
 
 final _log = Logger('catalog');
 
 final catalogRepositoryProvider = Provider<CatalogRepository>(
-  (ref) => CatalogRepository(ref.watch(apiClientProvider)),
+  (ref) => CatalogRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(responseCacheProvider),
+  ),
 );
 
 /// Artists, categories, albums and songs.
 ///
 /// The four full lists are fetched once and kept in memory; concurrent callers
 /// share one request. A failed request is not kept, so the next call retries.
+/// When the server cannot be reached, the lists saved on the device by the last
+/// successful calls are used instead.
 class CatalogRepository {
-  CatalogRepository(this._api);
+  CatalogRepository(this._api, this._saved);
 
   final ApiClient _api;
+  final ResponseCache _saved;
 
   Future<List<Artist>>? _artists;
   Future<List<MusicCategory>>? _categories;
   Future<List<Album>>? _albums;
   Future<List<Song>>? _songs;
 
-  /// Drops the kept lists, so that the next calls go to the server.
-  void invalidate() {
-    _artists = null;
-    _categories = null;
-    _albums = null;
-    _songs = null;
+  bool _mayUseSaved = true;
+  bool _usesSaved = false;
+
+  /// Whether a list in memory is the copy saved on the device, which can be
+  /// out of date.
+  bool get usesSavedCopy => _usesSaved;
+
+  /// Replaces the lists in memory with what the server has now. When that
+  /// fails it throws, and the old lists stay.
+  Future<void> refresh() async {
+    final fresh = CatalogRepository(_api, _saved).._mayUseSaved = false;
+    await fresh.all();
+    _artists = fresh._artists;
+    _categories = fresh._categories;
+    _albums = fresh._albums;
+    _songs = fresh._songs;
+    _usesSaved = false;
   }
 
   Future<List<Artist>> artists() => _artists ??= _keepUnlessFailed(
-    _api.get('getAllArist').then((body) => _parse(body, Artist.fromJson)),
+    _load('getAllArist', (body) => _parse(body, Artist.fromJson)),
     () => _artists = null,
   );
 
   Future<List<MusicCategory>> categories() => _categories ??= _keepUnlessFailed(
-    _api
-        .get('getAllCategory')
-        .then((body) => _parse(body, MusicCategory.fromJson)),
+    _load('getAllCategory', (body) => _parse(body, MusicCategory.fromJson)),
     () => _categories = null,
   );
 
-  Future<List<Album>> albums() =>
-      _albums ??= _keepUnlessFailed(_loadAlbums(), () => _albums = null);
+  Future<List<Album>> albums() => _albums ??= _keepUnlessFailed(
+    _load('getAllAlbum', _parseAlbums),
+    () => _albums = null,
+  );
 
   Future<List<Song>> songs() => _songs ??= _keepUnlessFailed(
-    _api.get('getAllSong').then(_parseSongs),
+    _load('getAllSong', _parseSongs),
     () => _songs = null,
   );
 
@@ -68,20 +88,25 @@ class CatalogRepository {
     );
   }
 
-  Future<List<Song>> songsByArtist(String artistId) => _api
-      .post('getSongByIdArtist', {'id': artistId}, idempotent: true)
-      .then(_parseSongs);
+  Future<List<Song>> songsByArtist(String artistId) => _ask(
+    'getSongByIdArtist',
+    {'id': artistId},
+    (song) => song.artistIds.contains(artistId),
+  );
 
-  Future<List<Song>> songsByCategory(String categoryId) => _api
-      .post('getSongByIdCategory', {'id': categoryId}, idempotent: true)
-      .then(_parseSongs);
+  Future<List<Song>> songsByCategory(String categoryId) => _ask(
+    'getSongByIdCategory',
+    {'id': categoryId},
+    (song) => song.categoryIds.contains(categoryId),
+  );
 
   /// Songs in the order of [ids]. Ids the server does not know are left out.
   Future<List<Song>> songsByIds(List<String> ids) async {
     if (ids.isEmpty) return const [];
-    final songs = await _api
-        .post('getSongByIds', {'ids': ids}, idempotent: true)
-        .then(_parseSongs);
+    final wanted = ids.toSet();
+    final songs = await _ask('getSongByIds', {
+      'ids': ids,
+    }, (song) => wanted.contains(song.id));
     final byId = {for (final song in songs) song.id: song};
     return [
       for (final id in ids)
@@ -89,8 +114,55 @@ class CatalogRepository {
     ];
   }
 
-  Future<List<Album>> _loadAlbums() async {
-    final body = await _api.get('getAllAlbum');
+  /// Some of the songs. Without the server they are picked from the full list,
+  /// if that is in memory or saved.
+  Future<List<Song>> _ask(
+    String path,
+    Map<String, dynamic> body,
+    bool Function(Song) matches,
+  ) async {
+    try {
+      final answer = await _api.post(path, body, idempotent: true);
+      return await _parseSongs(answer);
+    } on ApiException catch (error) {
+      if (!_isUnreachable(error)) rethrow;
+      final List<Song> all;
+      try {
+        all = await songs();
+      } on ApiException {
+        throw error;
+      }
+      return [...all.where(matches)];
+    }
+  }
+
+  /// One of the full lists, from the server or else from the device.
+  Future<List<T>> _load<T>(
+    String path,
+    FutureOr<List<T>> Function(Map<String, dynamic>) parse,
+  ) async {
+    try {
+      final body = await _api.get(path);
+      final list = await parse(body);
+      unawaited(_saved.write(path, body));
+      return list;
+    } on ApiException catch (error) {
+      if (!_mayUseSaved || !_isUnreachable(error)) rethrow;
+      final body = await _saved.read(path);
+      if (body == null) rethrow;
+      final list = await parse(body);
+      _log.info('Using the saved $path', error);
+      _usesSaved = true;
+      return list;
+    }
+  }
+
+  static bool _isUnreachable(ApiException error) => switch (error.kind) {
+    ApiErrorKind.network || ApiErrorKind.timeout || ApiErrorKind.server => true,
+    _ => false,
+  };
+
+  Future<List<Album>> _parseAlbums(Map<String, dynamic> body) async {
     final names = await _artistNames();
     return [
       for (final album in _parse(body, Album.fromJson))

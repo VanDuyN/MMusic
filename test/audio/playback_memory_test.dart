@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_audio_player.dart';
 import '../support/fake_backend.dart';
+import '../support/memory_response_cache.dart';
 import '../support/test_container.dart';
 
 Song song(String id) => Song(id: id, name: 'Bài $id', audio: 'audio/$id.mp3');
@@ -20,15 +21,21 @@ final songs = [song('1'), song('2'), song('3')];
 
 /// One run of the app; the preferences are what survives between two.
 class Run {
-  Run(this.preferences, {Handler? songsByIds, FakeAudioPlayer? player})
-    : player = player ?? FakeAudioPlayer() {
+  Run(
+    this.preferences, {
+    Handler? songsByIds,
+    FakeAudioPlayer? player,
+    MemoryResponseCache? cache,
+  }) : player = player ?? FakeAudioPlayer() {
     handler = SongHandler(player: this.player);
     handler.errors.listen((_) => errors++);
     container = testContainer(
       backend: FakeBackend({
         'getAllArist': (_) => json({'status': true, 'success': <Object>[]}),
+        'getAllSong': offline,
         'getSongByIds': songsByIds ?? answer(songs),
       }),
+      cache: cache,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         songHandlerProvider.overrideWithValue(handler),
@@ -208,5 +215,24 @@ void main() {
         expect(saved.songIds[saved.index], '$index');
       }
     });
+  });
+
+  test('without the server, the saved songs are not loaded', () async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    LastQueueRepository(preferences)
+        .save((songIds: ['1', '2'], index: 1, position: Duration.zero));
+    final cache = MemoryResponseCache()
+      ..bodies['getAllSong'] = {
+        'success': [
+          {'_id': '1', 'song': 'audio/1.mp3'},
+          {'_id': '2', 'song': 'audio/2.mp3'},
+        ],
+      };
+    final run = Run(preferences, songsByIds: offline, cache: cache);
+    await run.start();
+    expect(run.handler.queue.value, isEmpty);
+    expect(run.errors, 0);
+    expect(run.saved?.songIds, ['1', '2']);
   });
 }

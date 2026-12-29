@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/utils/messages.dart';
+import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
 import 'package:mmusic/ui/features/shell/widgets/session_notice.dart';
 
 /// Home, search and library with the bar that switches between them.
-class MainTabs extends StatefulWidget {
+class MainTabs extends ConsumerStatefulWidget {
   const MainTabs({super.key});
 
   @override
-  State<MainTabs> createState() => _MainTabsState();
+  ConsumerState<MainTabs> createState() => _MainTabsState();
 }
 
-class _MainTabsState extends State<MainTabs>
+class _MainTabsState extends ConsumerState<MainTabs>
     with SingleTickerProviderStateMixin {
   late final _controller = TabController(length: 3, vsync: this);
 
@@ -26,6 +29,9 @@ class _MainTabsState extends State<MainTabs>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(catalogueIsSavedProvider, (_, isSaved) {
+      if (isSaved) showNotice(context, context.l10n.savedCatalogue);
+    });
     return Scaffold(
       body: SessionNotice(
         child: TabBarView(

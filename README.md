@@ -16,7 +16,8 @@ tests, with the original look of the screens kept.
   player on every tab. A queue you can reorder, "play next" and "add to queue";
   the last one is back, paused where it was, when the app starts again.
 - **Browse**: popular albums, genres, suggestions, artists and all songs. Search
-  by song or artist, with or without Vietnamese accents.
+  by song or artist, with or without Vietnamese accents. Without a connection
+  the lists from the last visit show; playing a song needs the network.
 - **Your library**: favourites and playlists, kept in your account; recently
   played songs, kept on the phone.
 - **Account**: sign up, log in, change name or password. A new password logs
@@ -98,7 +99,7 @@ lib/
 | HTTP | dio, with interceptors for the token, expired sessions, retries, logs |
 | Models | freezed, json_serializable |
 | Playback | just_audio, audio_service |
-| Storage | flutter_secure_storage for the token, shared_preferences for the rest |
+| Storage | flutter_secure_storage for the token, shared_preferences for history and queue, JSON files for the catalogue |
 | Images | cached_network_image |
 | Texts | ARB files, `flutter gen-l10n` |
 

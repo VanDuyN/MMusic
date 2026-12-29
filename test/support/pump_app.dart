@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_audio_player.dart';
 import 'fake_backend.dart';
+import 'memory_response_cache.dart';
 import 'memory_session_store.dart';
 import 'test_container.dart';
 
@@ -27,6 +28,7 @@ class TestApp {
   final FakeBackend backend;
   final Locale locale;
   final MemorySessionStore store;
+  final cache = MemoryResponseCache();
   final player = FakeAudioPlayer();
   late final songHandler = SongHandler(player: player);
 
@@ -36,6 +38,7 @@ class TestApp {
   late final container = testContainer(
     backend: backend,
     store: store,
+    cache: cache,
     overrides: [
       sharedPreferencesProvider.overrideWith((_) => preferences),
       songHandlerProvider.overrideWith((_) => songHandler),

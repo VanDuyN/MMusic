@@ -417,4 +417,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String deletePlaylistBody(String name) {
     return '\"$name\" sẽ bị xoá. Các bài hát vẫn còn trong ứng dụng.';
   }
+
+  @override
+  String get savedCatalogue =>
+      'Không kết nối được máy chủ. Đang hiện danh mục đã lưu.';
 }
