@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/models/catalogue.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
-import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/features/home/widgets/home_cards.dart';
-import 'package:mmusic/ui/features/notifications/view/notification_view.dart';
-import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
-import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/home/widgets/app_drawer.dart';
 
 class HomeView extends ConsumerWidget {
@@ -85,12 +83,12 @@ class HomeView extends ConsumerWidget {
       actions: [
         IconButton(
           tooltip: 'Thông báo',
-          onPressed: () => openPage(context, const NotificationView()),
+          onPressed: () => context.push<void>(Routes.notifications),
           icon: Image.asset('assets/img/bell_tab.png', width: 25, height: 25),
         ),
         IconButton(
           tooltip: 'Cài đặt',
-          onPressed: () => openPage(context, const SettingsView()),
+          onPressed: () => context.push<void>(Routes.settings),
           icon: Image.asset(
             'assets/img/setting_tab.png',
             width: 25,
@@ -183,7 +181,7 @@ class _Sections extends ConsumerWidget {
                   ref
                       .read(playbackViewModelProvider.notifier)
                       .playSongs(songs, index: index);
-                  openPage(context, const PlayerView());
+                  context.push<void>(Routes.player);
                 },
               ),
           ],

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
-import 'package:mmusic/ui/features/shell/view/splash_view.dart';
 
-class MMusicApp extends StatelessWidget {
+class MMusicApp extends ConsumerWidget {
   const MMusicApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'Music MFA',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -22,7 +23,7 @@ class MMusicApp extends StatelessWidget {
         useMaterial3: false,
       ),
       builder: (_, child) => PlaybackErrorNotice(child: child!),
-      home: const SplashView(),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }

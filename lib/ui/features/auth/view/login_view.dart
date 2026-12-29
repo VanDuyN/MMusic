@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
-import 'package:mmusic/ui/features/auth/view/register_view.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_form_view_model.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
 
-/// Closes itself after a successful login.
+/// Closes itself after a successful login, or goes on to [from].
 class LoginView extends ConsumerStatefulWidget {
-  const LoginView({super.key, this.initialEmail = ''});
+  const LoginView({super.key, this.from, this.initialEmail = ''});
 
+  /// The screen the user was sent away from to log in.
+  final String? from;
   final String initialEmail;
-
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context)
-          .push<void>(MaterialPageRoute(builder: (_) => const LoginView()));
 
   @override
   ConsumerState<LoginView> createState() => _LoginViewState();
@@ -47,7 +46,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
             password: _password.text,
             remember: _remember,
           );
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) leaveAuth(context, widget.from);
     } on ApiException catch (error) {
       if (!mounted) return;
       showNotice(
@@ -108,8 +107,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
         AuthSwitchLink(
           question: 'Bạn chưa có tài khoản?',
           action: 'Đăng ký ngay',
-          onTap: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute<void>(builder: (_) => const RegisterView()),
+          onTap: () => context.pushReplacement(
+            Routes.withReturn(Routes.register, widget.from),
           ),
         ),
       ],

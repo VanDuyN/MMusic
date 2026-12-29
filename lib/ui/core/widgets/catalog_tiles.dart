@@ -1,15 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
 import 'package:mmusic/data/models/music_category.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/cover_color.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
-import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
-import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
-import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
 /// A round portrait next to the name. Opens the artist's songs.
 class ArtistTile extends StatelessWidget {
@@ -20,10 +19,7 @@ class ArtistTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(
-        context,
-        SongListView(listKey: (kind: SongListKind.artist, id: artist.id)),
-      ),
+      onTap: () => context.push<void>(Routes.artist(artist.id)),
       child: Padding(
         padding: const EdgeInsets.only(top: 5, bottom: 10),
         child: Row(
@@ -47,10 +43,7 @@ class AlbumTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(
-        context,
-        SongListView(listKey: (kind: SongListKind.album, id: album.id)),
-      ),
+      onTap: () => context.push<void>(Routes.album(album.id)),
       child: Padding(
         padding: const EdgeInsets.only(top: 15),
         child: Row(
@@ -110,10 +103,7 @@ class CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(
-        context,
-        SongListView(listKey: (kind: SongListKind.category, id: category.id)),
-      ),
+      onTap: () => context.push<void>(Routes.category(category.id)),
       child: Container(
         clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
-import 'package:mmusic/ui/features/auth/view/login_view.dart';
-import 'package:mmusic/ui/features/profile/view/profile_view.dart';
 
 class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
@@ -41,11 +41,10 @@ class AppDrawer extends ConsumerWidget {
             _DrawerItem(
               icon: Icons.person,
               label: 'Thông tin cá nhân',
-              onTap: () => Navigator.of(context)
-                ..pop()
-                ..push(
-                  MaterialPageRoute<void>(builder: (_) => const ProfileView()),
-                ),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.go(Routes.profile);
+              },
             ),
             Divider(color: TColor.primary.withValues(alpha: 0.3), indent: 70),
             _DrawerItem(
@@ -65,11 +64,10 @@ class AppDrawer extends ConsumerWidget {
             _DrawerItem(
               icon: Icons.person,
               label: 'Đăng nhập',
-              onTap: () => Navigator.of(context)
-                ..pop()
-                ..push(
-                  MaterialPageRoute<void>(builder: (_) => const LoginView()),
-                ),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push<void>(Routes.login);
+              },
             ),
         ],
       ),

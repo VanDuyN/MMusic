@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mmusic/routing/routes.dart';
 
 /// The logo for two seconds, then the app.
 class SplashView extends StatefulWidget {
@@ -19,12 +20,7 @@ class _SplashViewState extends State<SplashView> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.leanBack);
-    _timer = Timer(
-      const Duration(seconds: 2),
-      () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const MainTabs()),
-      ),
-    );
+    _timer = Timer(const Duration(seconds: 2), () => context.go(Routes.home));
   }
 
   @override

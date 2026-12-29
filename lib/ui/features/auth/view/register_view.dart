@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
-import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_form_view_model.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
 
-/// Creates an account, logs in with it and closes itself.
+/// Creates an account, logs in with it and closes itself, or goes on to [from].
 class RegisterView extends ConsumerStatefulWidget {
-  const RegisterView({super.key});
+  const RegisterView({super.key, this.from});
+
+  /// The screen the user was sent away from to log in.
+  final String? from;
 
   @override
   ConsumerState<RegisterView> createState() => _RegisterViewState();
@@ -31,8 +35,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
   }
 
   void _openLogin({String email = ''}) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => LoginView(initialEmail: email)),
+    context.pushReplacement(
+      Routes.withReturn(Routes.login, widget.from),
+      extra: email,
     );
   }
 
@@ -50,7 +55,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           );
       if (!mounted) return;
       if (isLoggedIn) {
-        Navigator.of(context).pop();
+        leaveAuth(context, widget.from);
       } else {
         showNotice(context, 'Đã tạo tài khoản. Vui lòng đăng nhập.');
         _openLogin(email: _email.text);
