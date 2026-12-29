@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/models/session.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
+import 'package:mmusic/data/repositories/favourites_repository.dart';
 
 final sessionViewModelProvider = NotifierProvider<SessionViewModel, Session>(
   SessionViewModel.new,
@@ -13,9 +14,16 @@ class SessionViewModel extends Notifier<Session> {
 
   Future<void> logout() => ref.read(authRepositoryProvider.notifier).logout();
 
-  /// Call when the user comes back to the app.
-  Future<void> keepAlive() =>
-      ref.read(authRepositoryProvider.notifier).renewIfOld();
+  /// Call when the user comes back to the app: prolongs the session, and loads
+  /// the favourites if that failed before, so that the hearts are right again.
+  Future<void> catchUp() async {
+    final favourites = ref.read(favouritesRepositoryProvider);
+    await Future.wait([
+      ref.read(authRepositoryProvider.notifier).renewIfOld(),
+      if (favourites.error != null)
+        ref.read(favouritesRepositoryProvider.notifier).load(),
+    ]);
+  }
 
   /// Call once the user has been told that the session ended.
   void acknowledgeExpiry() =>

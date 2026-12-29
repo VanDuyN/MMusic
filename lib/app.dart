@@ -24,7 +24,7 @@ class _MMusicAppState extends ConsumerState<MMusicApp> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        unawaited(ref.read(sessionViewModelProvider.notifier).keepAlive());
+        unawaited(ref.read(sessionViewModelProvider.notifier).catchUp());
         unawaited(ref.read(catalogueViewModelProvider.notifier).catchUp());
       },
     );

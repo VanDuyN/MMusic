@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/app.dart';
+import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
@@ -158,6 +159,33 @@ void main() {
     );
     await comeBack(tester);
     expect(asked, 1);
+  });
+
+  testWidgets('coming back loads the favourites that failed before', (
+    tester,
+  ) async {
+    var isDown = true;
+    final app = await start(
+      tester,
+      handlers: {
+        'getAllFavourite': (_) => isDown
+            ? json({'status': false}, status: 500)
+            : json({
+                'status': true,
+                'success': ['s2'],
+              }),
+      },
+    );
+    bool isMarked() =>
+        app.container.read(favouritesRepositoryProvider).contains('s2');
+    expect(isMarked(), isFalse);
+    isDown = false;
+    await comeBack(tester);
+    expect(isMarked(), isTrue);
+
+    final asked = app.backend.calls('getAllFavourite');
+    await comeBack(tester);
+    expect(app.backend.calls('getAllFavourite'), asked);
   });
 
   testWidgets('coming back tries again to prolong the session', (tester) async {
