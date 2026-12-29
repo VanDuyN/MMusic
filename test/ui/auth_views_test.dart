@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 
 import '../support/fake_backend.dart';
@@ -20,7 +22,7 @@ Map<String, Handler> accountHandlers() => {
 /// A page with a button that opens the login screen on top of it.
 Widget launcher() => Builder(
   builder: (context) => TextButton(
-    onPressed: () => LoginView.open(context),
+    onPressed: () => context.push<void>(Routes.login),
     child: const Text('open'),
   ),
 );

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+
+/// Where to go once logged in: [from], or back to the screen below.
+void leaveAuth(BuildContext context, String? from) =>
+    from == null ? context.pop() : context.go(from);
 
 /// Logo, title and form: the frame shared by the login and register screens.
 class AuthPage extends StatelessWidget {

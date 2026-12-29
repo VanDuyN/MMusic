@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/catalog_tiles.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
-import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/library/view_model/recent_songs_view_model.dart';
-import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
-import 'package:mmusic/ui/features/songs/view/favourite_songs_view.dart';
-import 'package:mmusic/ui/features/songs/widgets/song_tile.dart';
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
 
 class LibraryView extends ConsumerWidget {
   const LibraryView({super.key});
@@ -112,7 +112,7 @@ class _MyLibrary extends ConsumerWidget {
         LibraryAction(
           icon: Icons.favorite_border,
           label: 'Bài hát bạn yêu thích',
-          onTap: () => openPage(context, const FavouriteSongsView()),
+          onTap: () => context.go(Routes.favourites),
         ),
         const SizedBox(height: 20),
         Row(

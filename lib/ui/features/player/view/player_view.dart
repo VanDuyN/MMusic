@@ -1,13 +1,14 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
-import 'package:mmusic/ui/features/player/widgets/song_progress.dart';
+import 'package:mmusic/ui/core/widgets/song_progress.dart';
 
 /// The full player. Follows the queue: everything on it belongs to the song
 /// that is playing now.
@@ -24,7 +25,7 @@ class PlayerView extends ConsumerWidget {
         centerTitle: true,
         leading: IconButton(
           tooltip: 'Quay lại',
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
         title: Text(

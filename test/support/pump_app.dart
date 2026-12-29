@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/data/models/session.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/preferences.dart';
+import 'package:mmusic/routing/app_router.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -52,11 +55,27 @@ class TestApp {
 
   Widget wrap(Widget home) => UncontrolledProviderScope(
     container: container,
-    child: MaterialApp(
+    child: MaterialApp.router(
       builder: (_, child) => PlaybackErrorNotice(child: child!),
-      home: home,
+      routerConfig: _router(home),
     ),
   );
+
+  /// The routes of the app, with [home] in place of the tabs.
+  GoRouter _router(Widget home) {
+    final router = createRouter(
+      isLoggedIn: () => session.isLoggedIn,
+      initialLocation: Routes.home,
+      home: home,
+    );
+    container.listen(
+      authRepositoryProvider.select((session) => session.isLoggedIn),
+      (_, isLoggedIn) {
+        if (!isLoggedIn) leavePrivateScreen(router);
+      },
+    );
+    return router;
+  }
 }
 
 /// A tall phone, so that forms fit without scrolling.

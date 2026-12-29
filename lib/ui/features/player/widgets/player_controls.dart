@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
-import 'package:mmusic/ui/features/player/widgets/play_pause_button.dart';
+import 'package:mmusic/ui/core/widgets/play_pause_button.dart';
 
 /// Repeat, previous, play, next and shuffle.
 class PlayerControls extends ConsumerWidget {

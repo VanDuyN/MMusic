@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/favourite_view_model.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
-import 'package:mmusic/ui/features/auth/view/login_view.dart';
 
 /// Marks a song as favourite. Logged out, it leads to the login screen.
 class FavouriteButton extends ConsumerWidget {
@@ -17,7 +18,7 @@ class FavouriteButton extends ConsumerWidget {
   Future<void> _toggle(BuildContext context, WidgetRef ref) async {
     if (!ref.read(sessionViewModelProvider).isLoggedIn) {
       showNotice(context, 'Đăng nhập để lưu bài hát yêu thích.');
-      await LoginView.open(context);
+      await context.push<void>(Routes.login);
       return;
     }
     try {

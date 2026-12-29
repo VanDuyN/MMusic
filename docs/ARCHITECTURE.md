@@ -162,5 +162,8 @@ For example, comments on a song:
 3. `ui/features/comments/view_model/comments_view_model.dart`, with a test of
    loading, failure and each action.
 4. `ui/features/comments/view/comments_view.dart`; texts go in `l10n/*.arb`.
-5. A route in `routing/`.
+5. An address in `routing/routes.dart` and its screen in `routing/app_router.dart`.
+   Screens navigate with `context.push(Routes.x)`. A screen that needs a session
+   goes into `_private` there and is opened with `context.go`, so that the router
+   can lead to the login screen and back.
 6. `flutter analyze && flutter test`.

@@ -4,7 +4,7 @@ import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
-import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
-import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
-
-void openPage(BuildContext context, Widget page) {
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-}
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
 
 /// A screen opened from one of the tabs: back button, title in the middle, and
 /// the song that is playing at the bottom.
@@ -29,7 +26,7 @@ class PageScaffold extends StatelessWidget {
         centerTitle: true,
         leading: IconButton(
           tooltip: 'Quay lại',
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
         title: Text(
