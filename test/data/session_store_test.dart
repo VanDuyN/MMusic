@@ -58,6 +58,15 @@ void main() {
     expect(await secure.read(key: 'token'), isNull);
   });
 
+  test('a logout during a write is not undone by it', () async {
+    final (store, _) = await create();
+    final write = store.writeToken('abc');
+    final clear = store.clear();
+    await Future.wait([write, clear]);
+    expect(await store.readToken(), isNull);
+    expect(await secure.read(key: 'token'), isNull);
+  });
+
   test('moves a plain-text token of an older version', () async {
     final (store, prefs) = await create(preferences: {'token': 'old'});
     expect(await store.readToken(), 'old');

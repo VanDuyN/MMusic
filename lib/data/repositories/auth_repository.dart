@@ -43,6 +43,29 @@ class AuthRepository extends Notifier<Session> {
     }
     _start(token, email);
     await refreshProfile();
+    if (_isWorthRenewing(token)) await _renew(token);
+  }
+
+  /// Swaps the stored [token] for one that lasts the full time again, so that
+  /// only people who stay away have to log in. Failure is not fatal: the token
+  /// still works, and the next start tries again.
+  Future<void> _renew(String token) async {
+    // The profile request may have ended the session.
+    if (!ref.mounted || _api.token != token) return;
+    try {
+      final body = await _api.post('renewToken', {}, idempotent: true);
+      final renewed = body['token'];
+      // The session may have ended, or changed hands, while waiting.
+      if (!ref.mounted || _api.token != token) return;
+      if (renewed is! String || _emailIn(renewed) != _emailIn(token)) {
+        _log.warning('Renewed token not usable');
+        return;
+      }
+      _api.token = renewed;
+      await _store.writeToken(renewed);
+    } on ApiException catch (error) {
+      _log.info('Token not renewed', error);
+    }
   }
 
   /// With [remember] false the session ends when the app closes.
@@ -154,6 +177,16 @@ class AuthRepository extends Notifier<Session> {
     _api.token = null;
     state = ended;
     await _store.clear();
+  }
+
+  /// Once a day is enough.
+  static bool _isWorthRenewing(String token) {
+    final issued = JwtDecoder.tryDecode(token)?['iat'];
+    if (issued is! num) return true;
+    final issuedAt = DateTime.fromMillisecondsSinceEpoch(
+      (issued * 1000).round(),
+    );
+    return DateTime.now().difference(issuedAt) >= const Duration(days: 1);
   }
 
   /// The email in a valid, unexpired token; null for anything else.

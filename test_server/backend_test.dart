@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/catalogue.dart';
@@ -153,6 +154,11 @@ void main() {
     await playlists.delete(created.id);
     await playlists.reload();
     expect(await app.read(playlistsRepositoryProvider.future), isEmpty);
+  });
+
+  test('the backend renews the token for the same account', () async {
+    final body = await app.read(apiClientProvider).post('renewToken', {});
+    expect(JwtDecoder.decode(body['token'] as String)['email'], email);
   });
 
   test(
