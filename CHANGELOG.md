@@ -28,6 +28,8 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- The playback notification on Android has an icon of its own. The launcher icon
+  shows as a plain white shape in the status bar.
 - Artist names stayed away after a retry when only their request had failed.
 - Pulling down on the favourites or a playlist brings in songs that are new on
   the server.
