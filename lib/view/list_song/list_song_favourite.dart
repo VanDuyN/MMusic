@@ -1,6 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:mmusic/data/repositories/auth_repository.dart';
+import 'package:mmusic/data/repositories/favourites_repository.dart';
+import 'package:mmusic/ui/core/messages.dart';
+import 'package:provider/provider.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/common_widget/songs_playlist_cell.dart';
 import 'package:mmusic/components/player_deck.dart';
@@ -9,7 +15,6 @@ import 'package:mmusic/view_model/home_view_model.dart';
 import 'package:mmusic/view_model/song_model.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ListSongFavourite extends StatefulWidget {
   final SongHandler songHandler;
@@ -20,84 +25,64 @@ class ListSongFavourite extends StatefulWidget {
 }
 
 class _ListSongFavouriteState extends State<ListSongFavourite> {
-  late final String _userEmail = '';
   late AutoScrollController _autoScrollController;
-  late Future<List<String>?> _favoriteSongsFuture;
-  late Future<String?> _emailFuture;
+  List<String> _queuedIds = const [];
 
   @override
   void initState() {
     super.initState();
     _autoScrollController = AutoScrollController();
-    _emailFuture = _getEmail();
-  }
-
-  Future<void> _initialize(String email) async {
-    List<String> favoriteSongs =
-        await HomeViewModel().getAllFavorite(email) ?? [];
-    if (favoriteSongs.isNotEmpty) {
-      await _initSongsAndNavigate(favoriteSongs);
-    }
   }
 
   Future<void> _initSongsAndNavigate(List<String> listSong) async {
-    List<SongModel> songs = await HomeViewModel().getSongByIds(listSong);
-    widget.songHandler.initListSongs(songs: songs);
+    try {
+      final songs = await HomeViewModel().getSongByIds(listSong);
+      await widget.songHandler.initListSongs(songs: songs);
+    } on Exception catch (error) {
+      _queuedIds = const [];
+      debugPrint('Favourite songs not loaded: $error');
+    }
   }
 
   Widget _checkUser() {
-    return FutureBuilder<String?>(
-      future: _emailFuture,
-      builder: (context, userSnapshot) {
-        if (userSnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (userSnapshot.hasError) {
-          return const Center(child: Text('Lỗi khi lấy thông tin người dùng'));
-        }
-
-        final userEmail = userSnapshot.data;
-        if (userEmail == null) {
-          return const Center(child: Text('Người dùng không đăng nhập'));
-        }
-
-        // Khởi tạo danh sách bài hát yêu thích
-        _initialize(userEmail);
-
-        return _checkFavorite(userEmail);
-      },
-    );
-  }
-
-  Widget _checkFavorite(String userEmail) {
-    return FutureBuilder<List<String>?>(
-      future: HomeViewModel().getAllFavorite(userEmail),
-      builder: (context, songSnapshot) {
-        if (songSnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (songSnapshot.hasError) {
-          return const Center(child: Text('Lỗi khi lấy thông tin yêu thích'));
-        }
-        final songs = songSnapshot.data;
-        if (songs == null || songs.isEmpty) {
-          return const Center(child: Text('Không có bài hát yêu thích nào'));
-        }
-        return StreamBuilder<List<MediaItem>>(
-          stream: _getQueueStream(),
-          builder: (context, snapshot) {
-            final mediaItems = snapshot.data ?? [];
-            return ListView.builder(
-              shrinkWrap: true,
-              primary: false,
-              itemCount: mediaItems.length,
-              itemBuilder: (context, index) {
-                return SongsPlaylistCell(
-                  mObj: mediaItems[index],
-                  songHandler: widget.songHandler,
-                  isArtist: false,
-                  songs: mediaItems,
-                  index: index,
-                );
-              },
+    final isLoggedIn = context.watch<AuthRepository>().isLoggedIn;
+    final favourites = context.watch<FavouritesRepository>();
+    if (!isLoggedIn) {
+      return const Center(child: Text('Người dùng không đăng nhập'));
+    }
+    final ids = favourites.ids;
+    if (ids.isEmpty) {
+      if (favourites.isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final error = favourites.error;
+      return Center(
+        child: Text(
+          error == null
+              ? 'Không có bài hát yêu thích nào'
+              : describeError(error),
+        ),
+      );
+    }
+    if (!listEquals(ids, _queuedIds)) {
+      _queuedIds = ids;
+      unawaited(_initSongsAndNavigate(ids));
+    }
+    return StreamBuilder<List<MediaItem>>(
+      stream: _getQueueStream(),
+      builder: (context, snapshot) {
+        final mediaItems = snapshot.data ?? [];
+        return ListView.builder(
+          shrinkWrap: true,
+          primary: false,
+          itemCount: mediaItems.length,
+          itemBuilder: (context, index) {
+            return SongsPlaylistCell(
+              mObj: mediaItems[index],
+              songHandler: widget.songHandler,
+              isArtist: false,
+              songs: mediaItems,
+              index: index,
             );
           },
         );
@@ -135,20 +120,6 @@ class _ListSongFavouriteState extends State<ListSongFavourite> {
   void dispose() {
     _autoScrollController.dispose();
     super.dispose();
-  }
-
-  Future<String?> _getEmail() async {
-    try {
-      SharedPreferences sharedPreferences =
-          await SharedPreferences.getInstance();
-      String? token = sharedPreferences.getString('token');
-      if (token == null) return null;
-      Map<String, dynamic> jwtDecodeToken = JwtDecoder.decode(token);
-      return jwtDecodeToken['email'] as String?;
-    } catch (e) {
-      debugPrint('Error decoding token: $e');
-      return null;
-    }
   }
 
   Stream<List<MediaItem>> _getQueueStream() {

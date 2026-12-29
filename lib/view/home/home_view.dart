@@ -1,9 +1,5 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
-import 'package:mmusic/api/api.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/common_widget/artist_cell.dart';
 import 'package:mmusic/common_widget/continue_cell.dart';
@@ -11,19 +7,19 @@ import 'package:mmusic/common_widget/for_you_cell.dart';
 import 'package:mmusic/common_widget/recently_cell.dart';
 import 'package:mmusic/common_widget/title_selection.dart';
 import 'package:mmusic/components/player_deck.dart';
+import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/services/song_handler.dart';
+import 'package:mmusic/ui/core/artwork.dart';
+import 'package:mmusic/ui/features/home/app_drawer.dart';
 import 'package:mmusic/view/Settings/Setting_view.dart';
-import 'package:mmusic/view/login/login_view.dart';
 import 'package:mmusic/view/notifications/notification_view.dart';
-import 'package:mmusic/view/profile/my_profile_view.dart';
 import 'package:mmusic/view_model/album_model.dart';
 import 'package:mmusic/view_model/arist_model.dart';
 import 'package:mmusic/view_model/category_model.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
 import 'package:mmusic/view_model/song_model.dart';
-import 'package:mmusic/view_model/splash_view_model.dart';
+import 'package:provider/provider.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeView extends StatefulWidget {
   final SongHandler songHandler;
@@ -35,12 +31,6 @@ class HomeView extends StatefulWidget {
 class _HomeViewState extends State<HomeView> {
   final AutoScrollController _autoScrollController = AutoScrollController();
   final homeVM = Get.put(HomeViewModel());
-  late final SharedPreferences prefs;
-  late bool isCheckUser = false;
-  late String linkImg = "";
-  late String emailUser = "";
-  late String name = "";
-  late Map<String, dynamic> jwtDecodeToken;
 
   void _scrollTo(int index) {
     _autoScrollController.scrollToIndex(
@@ -50,37 +40,8 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  void getImage(String email) async {
-    var jsonResponse = jsonDecode(await API().getUser(email));
-    var url = API().getUrl();
-    linkImg = url + jsonResponse['data']['image'];
-    name = jsonResponse['data']['name'];
-    emailUser = email;
-    setState(() {});
-  }
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    initSharedPref();
-  }
-
-  void initSharedPref() async {
-    prefs = await SharedPreferences.getInstance();
-    jwtDecodeToken = JwtDecoder.decode(prefs.getString('token')!);
-    setState(() {
-      prefs.getString('token') != null
-          ? isCheckUser = true
-          : isCheckUser = false;
-      isCheckUser ? getImage(jwtDecodeToken['email']) : const SizedBox();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    var media = MediaQuery.sizeOf(context);
-    var splashVM = Get.find<SplashViewModel>();
     final Future<List<Artist>> artistArr = HomeViewModel().getDataArist();
     final Future<List<SongModel>> songArr = HomeViewModel().getDataSong();
     final Future<List<CategoryModel>> categoriesArr = HomeViewModel()
@@ -88,8 +49,7 @@ class _HomeViewState extends State<HomeView> {
     final Future<List<AlbumModel>> albumArr = HomeViewModel().getAllAlbum();
 
     return Scaffold(
-      key: splashVM.scaffoldKey,
-      drawer: _buildDrawer(media, splashVM),
+      drawer: const AppDrawer(),
       appBar: AppBar(
         titleSpacing: 0.0,
         leadingWidth: 70,
@@ -205,183 +165,18 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildDrawer(media, splashVM) {
-    return Drawer(
-      backgroundColor: TColor.bg,
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          SizedBox(
-            height: 280,
-            child: DrawerHeader(
-              decoration: BoxDecoration(
-                color: TColor.primaryText.withValues(alpha: 0.07),
-              ),
-              child: Column(
-                children: [
-                  Image.asset(
-                    "assets/img/logo_app.png",
-                    width: media.width * 0.30,
-                  ),
-                  const SizedBox(height: 5),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Column(
-                        children: [
-                          Text(
-                            "328\nSongs",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Color(0xffC1C0C0),
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          Text(
-                            "52\nAlbums",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Color(0xffC1C0C0),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          Text(
-                            "87\nArtists",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Color(0xffC1C0C0),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          !isCheckUser
-              ? ListTile(
-                  leading: Icon(Icons.person, color: TColor.primary, size: 24),
-                  title: Text(
-                    "Đăng nhập",
-                    style: TextStyle(
-                      color: TColor.primaryText.withValues(alpha: 0.9),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  onTap: () {
-                    Get.to(() => LoginView(songHandler: widget.songHandler));
-                    splashVM.closeDrawer();
-                  },
-                )
-              : Column(
-                  children: [
-                    ListTile(
-                      leading: Icon(
-                        Icons.person,
-                        color: TColor.primary,
-                        size: 24,
-                      ),
-                      title: Text(
-                        "Thông tin cá nhân",
-                        style: TextStyle(
-                          color: TColor.primaryText.withValues(alpha: 0.9),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onTap: () {
-                        Get.to(
-                          MyProfileView(
-                            email: emailUser,
-                            img: linkImg,
-                            name: name,
-                          ),
-                        );
-                        splashVM.closeDrawer();
-                      },
-                    ),
-                    Divider(
-                      color: TColor.primary.withValues(alpha: 0.3),
-                      indent: 70,
-                    ),
-                    ListTile(
-                      leading: Icon(
-                        Icons.logout,
-                        color: TColor.primary,
-                        size: 24,
-                      ),
-                      title: Text(
-                        "Đăng xuất",
-                        style: TextStyle(
-                          color: TColor.primaryText.withValues(alpha: 0.9),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onTap: () {
-                        Get.to(
-                          () => LoginView(songHandler: widget.songHandler),
-                        );
-                        prefs.remove('token');
-                        isCheckUser == false;
-                        setState(() {});
-                        splashVM.closeDrawer();
-                      },
-                    ),
-                    Divider(
-                      color: TColor.primaryText.withValues(alpha: 0.3),
-                      indent: 70,
-                    ),
-                  ],
-                ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLeading() {
-    return IconButton(
-      onPressed: () {
-        Get.find<SplashViewModel>().openDrawer();
-      },
-      icon: CircleAvatar(
-        radius: 49,
-        backgroundColor: TColor.primary,
-        child: Padding(
-          padding: const EdgeInsets.all(5), // Border radius
-          child: ClipOval(
-            child: Image.network(
-              linkImg,
-              width: 35,
-              height: 35,
-              fit: BoxFit.cover,
-              errorBuilder:
-                  (
-                    BuildContext context,
-                    Object exception,
-                    StackTrace? stackTrace,
-                  ) {
-                    return Image.asset(
-                      "assets/img/logo_app.png",
-                      width: 80,
-                      height: 80,
-                      color: TColor.primaryText,
-                      fit: BoxFit.cover,
-                    );
-                  },
-            ),
+    final image = context.watch<AuthRepository>().user?.image ?? '';
+    return Builder(
+      builder: (context) => IconButton(
+        tooltip: 'Mở menu',
+        onPressed: () => Scaffold.of(context).openDrawer(),
+        icon: CircleAvatar(
+          radius: 49,
+          backgroundColor: TColor.primary,
+          child: Padding(
+            padding: const EdgeInsets.all(5),
+            child: ClipOval(child: Artwork(image, width: 35, height: 35)),
           ),
         ),
       ),

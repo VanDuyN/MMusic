@@ -44,6 +44,17 @@ void main() {
     expect(backend.requests.last.headers['Authorization'], 'Bearer $token');
   });
 
+  test('login without remember keeps the token in memory only', () async {
+    final backend = FakeBackend({
+      'login': (_) => json({'status': true, 'token': fakeToken(email)}),
+      'getDataUser': profile,
+    });
+    final (auth, store) = create(backend, token: 'previous');
+    await auth.login(email: email, password: 'irrelevant', remember: false);
+    expect(auth.isLoggedIn, isTrue);
+    expect(store.token, isNull);
+  });
+
   test('a refused login leaves the user logged out', () async {
     final backend = FakeBackend({
       'login': (_) => json({'status': false}, status: 401),

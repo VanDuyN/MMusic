@@ -46,7 +46,12 @@ class AuthRepository extends ChangeNotifier {
     await refreshProfile();
   }
 
-  Future<void> login({required String email, required String password}) async {
+  /// With [remember] false the session ends when the app closes.
+  Future<void> login({
+    required String email,
+    required String password,
+    bool remember = true,
+  }) async {
     final body = await _api.post('login', {
       'email': email.trim(),
       'password': password,
@@ -56,7 +61,7 @@ class AuthRepository extends ChangeNotifier {
     if (token is! String || tokenEmail == null) {
       throw const ApiException(ApiErrorKind.badResponse);
     }
-    await _store.writeToken(token);
+    remember ? await _store.writeToken(token) : await _store.clear();
     _start(token, tokenEmail);
     await refreshProfile();
   }

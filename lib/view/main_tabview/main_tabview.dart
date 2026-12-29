@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/services/song_handler.dart';
+import 'package:mmusic/ui/features/home/session_notice.dart';
 import 'package:mmusic/view/folders/folders_view.dart';
 import 'package:mmusic/view/home/home_view.dart';
 import 'package:mmusic/view/search/search_view.dart';
@@ -37,13 +38,15 @@ class _MainTabViewState extends State<MainTabview>
     return Scaffold(
       body: Stack(
         children: [
-          TabBarView(
-            controller: controller,
-            children: [
-              HomeView(songHandler: widget.songHandler),
-              SearchView(songHandler: widget.songHandler),
-              FoldersView(songHandler: widget.songHandler),
-            ],
+          SessionNotice(
+            child: TabBarView(
+              controller: controller,
+              children: [
+                HomeView(songHandler: widget.songHandler),
+                SearchView(songHandler: widget.songHandler),
+                FoldersView(songHandler: widget.songHandler),
+              ],
+            ),
           ),
         ],
       ),
