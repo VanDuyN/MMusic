@@ -98,6 +98,12 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   @override
   Stream<Duration> get positionStream => _positions.stream;
 
+  /// Playback has come this far.
+  void tick(Duration position) {
+    this.position = position;
+    _positions.add(position);
+  }
+
   void setProcessingState(ProcessingState state) {
     processingState = state;
     _processing.add(state);

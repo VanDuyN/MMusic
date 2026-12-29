@@ -19,6 +19,9 @@ abstract class Album with _$Album {
     @Default(<String>[])
     List<String> songIds,
 
+    /// How often its songs were listened to, by everyone.
+    @JsonKey(fromJson: readCount) @Default(0) int plays,
+
     /// Not part of the API response; filled in by the catalogue repository.
     @JsonKey(includeFromJson: false) @Default('') String artistName,
   }) = _Album;

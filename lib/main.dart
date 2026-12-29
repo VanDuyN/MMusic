@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:mmusic/app.dart';
+import 'package:mmusic/audio/play_counter.dart';
 import 'package:mmusic/audio/playback_memory.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
@@ -80,6 +81,7 @@ Future<void> _start() async {
   // Not awaited: the app is usable while these ask the server.
   unawaited(container.read(authRepositoryProvider.notifier).restore());
   unawaited(container.read(playbackMemoryProvider).start());
+  container.read(playCounterProvider).start();
 
   runApp(
     UncontrolledProviderScope(container: container, child: const MMusicApp()),
