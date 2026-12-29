@@ -1,10 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:mmusic/api/api.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/services/song_handler.dart';
-import 'package:mmusic/view_model/song_model.dart';
 class PlayPauseButton extends StatelessWidget {
   final SongHandler songHandler;
   final double size;

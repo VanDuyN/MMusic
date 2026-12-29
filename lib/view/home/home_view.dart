@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mmusic/api/api.dart';
@@ -196,7 +195,7 @@ class _HomeViewState extends State<HomeView> {
       ],
     );
   }
-  Widget _buildDrawer(var media ,var splashVM){
+  Widget _buildDrawer(media ,splashVM){
     return Drawer(
       backgroundColor: TColor.bg,
       child: ListView(
@@ -206,7 +205,7 @@ class _HomeViewState extends State<HomeView> {
             height: 280,
             child: DrawerHeader(
               decoration: BoxDecoration(
-                color: TColor.primaryText.withOpacity(0.07),
+                color: TColor.primaryText.withValues(alpha: 0.07),
               ),
               child: Column(
                 children: [
@@ -269,7 +268,7 @@ class _HomeViewState extends State<HomeView> {
             title: Text(
               "Đăng nhập",
               style: TextStyle(
-                color: TColor.primaryText.withOpacity(0.9),
+                color: TColor.primaryText.withValues(alpha: 0.9),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -290,7 +289,7 @@ class _HomeViewState extends State<HomeView> {
                   title: Text(
                     "Thông tin cá nhân",
                     style: TextStyle(
-                      color: TColor.primaryText.withOpacity(0.9),
+                      color: TColor.primaryText.withValues(alpha: 0.9),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -302,7 +301,7 @@ class _HomeViewState extends State<HomeView> {
                   }
               ),
               Divider(
-                color: TColor.primary.withOpacity(0.3),
+                color: TColor.primary.withValues(alpha: 0.3),
                 indent: 70,
               ),
               ListTile(
@@ -314,7 +313,7 @@ class _HomeViewState extends State<HomeView> {
                 title: Text(
                   "Đăng xuất",
                   style: TextStyle(
-                    color: TColor.primaryText.withOpacity(0.9),
+                    color: TColor.primaryText.withValues(alpha: 0.9),
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -329,7 +328,7 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
               Divider(
-                color: TColor.primaryText.withOpacity(0.3),
+                color: TColor.primaryText.withValues(alpha: 0.3),
                 indent: 70,
               ),
             ],
@@ -424,7 +423,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
 
-  Widget _buildCategories(BuildContext context, final Future<List<CategoryModel>> categoriesArr){
+  Widget _buildCategories(BuildContext context, Future<List<CategoryModel>> categoriesArr){
     return SizedBox(
       height: 200,
       child: FutureBuilder<List<CategoryModel>>(

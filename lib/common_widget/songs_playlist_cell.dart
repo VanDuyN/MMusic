@@ -60,7 +60,7 @@ class SongsPlaylistCell extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
+                  SizedBox(
                     width: 240,
                     child: Text(mObj.title,
                       style: TextStyle(
@@ -125,7 +125,7 @@ class SongsPlaylistCell extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
+                  SizedBox(
                     width: 240,
                     child: Text(mObj.title,
                       style: TextStyle(

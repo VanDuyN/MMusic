@@ -51,7 +51,7 @@ class SongProgress extends StatelessWidget {
 
   Widget _buildNoPlayDeck(Duration position) {
      return Container(
-       color: TColor.bg.withOpacity(0),
+       color: TColor.bg.withValues(alpha: 0),
        height: 2, // Ensure the parent Container has a height
        child: FractionallySizedBox(
          heightFactor: 0.1, // Display 50% height of its parent

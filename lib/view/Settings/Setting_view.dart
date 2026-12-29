@@ -7,7 +7,7 @@ class SettingView extends StatelessWidget {
     return Scaffold(
       backgroundColor: TColor.bg,
       appBar: AppBar(
-        backgroundColor: TColor.primary.withOpacity(0.5),
+        backgroundColor: TColor.primary.withValues(alpha: 0.5),
         title:const Text('Cài đặt'),
       ),
       body: ListView(

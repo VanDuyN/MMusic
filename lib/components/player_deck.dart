@@ -71,7 +71,7 @@ class PlayerDeck extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(0),
-          color: TColor.bg.withOpacity(0.5),
+          color: TColor.bg.withValues(alpha: 0.5),
         ),
       ),
     );

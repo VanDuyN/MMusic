@@ -101,7 +101,7 @@ class _MyProfileView extends State<MyProfileView> {
                       ),
                       child:Row(
                         children: [
-                          Icon(Icons.person_outline, color: TColor.lightGray.withOpacity(0.5)),
+                          Icon(Icons.person_outline, color: TColor.lightGray.withValues(alpha: 0.5)),
                           const SizedBox(width: 10,),
                           Text(widget.name,style: TextStyle(fontSize: 18,color: TColor.lightGray,fontWeight: FontWeight.w700),),
                           const Spacer(), // This will push the next widget to the far right
@@ -124,7 +124,7 @@ class _MyProfileView extends State<MyProfileView> {
                       ),
                       child:Row(
                         children: [
-                          Icon(Icons.mail_outline, color: TColor.lightGray.withOpacity(0.5)),
+                          Icon(Icons.mail_outline, color: TColor.lightGray.withValues(alpha: 0.5)),
                           const SizedBox(width: 10,),
                           Text(widget.email,style: TextStyle(fontSize: 18,color: TColor.lightGray,fontWeight: FontWeight.w700),),
                         ],

@@ -46,7 +46,7 @@ class _NotificationView extends State<NotificationView> {
           children: [
             const SizedBox(height: 25,),
             Card(
-              color: TColor.primaryLine.withOpacity(0.7),
+              color: TColor.primaryLine.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -85,7 +85,7 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withOpacity(0.8),
+                                      color: TColor.secondaryText.withValues(alpha: 0.8),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -101,7 +101,7 @@ class _NotificationView extends State<NotificationView> {
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withOpacity(0.7)),
+                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
                             ),
                           ),
                         ],
@@ -112,7 +112,7 @@ class _NotificationView extends State<NotificationView> {
               ),
             ),
             Card(
-              color: TColor.darkGray.withOpacity(0.7),
+              color: TColor.darkGray.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -151,7 +151,7 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withOpacity(0.8),
+                                      color: TColor.secondaryText.withValues(alpha: 0.8),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -167,7 +167,7 @@ class _NotificationView extends State<NotificationView> {
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withOpacity(0.7)),
+                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
                             ),
                           ),
                         ],
@@ -178,7 +178,7 @@ class _NotificationView extends State<NotificationView> {
               ),
             ),
             Card(
-              color: TColor.darkGray.withOpacity(0.7),
+              color: TColor.darkGray.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -217,7 +217,7 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withOpacity(0.8),
+                                      color: TColor.secondaryText.withValues(alpha: 0.8),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -233,7 +233,7 @@ class _NotificationView extends State<NotificationView> {
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withOpacity(0.7)),
+                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
                             ),
                           ),
                         ],
@@ -244,7 +244,7 @@ class _NotificationView extends State<NotificationView> {
               ),
             ),
             Card(
-              color: TColor.darkGray.withOpacity(0.7),
+              color: TColor.darkGray.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -283,7 +283,7 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withOpacity(0.8),
+                                      color: TColor.secondaryText.withValues(alpha: 0.8),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -299,7 +299,7 @@ class _NotificationView extends State<NotificationView> {
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withOpacity(0.7)),
+                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
                             ),
                           ),
                         ],
@@ -310,7 +310,7 @@ class _NotificationView extends State<NotificationView> {
               ),
             ),
             Card(
-              color: TColor.darkGray.withOpacity(0.7),
+              color: TColor.darkGray.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -349,7 +349,7 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withOpacity(0.8),
+                                      color: TColor.secondaryText.withValues(alpha: 0.8),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -365,7 +365,7 @@ class _NotificationView extends State<NotificationView> {
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withOpacity(0.7)),
+                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
                             ),
                           ),
                         ],
@@ -376,7 +376,7 @@ class _NotificationView extends State<NotificationView> {
               ),
             ),
             Card(
-              color: TColor.darkGray.withOpacity(0.7),
+              color: TColor.darkGray.withValues(alpha: 0.7),
               margin: const EdgeInsets.only(left: 12, right: 12, bottom: 5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -415,7 +415,7 @@ class _NotificationView extends State<NotificationView> {
                                   child: Text(
                                     "Bạn có một bài hát mới để nghe! Hãy chill cùng Phan Mạnh Quỳnh bằng những bài hát của anh ấy! Bạn đang tìm kiếm bài hát yêu thích của mình, ...",
                                     style: TextStyle(
-                                      color: TColor.secondaryText.withOpacity(0.8),
+                                      color: TColor.secondaryText.withValues(alpha: 0.8),
                                       fontSize: 10,
                                     ),
                                     maxLines: 3,
@@ -431,7 +431,7 @@ class _NotificationView extends State<NotificationView> {
                             alignment: Alignment.bottomRight,
                             child: Text(
                               "20:05",
-                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withOpacity(0.7)),
+                              style: TextStyle(fontSize:10,color: TColor.secondaryText.withValues(alpha: 0.7)),
                             ),
                           ),
                         ],
