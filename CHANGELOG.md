@@ -23,6 +23,7 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- The header of the drawer fits large text and wide screens.
 - The sleep timer button shows when a timer is set.
 - Disabled rows, some icons and the edges of dialogs were black on black.
 - Crashes on a missing token and on missing values in the server's answers.
