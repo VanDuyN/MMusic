@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -27,6 +28,9 @@ abstract interface class ResponseCache {
 }
 
 /// One JSON file per answer. The system may delete them when space is short.
+///
+/// The JSON is read and written in another isolate: with thousands of songs it
+/// would hold up the screen.
 class FileResponseCache implements ResponseCache {
   FileResponseCache(this._directory);
 
@@ -35,10 +39,8 @@ class FileResponseCache implements ResponseCache {
   @override
   Future<Map<String, dynamic>?> read(String name) async {
     try {
-      final file = File('${(await _directory()).path}/$name.json');
-      if (!file.existsSync()) return null;
-      final body = jsonDecode(await file.readAsString());
-      return body is Map<String, dynamic> ? body : null;
+      final path = '${(await _directory()).path}/$name.json';
+      return await Isolate.run(() => _readJson(path));
     } catch (error) {
       _log.warning('Could not read the saved $name', error);
       return null;
@@ -50,12 +52,26 @@ class FileResponseCache implements ResponseCache {
     try {
       final directory = await _directory();
       await directory.create(recursive: true);
-      // Renamed when complete, so that a crash never leaves half a file.
-      final part = File('${directory.path}/$name.part');
-      await part.writeAsString(jsonEncode(body), flush: true);
-      await part.rename('${directory.path}/$name.json');
+      final path = '${directory.path}/$name';
+      await Isolate.run(() => _writeJson(path, body));
     } catch (error) {
       _log.warning('Could not save $name', error);
     }
   }
+}
+
+// Outside the class, so that the other isolate is only sent what it needs.
+
+Map<String, dynamic>? _readJson(String path) {
+  final file = File(path);
+  if (!file.existsSync()) return null;
+  final body = jsonDecode(file.readAsStringSync());
+  return body is Map<String, dynamic> ? body : null;
+}
+
+/// Renamed when complete, so that a crash never leaves half a file.
+void _writeJson(String path, Map<String, dynamic> body) {
+  File('$path.part')
+    ..writeAsStringSync(jsonEncode(body), flush: true)
+    ..renameSync('$path.json');
 }

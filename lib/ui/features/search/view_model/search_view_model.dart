@@ -12,6 +12,7 @@ final searchViewModelProvider =
 /// there yet.
 class SearchViewModel extends Notifier<Catalogue?> {
   String _query = '';
+  CatalogueSearch? _names;
 
   @override
   Catalogue? build() => _search(ref.watch(catalogueViewModelProvider).value);
@@ -22,8 +23,12 @@ class SearchViewModel extends Notifier<Catalogue?> {
     state = _search(ref.read(catalogueViewModelProvider).value);
   }
 
-  Catalogue? _search(Catalogue? catalogue) =>
-      catalogue == null || _query.trim().isEmpty
-      ? null
-      : searchCatalogue(catalogue, _query);
+  Catalogue? _search(Catalogue? catalogue) {
+    if (catalogue == null || _query.trim().isEmpty) return null;
+    var names = _names;
+    if (names == null || names.catalogue != catalogue) {
+      _names = names = CatalogueSearch(catalogue);
+    }
+    return names.find(_query);
+  }
 }
