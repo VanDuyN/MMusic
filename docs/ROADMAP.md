@@ -1,0 +1,83 @@
+# Lộ trình
+
+Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** (kèm nhánh),
+**đang làm**, **chưa làm** (kèm lý do hoặc kế hoạch).
+
+## Kiến trúc
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| Tài liệu kiến trúc, bảng so sánh | Có luật chung trước khi mã phình ra | xong, `docs/architecture` |
+| Lớp dữ liệu tách khỏi widget | JSON và HTTP từng nằm trong widget | xong, `refactor/data-layer` |
+| Bỏ hẳn `api`, `view`, `view_model`, `common_widget`, `components`, `services` cũ | Hai cấu trúc song song | đang làm |
+| Thư mục `view / view_model / widgets` cho từng tính năng | Biết ngay để mã ở đâu | chưa làm, ngay sau mục trên |
+| Kiểm thử chặn import sai tầng | Luật không ai kiểm thì sẽ hỏng dần | chưa làm |
+
+## Thư viện nền
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| Riverpod thay GetX, Provider | Một cách quản lý trạng thái và cấp phụ thuộc | chưa làm |
+| go_router | Một bảng đường dẫn, một chỗ chặn chưa đăng nhập | chưa làm |
+| dio có interceptor | Token, 401, thử lại, log ở một chỗ | chưa làm |
+| freezed + json_serializable | Model bất biến, so sánh được | chưa làm |
+| cached_network_image | Ảnh bìa không tải lại mỗi lần mở app | chưa làm |
+| Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | chưa làm |
+| Logger, bộ bắt lỗi toàn cục | Lỗi không ai thấy | chưa làm |
+| Hồ sơ dev, prod | Địa chỉ API phải gõ tay | chưa làm |
+| Luật lint chặt hơn | Bắt lỗi trước khi chạy | chưa làm |
+
+## Bảo mật
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| Token trong Keychain, Keystore | Trước để ở preferences | xong, `fix/secure-token-storage` |
+| Bản release bắt buộc https | Token không đi qua mạng dạng chữ thường | xong, `fix/release-requires-https` |
+| Kiểm kho token trên máy thật | Mới kiểm bằng test | chưa làm, cần thiết bị |
+| Quên mật khẩu, xác thực email | Mất mật khẩu là mất tài khoản | chưa làm, cần dịch vụ gửi thư |
+
+## Kiểm thử
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| Test lớp dữ liệu | | xong, `refactor/data-layer` |
+| Test trình phát, test màn hình | Giữ các lỗi văng không quay lại | đang làm |
+| Test từng view model | | chưa làm |
+| Test tích hợp trên máy ảo | Luồng thật từ đăng nhập tới phát nhạc | chưa làm, cần máy ảo |
+
+## Hiệu năng
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| Danh sách dựng dần, ảnh giải mã đúng cỡ | Cuộn mượt khi nhiều bài | đang làm |
+| Tải danh mục theo trang | Cần khi có hàng nghìn bài | chưa làm |
+
+## Trải nghiệm
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| Trạng thái đang tải, rỗng, lỗi, thử lại | Trước đó màn hình trắng | đang làm |
+| Lặp, trộn bài, yêu thích trong trình phát | Nút có mà không chạy | đang làm |
+| Thư viện, tìm kiếm dùng dữ liệu thật | Trước là số giả | đang làm |
+| Xem hàng đợi, menu của bài hát | | chưa làm |
+| Danh sách phát của người dùng | Nút có mà không chạy | chưa làm |
+| Nghe tiếp sau khi mở lại app | | chưa làm |
+| Đổi tên, đổi mật khẩu | | chưa làm |
+| Xem danh mục khi mất mạng | | chưa làm |
+| Tải bài về máy | | chưa làm, cần quyết về bản quyền và dung lượng |
+| Thông báo đẩy | | chưa làm, cần dự án Firebase |
+
+## Tài liệu
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| README, cài đặt, xử lý sự cố | Người mới chạy được trong vài phút | chưa làm |
+| CHANGELOG | | chưa làm |
+| Ảnh chụp màn hình | | chưa làm, cần máy ảo |
+
+## Vận hành
+
+| Thiếu gì | Vì sao cần | Trạng thái |
+|---|---|---|
+| GitHub Actions: định dạng, analyze, test | Lỗi lộ ra trước khi gộp | chưa làm |
+| Bản dựng ký phát hành | | chưa làm, cần khóa ký của chủ |
