@@ -17,7 +17,7 @@ class StartupErrorApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: TColor.bg,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -28,8 +28,8 @@ class StartupErrorApp extends StatelessWidget {
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: TColor.primaryText,
+                    style: const TextStyle(
+                      color: AppColors.text,
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -38,7 +38,7 @@ class StartupErrorApp extends StatelessWidget {
                   Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: TColor.primaryText, fontSize: 14),
+                    style: const TextStyle(color: AppColors.text, fontSize: 14),
                   ),
                 ],
               ),

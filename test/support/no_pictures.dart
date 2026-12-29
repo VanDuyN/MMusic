@@ -13,6 +13,6 @@ class NoPictures extends Fake implements BaseCacheManager {
     bool withProgress = false,
   }) {
     asked.add(url);
-    return Stream.error(HttpExceptionWithStatus(404, 'Not found'));
+    return Stream.error(const HttpExceptionWithStatus(404, 'Not found'));
   }
 }

@@ -28,15 +28,15 @@ void showNotice(BuildContext context, String message) {
         content: Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
-            color: TColor.primaryText,
+            color: AppColors.text,
             fontSize: 16,
           ),
         ),
         duration: const Duration(seconds: 3),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: TColor.primary,
+        backgroundColor: AppColors.primary,
         margin: const EdgeInsets.all(20),
       ),
     );

@@ -15,7 +15,7 @@ class AppDrawer extends ConsumerWidget {
       sessionViewModelProvider.select((session) => session.isLoggedIn),
     );
     return Drawer(
-      backgroundColor: TColor.bg,
+      backgroundColor: AppColors.background,
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -23,7 +23,7 @@ class AppDrawer extends ConsumerWidget {
             height: 280,
             child: DrawerHeader(
               decoration: BoxDecoration(
-                color: TColor.primaryText.withValues(alpha: 0.07),
+                color: AppColors.text.withValues(alpha: 0.07),
               ),
               child: Column(
                 children: [
@@ -46,7 +46,10 @@ class AppDrawer extends ConsumerWidget {
                 context.go(Routes.profile);
               },
             ),
-            Divider(color: TColor.primary.withValues(alpha: 0.3), indent: 70),
+            Divider(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              indent: 70,
+            ),
             _DrawerItem(
               icon: Icons.logout,
               label: 'Đăng xuất',
@@ -56,10 +59,7 @@ class AppDrawer extends ConsumerWidget {
                 session.logout();
               },
             ),
-            Divider(
-              color: TColor.primaryText.withValues(alpha: 0.3),
-              indent: 70,
-            ),
+            Divider(color: AppColors.text.withValues(alpha: 0.3), indent: 70),
           ] else
             _DrawerItem(
               icon: Icons.person,
@@ -89,11 +89,11 @@ class _DrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: TColor.primary, size: 24),
+      leading: Icon(icon, color: AppColors.primary, size: 24),
       title: Text(
         label,
         style: TextStyle(
-          color: TColor.primaryText.withValues(alpha: 0.9),
+          color: AppColors.text.withValues(alpha: 0.9),
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
@@ -122,7 +122,7 @@ class _CatalogueSize extends ConsumerWidget {
           Text(
             '$count\n$label',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xffC1C0C0), fontSize: 13),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
           ),
       ],
     );

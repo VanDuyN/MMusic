@@ -33,8 +33,8 @@ class PlayerControls extends ConsumerWidget {
                   ? Icons.repeat_one
                   : Icons.repeat,
               color: repeat == AudioServiceRepeatMode.none
-                  ? TColor.primaryText
-                  : TColor.primary,
+                  ? AppColors.text
+                  : AppColors.primary,
             ),
           ),
           _SkipButton(
@@ -57,7 +57,7 @@ class PlayerControls extends ConsumerWidget {
             onPressed: viewModel.toggleShuffle,
             icon: Image.asset(
               'assets/img/shuffle.png',
-              color: isShuffled ? TColor.primary : TColor.primaryText,
+              color: isShuffled ? AppColors.primary : AppColors.text,
               width: 24,
               height: 30,
             ),
@@ -93,7 +93,7 @@ class _SkipButton extends StatelessWidget {
         icon: Icon(
           icon,
           size: 40,
-          color: isActive ? TColor.primaryText : TColor.primaryText28,
+          color: isActive ? AppColors.text : AppColors.text28,
         ),
       ),
     );

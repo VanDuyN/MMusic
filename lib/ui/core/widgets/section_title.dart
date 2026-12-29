@@ -13,8 +13,8 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(left: 15),
       child: Text(
         title,
-        style: TextStyle(
-          color: TColor.primaryText,
+        style: const TextStyle(
+          color: AppColors.text,
           fontSize: 25,
           fontWeight: FontWeight.w800,
         ),

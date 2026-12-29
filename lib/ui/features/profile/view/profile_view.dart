@@ -11,16 +11,16 @@ class ProfileView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(sessionViewModelProvider).user;
     return Scaffold(
-      backgroundColor: TColor.bg,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: BackButton(color: TColor.lightGray),
-        title: FittedBox(
+        leading: const BackButton(color: AppColors.lightGray),
+        title: const FittedBox(
           child: Text(
             'Thông tin cá nhân',
             style: TextStyle(
-              color: TColor.primaryTextM,
+              color: AppColors.accent,
               fontSize: 27,
               fontWeight: FontWeight.w900,
             ),
@@ -29,10 +29,10 @@ class ProfileView extends ConsumerWidget {
       ),
       // The session can end while this screen is open.
       body: user == null
-          ? Center(
+          ? const Center(
               child: Text(
                 'Bạn chưa đăng nhập',
-                style: TextStyle(color: TColor.lightGray),
+                style: TextStyle(color: AppColors.lightGray),
               ),
             )
           : SingleChildScrollView(
@@ -41,7 +41,7 @@ class ProfileView extends ConsumerWidget {
                 children: [
                   CircleAvatar(
                     radius: 120,
-                    backgroundColor: TColor.primary,
+                    backgroundColor: AppColors.primary,
                     child: ClipOval(
                       child: Artwork(user.image, width: 240, height: 240),
                     ),
@@ -68,19 +68,19 @@ class _InfoRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
-        color: TColor.darkGray,
+        color: AppColors.darkGray,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          Icon(icon, color: TColor.lightGray.withValues(alpha: 0.5)),
+          Icon(icon, color: AppColors.lightGray.withValues(alpha: 0.5)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 18,
-                color: TColor.lightGray,
+                color: AppColors.lightGray,
                 fontWeight: FontWeight.w700,
               ),
             ),

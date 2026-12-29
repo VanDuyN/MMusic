@@ -50,25 +50,29 @@ class _SearchViewState extends ConsumerState<SearchView>
       appBar: AppBar(
         titleSpacing: 5,
         leadingWidth: 70,
-        backgroundColor: TColor.primary30,
+        backgroundColor: AppColors.primary30,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.only(left: 10),
           child: Image.asset('assets/img/logo_app.png'),
         ),
-        title: Text(
+        title: const Text(
           'Tìm kiếm',
           style: TextStyle(
-            color: TColor.primary,
+            color: AppColors.primary,
             fontSize: 27,
             fontWeight: FontWeight.w700,
           ),
         ),
       ),
       body: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [TColor.primary30, Colors.transparent, Colors.transparent],
+            colors: [
+              AppColors.primary30,
+              Colors.transparent,
+              Colors.transparent,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -105,13 +109,13 @@ class _SearchField extends StatelessWidget {
       height: 50,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: TColor.primaryText,
+        color: AppColors.text,
         borderRadius: BorderRadius.circular(24),
       ),
       child: TextField(
         controller: controller,
         textInputAction: TextInputAction.search,
-        style: TextStyle(color: TColor.bg),
+        style: const TextStyle(color: AppColors.background),
         decoration: InputDecoration(
           border: InputBorder.none,
           prefixIcon: Icon(Icons.search, color: hintColor),
