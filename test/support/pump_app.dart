@@ -91,3 +91,13 @@ Future<void> pumpTall(WidgetTester tester, Widget app) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(app);
 }
+
+/// Taps something that asks the server, and waits for the answer to show.
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  // Settles between the parts of an answer, so give those time first.
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+  await tester.pumpAndSettle();
+}
