@@ -10,6 +10,7 @@ import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
+import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';
@@ -139,6 +140,45 @@ void main() {
       expect(find.text('Mưa Rào'), findsOneWidget);
       expect(find.text('Album Mùa Hè'), findsOneWidget);
       expect(find.text('Đêm Trăng'), findsNothing);
+    });
+
+    testWidgets('plays the song that is tapped, within what was found', (
+      tester,
+    ) async {
+      final app = await open(tester, const SearchView());
+      await type(tester, 'hoang dung');
+      await tester.tap(find.text('Mưa Rào'));
+      await tester.pumpAndSettle();
+
+      expect(app.player.ids, ['s1', 's3']);
+      expect(app.songHandler.mediaItem.value?.id, 's3');
+    });
+
+    for (final (query, name) in [
+      ('bich', 'Bích Phương'),
+      ('mua he', 'Album Mùa Hè'),
+      ('nhac tre', 'Nhạc Trẻ'),
+    ]) {
+      testWidgets('finds $name and opens its songs', (tester) async {
+        await open(tester, const SearchView());
+        await type(tester, query);
+        await tester.tap(find.text(name).last);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SearchView), findsNothing);
+        expect(find.byType(SongListView), findsOneWidget);
+        expect(find.byType(SongTile), findsWidgets);
+      });
+    }
+
+    testWidgets('clearing the field brings the categories back', (
+      tester,
+    ) async {
+      await open(tester, const SearchView());
+      await type(tester, 'zzz');
+      await tester.tap(find.byIcon(Icons.clear));
+      await tester.pumpAndSettle();
+      expect(find.text('Nhạc Trẻ'), findsOneWidget);
     });
 
     testWidgets('says when nothing matches', (tester) async {

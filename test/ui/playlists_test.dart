@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart' show ResponseBody;
+import 'package:dio/dio.dart' show RequestOptions, ResponseBody;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
@@ -93,8 +93,11 @@ void main() {
     return app;
   }
 
-  Future<TestApp> openPlaylist(WidgetTester tester) async {
-    final app = await open(tester, const PlaylistsView());
+  Future<TestApp> openPlaylist(
+    WidgetTester tester, {
+    Map<String, Handler> handlers = const {},
+  }) async {
+    final app = await open(tester, const PlaylistsView(), handlers: handlers);
     await tapAndSettle(tester, find.text('Chạy bộ'));
     return app;
   }
@@ -179,10 +182,9 @@ void main() {
     expect(find.text('Nắng Mới'), findsOneWidget);
   });
 
-  testWidgets('a long press moves a song', (tester) async {
-    final app = await openPlaylist(tester);
+  Future<void> dragDown(WidgetTester tester, String name) async {
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('Mưa Rào')),
+      tester.getCenter(find.text(name)),
     );
     await tester.pump(const Duration(seconds: 1));
     for (var i = 0; i < 10; i++) {
@@ -192,6 +194,11 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     await settleAnswers(tester);
+  }
+
+  testWidgets('a long press moves a song', (tester) async {
+    final app = await openPlaylist(tester);
+    await dragDown(tester, 'Mưa Rào');
 
     await tapAndSettle(tester, find.text('Có Chàng Trai'));
     expect(app.player.ids, ['s1', 's3']);
@@ -223,6 +230,40 @@ void main() {
     await tapAndSettle(tester, find.widgetWithText(TextButton, 'Xoá'));
     expect(find.byType(PlaylistsView), findsOneWidget);
     expect(find.text('Bạn chưa có danh sách phát nào'), findsOneWidget);
+  });
+
+  group('when the server refuses', () {
+    ResponseBody refuse(RequestOptions _) =>
+        json({'status': false, 'success': 'No'}, status: 500);
+    final failed = find.byType(SnackBar);
+
+    testWidgets('a playlist stays that could not be deleted', (tester) async {
+      await openPlaylist(tester, handlers: {'deletePlaylist': refuse});
+      await tapAndSettle(tester, find.byTooltip('Xoá danh sách phát'));
+      await tapAndSettle(tester, find.widgetWithText(TextButton, 'Xoá'));
+      expect(failed, findsOneWidget);
+      expect(find.byType(SongTile), findsNWidgets(2));
+    });
+
+    testWidgets('a song stays that could not be taken out', (tester) async {
+      await openPlaylist(tester, handlers: {'removeSongFromPlaylist': refuse});
+      await tapAndSettle(
+        tester,
+        find.byTooltip('Bỏ khỏi danh sách phát').first,
+      );
+      expect(failed, findsOneWidget);
+      expect(find.text('Mưa Rào'), findsOneWidget);
+    });
+
+    testWidgets('a moved song goes back to its place', (tester) async {
+      await openPlaylist(tester, handlers: {'moveSongInPlaylist': refuse});
+      await dragDown(tester, 'Mưa Rào');
+      expect(failed, findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Mưa Rào')).dy,
+        lessThan(tester.getTopLeft(find.text('Có Chàng Trai')).dy),
+      );
+    });
   });
 
   group('the menu of a song', () {
