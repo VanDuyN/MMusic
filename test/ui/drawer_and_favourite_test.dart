@@ -20,7 +20,12 @@ Map<String, Handler> handlers() => {
     'status': true,
     'success': ['1'],
   }),
-  for (final path in ['getAllSong', 'getAllAlbum', 'getAllArist'])
+  for (final path in [
+    'getAllSong',
+    'getAllAlbum',
+    'getAllArist',
+    'getAllCategory',
+  ])
     path: (_) => json({'status': true, 'success': <Object>[]}),
 };
 
@@ -76,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Đăng xuất'));
     await tester.pumpAndSettle();
-    expect(app.auth.isLoggedIn, isFalse);
+    expect(app.session.isLoggedIn, isFalse);
     expect(app.store.token, isNull);
   });
 

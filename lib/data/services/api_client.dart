@@ -1,8 +1,14 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/services/api_interceptors.dart';
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(baseUrl: AppConfig.apiBaseUrl),
+);
 
 /// JSON over HTTP. Every failure leaves this class as an [ApiException].
 class ApiClient {

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/data/repositories/auth_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
-import 'package:provider/provider.dart';
 
-class ProfileView extends StatelessWidget {
+class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final user = context.watch<AuthRepository>().user;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(sessionViewModelProvider).user;
     return Scaffold(
       backgroundColor: TColor.bg,
       appBar: AppBar(

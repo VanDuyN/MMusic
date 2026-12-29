@@ -9,6 +9,7 @@ import 'package:mmusic/ui/core/theme/cover_color.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
+import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
 /// A round portrait next to the name. Opens the artist's songs.
 class ArtistTile extends StatelessWidget {
@@ -19,7 +20,10 @@ class ArtistTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(context, SongListView.artist(artist)),
+      onTap: () => openPage(
+        context,
+        SongListView(listKey: (kind: SongListKind.artist, id: artist.id)),
+      ),
       child: Padding(
         padding: const EdgeInsets.only(top: 5, bottom: 10),
         child: Row(
@@ -43,7 +47,10 @@ class AlbumTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(context, SongListView.album(album)),
+      onTap: () => openPage(
+        context,
+        SongListView(listKey: (kind: SongListKind.album, id: album.id)),
+      ),
       child: Padding(
         padding: const EdgeInsets.only(top: 15),
         child: Row(
@@ -103,7 +110,10 @@ class CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(context, SongListView.category(category)),
+      onTap: () => openPage(
+        context,
+        SongListView(listKey: (kind: SongListKind.category, id: category.id)),
+      ),
       child: Container(
         clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(

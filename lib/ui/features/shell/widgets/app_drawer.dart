@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/data/repositories/auth_repository.dart';
-import 'package:mmusic/data/repositories/catalog_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
+import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/profile/view/profile_view.dart';
-import 'package:provider/provider.dart';
 
-class AppDrawer extends StatelessWidget {
+class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthRepository>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoggedIn = ref.watch(
+      sessionViewModelProvider.select((session) => session.isLoggedIn),
+    );
     return Drawer(
       backgroundColor: TColor.bg,
       child: ListView(
@@ -35,7 +37,7 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
           ),
-          if (auth.isLoggedIn) ...[
+          if (isLoggedIn) ...[
             _DrawerItem(
               icon: Icons.person,
               label: 'Thông tin cá nhân',
@@ -50,8 +52,9 @@ class AppDrawer extends StatelessWidget {
               icon: Icons.logout,
               label: 'Đăng xuất',
               onTap: () {
+                final session = ref.read(sessionViewModelProvider.notifier);
                 Navigator.of(context).pop();
-                auth.logout();
+                session.logout();
               },
             ),
             Divider(
@@ -103,50 +106,27 @@ class _DrawerItem extends StatelessWidget {
 }
 
 /// How much music the server has. Empty until it is known.
-class _CatalogueSize extends StatefulWidget {
+class _CatalogueSize extends ConsumerWidget {
   const _CatalogueSize();
 
   @override
-  State<_CatalogueSize> createState() => _CatalogueSizeState();
-}
-
-class _CatalogueSizeState extends State<_CatalogueSize> {
-  late final Future<List<int>> _counts = _load(
-    context.read<CatalogRepository>(),
-  );
-
-  static Future<List<int>> _load(CatalogRepository catalog) async {
-    final (songs, albums, artists) = await (
-      catalog.songs(),
-      catalog.albums(),
-      catalog.artists(),
-    ).wait;
-    return [songs.length, albums.length, artists.length];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: _counts,
-      builder: (context, snapshot) {
-        final counts = snapshot.data;
-        if (counts == null) return const SizedBox.shrink();
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            for (final (index, label) in const [
-              'Bài hát',
-              'Album',
-              'Nghệ sĩ',
-            ].indexed)
-              Text(
-                '${counts[index]}\n$label',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xffC1C0C0), fontSize: 13),
-              ),
-          ],
-        );
-      },
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalogue = ref.watch(catalogueViewModelProvider).value;
+    if (catalogue == null) return const SizedBox.shrink();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        for (final (count, label) in [
+          (catalogue.songs.length, 'Bài hát'),
+          (catalogue.albums.length, 'Album'),
+          (catalogue.artists.length, 'Nghệ sĩ'),
+        ])
+          Text(
+            '$count\n$label',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xffC1C0C0), fontSize: 13),
+          ),
+      ],
     );
   }
 }

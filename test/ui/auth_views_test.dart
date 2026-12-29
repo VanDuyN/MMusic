@@ -60,7 +60,7 @@ void main() {
   testWidgets('a successful login closes the screen', (tester) async {
     final app = await openLogin(tester, FakeBackend(accountHandlers()));
     await logIn(tester);
-    expect(app.auth.user?.name, 'An');
+    expect(app.session.user?.name, 'An');
     expect(app.store.token, isNotNull);
     expect(find.byType(LoginView), findsNothing);
   });
@@ -69,7 +69,7 @@ void main() {
     final app = await openLogin(tester, FakeBackend(accountHandlers()));
     await tester.tap(find.byType(CheckboxListTile));
     await logIn(tester);
-    expect(app.auth.isLoggedIn, isTrue);
+    expect(app.session.isLoggedIn, isTrue);
     expect(app.store.token, isNull);
   });
 
@@ -109,7 +109,7 @@ void main() {
   testWidgets('register logs the new user in', (tester) async {
     final app = await openLogin(tester, FakeBackend(accountHandlers()));
     await fillRegistration(tester, confirmation: 'irrelevant');
-    expect(app.auth.isLoggedIn, isTrue);
+    expect(app.session.isLoggedIn, isTrue);
     expect(find.text('open'), findsOneWidget);
   });
 

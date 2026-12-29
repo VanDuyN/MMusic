@@ -1,37 +1,19 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:mmusic/audio/song_handler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
-import 'package:provider/provider.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 
 /// Tells the user, on whichever screen they are, that a song cannot be played.
-class PlaybackErrorNotice extends StatefulWidget {
+class PlaybackErrorNotice extends ConsumerWidget {
   const PlaybackErrorNotice({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<PlaybackErrorNotice> createState() => _PlaybackErrorNoticeState();
-}
-
-class _PlaybackErrorNoticeState extends State<PlaybackErrorNotice> {
-  late final StreamSubscription<void> _subscription;
-
-  @override
-  void initState() {
-    super.initState();
-    _subscription = context.read<SongHandler>().errors.listen((_) {
-      if (mounted) showNotice(context, 'Không phát được bài hát này.');
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(playbackErrorCountProvider, (_, count) {
+      if (count.hasValue) showNotice(context, 'Không phát được bài hát này.');
     });
+    return child;
   }
-
-  @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

@@ -8,6 +8,7 @@ import 'package:mmusic/ui/core/theme/cover_color.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
+import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
 class AlbumCard extends StatelessWidget {
   const AlbumCard(this.album, {super.key});
@@ -24,7 +25,10 @@ class AlbumCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(9),
       ),
       child: InkWell(
-        onTap: () => openPage(context, SongListView.album(album)),
+        onTap: () => openPage(
+          context,
+          SongListView(listKey: (kind: SongListKind.album, id: album.id)),
+        ),
         child: Row(
           children: [
             Artwork(album.image, width: 65, height: 67),
@@ -58,7 +62,10 @@ class CategoryCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => openPage(context, SongListView.category(category)),
+      onTap: () => openPage(
+        context,
+        SongListView(listKey: (kind: SongListKind.category, id: category.id)),
+      ),
       child: Padding(
         padding: const EdgeInsets.only(left: 20, right: 5, top: 10),
         child: Column(
@@ -153,7 +160,10 @@ class ArtistCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 15),
       child: InkWell(
-        onTap: () => openPage(context, SongListView.artist(artist)),
+        onTap: () => openPage(
+          context,
+          SongListView(listKey: (kind: SongListKind.artist, id: artist.id)),
+        ),
         child: Column(
           children: [
             ClipOval(child: Artwork(artist.image, width: 160, height: 160)),

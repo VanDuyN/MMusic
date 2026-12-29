@@ -1,40 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
-import 'package:mmusic/ui/core/view_models/async_loader.dart';
 
-/// Shows what [loader] has: a spinner, an error with a retry button, a text
+/// Shows what [value] has: a spinner, an error with a retry button, a text
 /// when a list is empty, or the data.
 class LoaderView<T extends Object> extends StatelessWidget {
   const LoaderView({
     super.key,
-    required this.loader,
+    required this.value,
+    required this.onRetry,
     required this.builder,
     this.emptyText = 'Chưa có dữ liệu',
   });
 
-  final AsyncLoader<T> loader;
+  final AsyncValue<T> value;
+  final VoidCallback onRetry;
   final Widget Function(BuildContext context, T data) builder;
   final String emptyText;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: loader,
-      builder: (context, _) {
-        final data = loader.data;
-        if (data == null) {
-          return loader.isLoading
-              ? const Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              : ErrorRetry(error: loader.error, onRetry: loader.load);
-        }
-        if (data is Iterable && data.isEmpty) return EmptyText(emptyText);
-        return builder(context, data);
-      },
-    );
+    // Data that is already there stays while it is loaded again, and also when
+    // that fails.
+    final data = value.value;
+    if (data == null) {
+      return value.isLoading
+          ? const Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : ErrorRetry(error: value.error, onRetry: onRetry);
+    }
+    if (data is Iterable && data.isEmpty) return EmptyText(emptyText);
+    return builder(context, data);
   }
 }
 
@@ -76,14 +76,15 @@ class EmptyText extends StatelessWidget {
   }
 }
 
-/// For pull-to-refresh. What was on screen stays there when it fails, so the
-/// reason is shown as a notice.
+/// For pull-to-refresh. What was on screen stays there when [refresh] fails, so
+/// the reason is shown as a notice.
 Future<void> refreshWithNotice(
   BuildContext context,
-  AsyncLoader<Object> loader,
+  Future<void> Function() refresh,
 ) async {
-  await loader.load();
-  if (loader.error != null && loader.data != null && context.mounted) {
-    showNotice(context, describeError(loader.error));
+  try {
+    await refresh();
+  } on ApiException catch (error) {
+    if (context.mounted) showNotice(context, describeError(error));
   }
 }

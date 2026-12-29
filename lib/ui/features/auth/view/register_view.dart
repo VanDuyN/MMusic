@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/api_exception.dart';
-import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
+import 'package:mmusic/ui/features/auth/view_model/auth_form_view_model.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
-import 'package:provider/provider.dart';
 
 /// Creates an account, logs in with it and closes itself.
-class RegisterView extends StatefulWidget {
+class RegisterView extends ConsumerStatefulWidget {
   const RegisterView({super.key});
 
   @override
-  State<RegisterView> createState() => _RegisterViewState();
+  ConsumerState<RegisterView> createState() => _RegisterViewState();
 }
 
-class _RegisterViewState extends State<RegisterView> {
+class _RegisterViewState extends ConsumerState<RegisterView> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
-  bool _isBusy = false;
 
   @override
   void dispose() {
@@ -38,35 +37,32 @@ class _RegisterViewState extends State<RegisterView> {
   }
 
   Future<void> _submit() async {
-    if (_isBusy || !(_formKey.currentState?.validate() ?? false)) return;
+    if (ref.read(authFormViewModelProvider)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
-    setState(() => _isBusy = true);
-    final auth = context.read<AuthRepository>();
-    var isRegistered = false;
     try {
-      await auth.register(
-        name: _name.text,
-        email: _email.text,
-        password: _password.text,
-      );
-      isRegistered = true;
-      await auth.login(email: _email.text, password: _password.text);
-      if (mounted) Navigator.of(context).pop();
-    } on ApiException catch (error) {
+      final isLoggedIn = await ref
+          .read(authFormViewModelProvider.notifier)
+          .register(
+            name: _name.text,
+            email: _email.text,
+            password: _password.text,
+          );
       if (!mounted) return;
-      if (isRegistered) {
+      if (isLoggedIn) {
+        Navigator.of(context).pop();
+      } else {
         showNotice(context, 'Đã tạo tài khoản. Vui lòng đăng nhập.');
         _openLogin(email: _email.text);
-      } else {
-        showNotice(
-          context,
-          error.kind == ApiErrorKind.conflict
-              ? 'Email này đã được đăng ký.'
-              : describeError(error),
-        );
       }
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      showNotice(
+        context,
+        error.kind == ApiErrorKind.conflict
+            ? 'Email này đã được đăng ký.'
+            : describeError(error),
+      );
     }
   }
 
@@ -107,7 +103,11 @@ class _RegisterViewState extends State<RegisterView> {
           isPassword: true,
           onSubmitted: _submit,
         ),
-        AuthSubmitButton(label: 'Đăng ký', isBusy: _isBusy, onPressed: _submit),
+        AuthSubmitButton(
+          label: 'Đăng ký',
+          isBusy: ref.watch(authFormViewModelProvider),
+          onPressed: _submit,
+        ),
         AuthSwitchLink(
           question: 'Bạn đã có tài khoản?',
           action: 'Đăng nhập ngay',

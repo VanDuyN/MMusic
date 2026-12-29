@@ -1,53 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/audio/song_handler.dart';
+import 'package:mmusic/data/models/session.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
-import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
+import 'package:mmusic/data/services/preferences.dart';
 import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_audio_player.dart';
 import 'fake_backend.dart';
 import 'memory_session_store.dart';
+import 'test_container.dart';
 
-/// The app's repositories on top of a [FakeBackend].
+/// The real app on top of a [FakeBackend] and a [FakeAudioPlayer].
 class TestApp {
-  TestApp(this.backend, {String? token})
-    : store = MemorySessionStore(token),
-      catalog = CatalogRepository(backend.api) {
-    auth = AuthRepository(backend.api, store);
-    favourites = FavouritesRepository(backend.api, auth);
-  }
+  TestApp(this.backend, {String? token}) : store = MemorySessionStore(token);
 
   final FakeBackend backend;
+  final MemorySessionStore store;
   final player = FakeAudioPlayer();
   late final songHandler = SongHandler(player: player);
 
   /// Set by [open].
-  late final HistoryRepository history;
-  final MemorySessionStore store;
-  final CatalogRepository catalog;
-  late final AuthRepository auth;
-  late final FavouritesRepository favourites;
+  late final SharedPreferences _preferences;
+
+  late final container = testContainer(
+    backend: backend,
+    store: store,
+    overrides: [
+      sharedPreferencesProvider.overrideWith((_) => _preferences),
+      songHandlerProvider.overrideWith((_) => songHandler),
+    ],
+  );
+
+  AuthRepository get auth => container.read(authRepositoryProvider.notifier);
+  Session get session => container.read(authRepositoryProvider);
+  HistoryRepository get history =>
+      container.read(historyRepositoryProvider.notifier);
+  List<String> get historyIds => container.read(historyRepositoryProvider);
+  CatalogRepository get catalog => container.read(catalogRepositoryProvider);
 
   /// Shows [home] on a tall phone, with an empty history.
   Future<void> open(WidgetTester tester, Widget home) async {
     SharedPreferences.setMockInitialValues({});
-    history = HistoryRepository(await SharedPreferences.getInstance());
+    _preferences = await SharedPreferences.getInstance();
     await pumpTall(tester, wrap(home));
   }
 
-  Widget wrap(Widget home) => MultiProvider(
-    providers: [
-      ChangeNotifierProvider.value(value: auth),
-      ChangeNotifierProvider.value(value: favourites),
-      ChangeNotifierProvider.value(value: history),
-      Provider.value(value: catalog),
-      Provider.value(value: songHandler),
-    ],
+  Widget wrap(Widget home) => UncontrolledProviderScope(
+    container: container,
     child: MaterialApp(
       builder: (_, child) => PlaybackErrorNotice(child: child!),
       home: home,
