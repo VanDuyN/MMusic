@@ -34,7 +34,7 @@ original look of the screens kept.
 
 ## Run it
 
-You need Flutter 3.47 or newer and, for the backend, Node 22.13 or newer.
+You need Flutter 3.47 or newer and, for the backend, Node 22.16 or newer.
 
 **1. The backend**, in its own terminal:
 
