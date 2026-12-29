@@ -1,16 +1,26 @@
-# mmusic
+# MMusic
 
-A new Flutter project.
+A Flutter music streaming app. It talks to
+[mmusic-backend](https://github.com/VanDuyN/mmusic-backend).
 
-## Getting Started
+## Backend address
 
-This project is a starting point for a Flutter application.
+The address is compiled in with `API_BASE_URL`.
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+# Debug and profile: optional, plain HTTP allowed.
+# Default: http://10.0.2.2:3000 on Android (the emulator's name for your
+# computer), http://localhost:3000 elsewhere.
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:3000
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+# Release: required, and it must be https.
+flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The app sends passwords and login tokens to this address. A release build
+without an `https` address therefore does not start; it shows a screen that
+says what is wrong with the configuration.
+
+The platforms are set up to match: the Android release manifest does not allow
+cleartext traffic (only the debug and profile manifests do), and on iOS App
+Transport Security is left on, with an exception for the local network only.
