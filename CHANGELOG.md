@@ -56,6 +56,8 @@ A rebuild from the inside. The screens look the same.
 
 ### Changed
 
+- The sign-in is also prolonged when coming back to an app that stayed open, not
+  only when it starts.
 - Coming back to the app loads the catalogue again when the last try failed or
   is more than an hour old.
 - The catalogue is downloaded only when it has changed since the last visit.

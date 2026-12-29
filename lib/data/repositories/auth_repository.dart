@@ -43,15 +43,20 @@ class AuthRepository extends Notifier<Session> {
     }
     _start(token, email);
     await refreshProfile();
-    if (_isWorthRenewing(token)) await _renew(token);
+    await renewIfOld();
   }
 
-  /// Swaps the stored [token] for one that lasts the full time again, so that
-  /// only people who stay away have to log in. Failure is not fatal: the token
-  /// still works, and the next start tries again.
+  /// Swaps a token that is a day old for one that lasts the full time again, so
+  /// that only people who stay away have to log in. For the start of the app,
+  /// and for coming back to it: a music app can stay open for weeks. Failure is
+  /// not fatal: the token still works, and the next time tries again.
+  Future<void> renewIfOld() async {
+    if (!ref.mounted) return;
+    final token = _api.token;
+    if (token != null && _isWorthRenewing(token)) await _renew(token);
+  }
+
   Future<void> _renew(String token) async {
-    // The profile request may have ended the session.
-    if (!ref.mounted || _api.token != token) return;
     try {
       final body = await _api.post('renewToken', {}, idempotent: true);
       final renewed = body['token'];
@@ -62,6 +67,9 @@ class AuthRepository extends Notifier<Session> {
         return;
       }
       _api.token = renewed;
+      // Without "remember me" nothing is stored, and that has to stay so.
+      final isRemembered = await _store.readToken() == token;
+      if (!isRemembered || !ref.mounted || _api.token != renewed) return;
       await _store.writeToken(renewed);
     } on ApiException catch (error) {
       _log.info('Token not renewed', error);

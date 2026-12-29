@@ -22,6 +22,7 @@ void main() {
   Future<TestApp> start(
     WidgetTester tester, {
     Map<String, Handler> handlers = const {},
+    Duration tokenAge = Duration.zero,
   }) async {
     final app = TestApp(
       FakeBackend({
@@ -36,7 +37,7 @@ void main() {
         }),
         ...handlers,
       }),
-      token: fakeToken(_email),
+      token: fakeToken(_email, age: tokenAge),
     );
     tester.platformDispatcher.localesTestValue = const [Locale('vi')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -157,5 +158,18 @@ void main() {
     );
     await comeBack(tester);
     expect(asked, 1);
+  });
+
+  testWidgets('coming back tries again to prolong the session', (tester) async {
+    final app = await start(
+      tester,
+      handlers: {
+        'renewToken': (_) => json({'status': false}, status: 500),
+      },
+      tokenAge: const Duration(days: 2),
+    );
+    final before = app.backend.calls('renewToken');
+    await comeBack(tester);
+    expect(app.backend.calls('renewToken'), greaterThan(before));
   });
 }

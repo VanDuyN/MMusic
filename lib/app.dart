@@ -6,6 +6,7 @@ import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_theme.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
+import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
 
 class MMusicApp extends ConsumerStatefulWidget {
@@ -22,8 +23,10 @@ class _MMusicAppState extends ConsumerState<MMusicApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () =>
-          unawaited(ref.read(catalogueViewModelProvider.notifier).catchUp()),
+      onResume: () {
+        unawaited(ref.read(sessionViewModelProvider.notifier).keepAlive());
+        unawaited(ref.read(catalogueViewModelProvider.notifier).catchUp());
+      },
     );
   }
 
