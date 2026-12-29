@@ -913,6 +913,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{position} trên {total}'**
   String playbackTime(String position, String total);
+
+  /// No description provided for @sleepTimer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hẹn giờ tắt nhạc'**
+  String get sleepTimer;
+
+  /// No description provided for @afterMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau {minutes} phút'**
+  String afterMinutes(int minutes);
+
+  /// No description provided for @musicStopsAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhạc dừng lúc {time}'**
+  String musicStopsAt(String time);
+
+  /// No description provided for @turnOffSleepTimer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ hẹn giờ'**
+  String get turnOffSleepTimer;
 }
 
 class _AppLocalizationsDelegate

@@ -135,5 +135,9 @@
   "savedCatalogue": "The server cannot be reached. Showing the saved catalogue.",
   "passwordTooLong": "The password can have at most {count} characters",
   "playbackPosition": "Playback position",
-  "playbackTime": "{position} of {total}"
+  "playbackTime": "{position} of {total}",
+  "sleepTimer": "Sleep timer",
+  "afterMinutes": "After {minutes} minutes",
+  "musicStopsAt": "Music stops at {time}",
+  "turnOffSleepTimer": "Turn off the timer"
 }

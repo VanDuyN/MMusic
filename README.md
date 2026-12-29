@@ -13,7 +13,7 @@ tests, with the original look of the screens kept.
 
 - **Listen**: streaming with background playback and controls in the
   notification and on the lock screen; seek, shuffle, repeat, lyrics, a mini
-  player on every tab. A queue you can reorder, "play next" and "add to queue";
+  player on every tab. A sleep timer. A queue you can reorder, "play next" and "add to queue";
   the last one is back, paused where it was, when the app starts again with a
   connection.
 - **Browse**: popular albums, genres, suggestions, artists and all songs. Search
