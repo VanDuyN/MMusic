@@ -57,8 +57,8 @@ class AlbumTile extends StatelessWidget {
                   _Name(album.name, weight: FontWeight.w700),
                   Text(
                     '${album.songIds.length} bài hát',
-                    style: TextStyle(
-                      color: TColor.primaryText60,
+                    style: const TextStyle(
+                      color: AppColors.text60,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -85,11 +85,7 @@ class _Name extends StatelessWidget {
       text,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        color: TColor.primaryText,
-        fontSize: 20,
-        fontWeight: weight,
-      ),
+      style: TextStyle(color: AppColors.text, fontSize: 20, fontWeight: weight),
     );
   }
 }
@@ -130,10 +126,10 @@ class CategoryCard extends StatelessWidget {
                 category.name,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: TColor.primaryText,
+                  color: AppColors.text,
                 ),
               ),
             ),

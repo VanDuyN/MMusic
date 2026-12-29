@@ -20,7 +20,7 @@ class PlayerView extends ConsumerWidget {
     final song = ref.watch(playbackViewModelProvider.select((it) => it.song));
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: TColor.bg,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -30,8 +30,8 @@ class PlayerView extends ConsumerWidget {
         ),
         title: Text(
           song?.title ?? '',
-          style: TextStyle(
-            color: TColor.primaryText80,
+          style: const TextStyle(
+            color: AppColors.text80,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -80,8 +80,8 @@ class _Title extends StatelessWidget {
             song.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: TColor.primaryText,
+            style: const TextStyle(
+              color: AppColors.text,
               fontSize: 24,
               fontWeight: FontWeight.w800,
             ),
@@ -90,8 +90,8 @@ class _Title extends StatelessWidget {
             song.artist ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: TColor.primaryText60,
+            style: const TextStyle(
+              color: AppColors.text60,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -114,12 +114,12 @@ class _Lyrics extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 30),
+            const Padding(
+              padding: EdgeInsets.only(left: 30),
               child: Text(
                 'Lời',
                 style: TextStyle(
-                  color: TColor.primaryText60,
+                  color: AppColors.text60,
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                 ),
@@ -136,8 +136,8 @@ class _Lyrics extends StatelessWidget {
           margin: const EdgeInsets.all(10),
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [TColor.primaryBottomIcon, TColor.primary],
+            gradient: const LinearGradient(
+              colors: [AppColors.accent, AppColors.primary],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -147,8 +147,8 @@ class _Lyrics extends StatelessWidget {
             song.lyrics.trim().isEmpty
                 ? 'Bài hát này chưa có lời'
                 : song.lyrics,
-            style: TextStyle(
-              color: TColor.primaryText,
+            style: const TextStyle(
+              color: AppColors.text,
               fontWeight: FontWeight.w600,
               fontSize: 18,
             ),

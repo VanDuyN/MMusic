@@ -60,7 +60,7 @@ void main() {
       expect(app.songHandler.mediaItem.value?.id, 's3');
       final title = tester
           .widgetList<Text>(find.text('Mưa Rào'))
-          .where((text) => text.style?.color == TColor.primary);
+          .where((text) => text.style?.color == AppColors.primary);
       expect(title, hasLength(1));
     });
 

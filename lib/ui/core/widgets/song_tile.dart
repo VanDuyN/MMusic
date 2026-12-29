@@ -44,7 +44,7 @@ class SongTile extends ConsumerWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isCurrent ? TColor.primary : TColor.primaryText,
+                      color: isCurrent ? AppColors.primary : AppColors.text,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -54,8 +54,8 @@ class SongTile extends ConsumerWidget {
                       song.artistName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: TColor.primaryText60,
+                      style: const TextStyle(
+                        color: AppColors.text60,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),

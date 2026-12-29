@@ -33,9 +33,9 @@ class _MainTabsState extends State<MainTabs>
         ),
       ),
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: TColor.bg,
-          boxShadow: const [
+        decoration: const BoxDecoration(
+          color: AppColors.background,
+          boxShadow: [
             BoxShadow(
               color: Colors.black38,
               blurRadius: 5,
@@ -52,9 +52,9 @@ class _MainTabsState extends State<MainTabs>
               controller: _controller,
               indicatorColor: Colors.transparent,
               indicatorWeight: 1,
-              labelColor: TColor.primary,
+              labelColor: AppColors.primary,
               labelStyle: const TextStyle(fontSize: 10),
-              unselectedLabelColor: TColor.primaryText28,
+              unselectedLabelColor: AppColors.text28,
               unselectedLabelStyle: const TextStyle(fontSize: 10),
               tabs: [
                 _tab(0, 'Trang chủ', 'home_tab'),

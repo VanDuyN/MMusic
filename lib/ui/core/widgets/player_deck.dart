@@ -24,7 +24,7 @@ class PlayerDeck extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           Artwork(image),
-          ColoredBox(color: TColor.bg.withValues(alpha: 0.5)),
+          ColoredBox(color: AppColors.background.withValues(alpha: 0.5)),
           Material(
             type: MaterialType.transparency,
             child: Column(

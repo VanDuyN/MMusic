@@ -30,10 +30,10 @@ class LibraryView extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 5),
             child: Image.asset('assets/img/logo_app.png'),
           ),
-          title: Text(
+          title: const Text(
             'Thư viện của bạn',
             style: TextStyle(
-              color: TColor.primaryTextM,
+              color: AppColors.accent,
               fontSize: 27,
               fontWeight: FontWeight.w900,
             ),
@@ -82,13 +82,13 @@ class LibraryView extends ConsumerWidget {
       child: TabBar(
         isScrollable: true,
         indicatorPadding: const EdgeInsets.all(5),
-        labelColor: TColor.primary,
+        labelColor: AppColors.primary,
         labelStyle: style,
-        unselectedLabelColor: TColor.primaryText,
+        unselectedLabelColor: AppColors.text,
         unselectedLabelStyle: style,
         indicator: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: TColor.primary, width: 2),
+          border: Border.all(color: AppColors.primary, width: 2),
         ),
         tabs: const [
           Tab(text: 'Thư viện'),
@@ -119,11 +119,11 @@ class _MyLibrary extends ConsumerWidget {
           children: [
             Image.asset('assets/img/sort.png', width: 17, height: 13),
             const SizedBox(width: 10),
-            Expanded(
+            const Expanded(
               child: Text(
                 'Danh sách nghe gần đây',
                 style: TextStyle(
-                  color: TColor.primaryTextTitleColor,
+                  color: AppColors.sectionTitle,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
@@ -176,22 +176,22 @@ class LibraryAction extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [TColor.primaryTopIcon, TColor.primaryBottomIcon],
+                  colors: [AppColors.accentLight, AppColors.accent],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
               ),
-              child: Icon(icon, size: 24, color: TColor.bg),
+              child: Icon(icon, size: 24, color: AppColors.background),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(
-                  color: TColor.primaryText,
+                style: const TextStyle(
+                  color: AppColors.text,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
                 ),

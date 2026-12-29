@@ -16,17 +16,20 @@ class SettingsView extends ConsumerWidget {
       body: ListView(
         children: [
           ListTile(
-            leading: Icon(Icons.history, color: TColor.primary),
+            leading: const Icon(Icons.history, color: AppColors.primary),
             title: const Text('Xoá lịch sử nghe'),
             subtitle: Text(
               '$historyLength bài hát, chỉ lưu trên máy này',
-              style: TextStyle(color: TColor.primaryText60),
+              style: const TextStyle(color: AppColors.text60),
             ),
             enabled: historyLength > 0,
             onTap: () => _confirmClear(context, ref),
           ),
           ListTile(
-            leading: Icon(Icons.description_outlined, color: TColor.primary),
+            leading: const Icon(
+              Icons.description_outlined,
+              color: AppColors.primary,
+            ),
             title: const Text('Giấy phép mã nguồn mở'),
             onTap: () =>
                 showLicensePage(context: context, applicationName: 'Music MFA'),
@@ -40,7 +43,7 @@ class SettingsView extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: TColor.bg,
+        backgroundColor: AppColors.background,
         title: const Text('Xoá lịch sử nghe?'),
         content: const Text('Danh sách nghe gần đây sẽ trống.'),
         actions: [

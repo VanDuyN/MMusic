@@ -19,10 +19,10 @@ class PlayPauseButton extends ConsumerWidget {
     return Container(
       width: size * 1.5,
       height: size * 1.5,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [TColor.primaryTopIcon, TColor.primaryBottomIcon],
+          colors: [AppColors.accentLight, AppColors.accent],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -34,15 +34,15 @@ class PlayPauseButton extends ConsumerWidget {
         icon: isWaiting
             ? SizedBox.square(
                 dimension: size * 0.8,
-                child: CircularProgressIndicator(
+                child: const CircularProgressIndicator(
                   strokeWidth: 3,
-                  color: TColor.primaryText,
+                  color: AppColors.text,
                 ),
               )
             : Icon(
                 isPlaying ? Icons.pause_rounded : Icons.play_arrow_outlined,
                 size: size,
-                color: TColor.primaryText,
+                color: AppColors.text,
               ),
       ),
     );

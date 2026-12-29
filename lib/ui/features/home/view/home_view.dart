@@ -23,9 +23,13 @@ class HomeView extends ConsumerWidget {
       drawer: const AppDrawer(),
       appBar: _appBar(context),
       body: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [TColor.primary30, Colors.transparent, Colors.transparent],
+            colors: [
+              AppColors.primary30,
+              Colors.transparent,
+              Colors.transparent,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -56,16 +60,16 @@ class HomeView extends ConsumerWidget {
     return AppBar(
       titleSpacing: 0,
       leadingWidth: 70,
-      backgroundColor: TColor.primary30,
+      backgroundColor: AppColors.primary30,
       elevation: 0,
       leading: const _ProfileButton(),
-      title: Column(
+      title: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Chào mừng quay trở lại !!!',
             style: TextStyle(
-              color: TColor.primaryText,
+              color: AppColors.text,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -73,7 +77,7 @@ class HomeView extends ConsumerWidget {
           Text(
             'mmusic',
             style: TextStyle(
-              color: TColor.primaryText60,
+              color: AppColors.text60,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -114,7 +118,7 @@ class _ProfileButton extends ConsumerWidget {
       onPressed: () => Scaffold.of(context).openDrawer(),
       icon: CircleAvatar(
         radius: 49,
-        backgroundColor: TColor.primary,
+        backgroundColor: AppColors.primary,
         child: Padding(
           padding: const EdgeInsets.all(5),
           child: ClipOval(child: Artwork(image, width: 35, height: 35)),

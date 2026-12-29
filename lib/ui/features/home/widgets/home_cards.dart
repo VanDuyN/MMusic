@@ -20,7 +20,7 @@ class AlbumCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
-        color: TColor.primaryItem20,
+        color: AppColors.tile20,
         borderRadius: BorderRadius.circular(9),
       ),
       child: InkWell(
@@ -35,8 +35,8 @@ class AlbumCard extends StatelessWidget {
                   album.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: TColor.primaryText,
+                  style: const TextStyle(
+                    color: AppColors.text,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -71,8 +71,8 @@ class CategoryCover extends StatelessWidget {
                 category.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: TColor.primaryText80,
+                style: const TextStyle(
+                  color: AppColors.text80,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -116,8 +116,8 @@ class SongCard extends StatelessWidget {
                 song.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: TColor.primaryText80,
+                style: const TextStyle(
+                  color: AppColors.text80,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -129,8 +129,8 @@ class SongCard extends StatelessWidget {
                 song.artistName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: TColor.primaryText35,
+                style: const TextStyle(
+                  color: AppColors.text35,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
@@ -165,8 +165,8 @@ class ArtistCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: TColor.primaryText,
+                style: const TextStyle(
+                  color: AppColors.text,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),

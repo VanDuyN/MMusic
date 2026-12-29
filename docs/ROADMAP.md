@@ -24,6 +24,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | cached_network_image | Ảnh bìa không tải lại mỗi lần mở app | xong, `feat/image-cache` |
 | Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | chưa làm |
 | Logger, bộ bắt lỗi toàn cục | Lỗi không ai thấy | xong, `feat/logging` |
+| Một theme, một bảng màu | Màu viết rải rác thì không đổi được | xong, `refactor/app-theme` |
 | Hồ sơ dev, prod | Địa chỉ API phải gõ tay | chưa làm |
 | Luật lint chặt hơn | Bắt lỗi trước khi chạy | xong, `chore/strict-lints-and-import-rules` |
 

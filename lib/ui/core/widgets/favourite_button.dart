@@ -37,7 +37,7 @@ class FavouriteButton extends ConsumerWidget {
       icon: Icon(
         isFavourite ? Icons.favorite : Icons.favorite_outline,
         size: size,
-        color: TColor.primaryBottomIcon,
+        color: AppColors.accent,
       ),
     );
   }

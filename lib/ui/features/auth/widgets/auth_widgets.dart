@@ -22,7 +22,7 @@ class AuthPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: TColor.bg,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -38,7 +38,7 @@ class AuthPage extends StatelessWidget {
                 const SizedBox(height: 28),
                 Text(
                   title,
-                  style: TextStyle(color: TColor.primaryText, fontSize: 32),
+                  style: const TextStyle(color: AppColors.text, fontSize: 32),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -55,7 +55,7 @@ class AuthPage extends StatelessWidget {
               ],
             ),
           ),
-          SafeArea(child: BackButton(color: TColor.lightGray)),
+          const SafeArea(child: BackButton(color: AppColors.lightGray)),
         ],
       ),
     );
@@ -95,13 +95,13 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final faded = TColor.lightGray.withValues(alpha: 0.5);
+    final faded = AppColors.lightGray.withValues(alpha: 0.5);
     final onSubmitted = widget.onSubmitted;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: TColor.darkGray,
+        color: AppColors.darkGray,
         borderRadius: BorderRadius.circular(8),
       ),
       child: TextFormField(
@@ -116,12 +116,12 @@ class _AuthTextFieldState extends State<AuthTextField> {
             ? TextInputAction.next
             : TextInputAction.done,
         onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
-        style: TextStyle(color: TColor.primaryText),
+        style: const TextStyle(color: AppColors.text),
         decoration: InputDecoration(
           border: InputBorder.none,
           labelText: widget.label,
-          labelStyle: TextStyle(color: TColor.unfocused),
-          errorStyle: const TextStyle(color: Color(0xfff64040), fontSize: 12),
+          labelStyle: const TextStyle(color: AppColors.unfocused),
+          errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
           errorMaxLines: 2,
           icon: Icon(widget.icon, color: faded),
           suffixIcon: widget.isPassword
@@ -161,7 +161,7 @@ class AuthSubmitButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(50),
         boxShadow: [
           BoxShadow(
-            color: TColor.primary.withValues(alpha: 0.8),
+            color: AppColors.primary.withValues(alpha: 0.8),
             spreadRadius: 1,
             blurRadius: 10,
             offset: const Offset(0, 2),
@@ -171,8 +171,8 @@ class AuthSubmitButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isBusy ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: TColor.primary,
-          disabledBackgroundColor: TColor.primary,
+          backgroundColor: AppColors.primary,
+          disabledBackgroundColor: AppColors.primary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(50),
           ),
@@ -219,12 +219,12 @@ class AuthSwitchLink extends StatelessWidget {
           question,
           style: TextStyle(
             fontSize: 12,
-            color: TColor.lightGray.withValues(alpha: 0.7),
+            color: AppColors.lightGray.withValues(alpha: 0.7),
           ),
         ),
         TextButton(
           onPressed: onTap,
-          child: Text(action, style: TextStyle(color: TColor.primary)),
+          child: Text(action, style: const TextStyle(color: AppColors.primary)),
         ),
       ],
     );

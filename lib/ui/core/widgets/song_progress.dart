@@ -23,8 +23,8 @@ class SongProgress extends ConsumerWidget {
         value: total > Duration.zero
             ? (position.inMilliseconds / total.inMilliseconds).clamp(0, 1)
             : 0,
-        color: TColor.primary,
-        backgroundColor: TColor.primaryText28,
+        color: AppColors.primary,
+        backgroundColor: AppColors.text28,
       );
     }
     return ProgressBar(
@@ -36,8 +36,8 @@ class SongProgress extends ConsumerWidget {
       thumbGlowRadius: 8,
       timeLabelLocation: TimeLabelLocation.below,
       timeLabelPadding: 10,
-      thumbColor: TColor.primary,
-      thumbGlowColor: TColor.primary,
+      thumbColor: AppColors.primary,
+      thumbGlowColor: AppColors.primary,
     );
   }
 }

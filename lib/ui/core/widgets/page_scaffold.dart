@@ -21,7 +21,7 @@ class PageScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: TColor.bg,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -31,8 +31,8 @@ class PageScaffold extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: TextStyle(
-            color: TColor.primaryText80,
+          style: const TextStyle(
+            color: AppColors.text80,
             fontSize: 20,
             fontWeight: FontWeight.w600,
           ),
@@ -40,9 +40,9 @@ class PageScaffold extends StatelessWidget {
         actions: actions,
       ),
       body: body,
-      bottomNavigationBar: ColoredBox(
-        color: TColor.bg,
-        child: const SafeArea(top: false, child: PlayerDeck()),
+      bottomNavigationBar: const ColoredBox(
+        color: AppColors.background,
+        child: SafeArea(top: false, child: PlayerDeck()),
       ),
     );
   }

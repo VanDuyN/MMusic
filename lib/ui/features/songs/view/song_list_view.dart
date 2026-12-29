@@ -87,8 +87,8 @@ class _Header extends StatelessWidget {
           child: Text(
             header.name,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: TColor.primaryText,
+            style: const TextStyle(
+              color: AppColors.text,
               fontSize: 34,
               fontWeight: FontWeight.w900,
             ),
@@ -97,8 +97,8 @@ class _Header extends StatelessWidget {
         if (header.description.isNotEmpty)
           Text(
             header.description,
-            style: TextStyle(
-              color: TColor.primaryText60,
+            style: const TextStyle(
+              color: AppColors.text60,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

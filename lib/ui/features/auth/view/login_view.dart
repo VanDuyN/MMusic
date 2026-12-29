@@ -88,13 +88,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
           title: Text(
             'Ghi nhớ đăng nhập',
             style: TextStyle(
-              color: TColor.lightGray.withValues(alpha: 0.7),
+              color: AppColors.lightGray.withValues(alpha: 0.7),
               fontWeight: FontWeight.w500,
               fontSize: 12,
             ),
           ),
-          activeColor: TColor.primary,
-          side: BorderSide(color: TColor.lightGray),
+          activeColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.lightGray),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
           dense: true,

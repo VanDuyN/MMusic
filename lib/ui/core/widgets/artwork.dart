@@ -53,6 +53,6 @@ class Artwork extends StatelessWidget {
     width: width,
     height: height,
     fit: fit,
-    color: TColor.primaryText,
+    color: AppColors.text,
   );
 }

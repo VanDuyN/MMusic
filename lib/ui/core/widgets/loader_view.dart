@@ -54,7 +54,10 @@ class ErrorRetry extends StatelessWidget {
           Text(describeError(error), textAlign: TextAlign.center),
           TextButton(
             onPressed: onRetry,
-            child: Text('Thử lại', style: TextStyle(color: TColor.primary)),
+            child: const Text(
+              'Thử lại',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
