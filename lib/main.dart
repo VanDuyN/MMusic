@@ -63,6 +63,7 @@ Future<void> _start() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'huflit.edu.vn.mmusic',
       androidNotificationChannelName: 'MMusic',
+      androidNotificationIcon: 'drawable/ic_notification',
       androidNotificationOngoing: true,
       androidShowNotificationBadge: true,
     ),
