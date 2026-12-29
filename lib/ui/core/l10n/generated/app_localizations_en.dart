@@ -463,4 +463,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get turnOffSleepTimer => 'Turn off the timer';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Your account, favourites and playlists will be deleted for good. This cannot be undone.';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String get wrongPassword => 'The password is wrong.';
 }

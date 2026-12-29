@@ -13,6 +13,7 @@ abstract final class Routes {
   /// lead away from them when the session ends.
   static const profile = '/profile';
   static const changePassword = '/profile/password';
+  static const deleteAccount = '/profile/delete';
   static const favourites = '/favourites';
   static const playlists = '/playlists';
   static String playlist(String id) => '$playlists/${Uri.encodeComponent(id)}';

@@ -121,6 +121,15 @@ class AuthRepository extends Notifier<Session> {
     });
   }
 
+  /// Deletes the account and everything it keeps on the server.
+  Future<void> deleteAccount({required String password}) async {
+    final email = state.user?.email;
+    if (email == null) return;
+    await _api.post('deleteAccount', {'email': email, 'password': password});
+    // The session may have ended, or changed hands, while waiting.
+    if (ref.mounted && state.user?.email == email) await _end(const Session());
+  }
+
   /// Logged out here at once, and on the server when it can be reached. If it
   /// cannot, the token is forgotten and runs out by itself.
   Future<void> logout() async {

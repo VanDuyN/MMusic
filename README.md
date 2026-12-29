@@ -21,8 +21,8 @@ tests, with the original look of the screens kept.
   the lists from the last visit show; playing a song needs the network.
 - **Your library**: favourites and playlists, kept in your account; recently
   played songs, kept on the phone.
-- **Account**: sign up, log in, change name or password. A new password logs
-  the other devices out.
+- **Account**: sign up, log in, change name or password, delete the
+  account. A new password logs the other devices out.
 - **Vietnamese and English**, following the phone's language.
 - Every screen that loads something has a loading, an empty and an error state
   with a retry button.

@@ -89,4 +89,36 @@ void main() {
       expect(app.session.isLoggedIn, isTrue);
     });
   });
+
+  group('deleting the account', () {
+    Future<TestApp> delete(WidgetTester tester, Handler answer) async {
+      final app = await _open(tester, {'deleteAccount': answer});
+      await tapAndSettle(tester, find.text('Xóa tài khoản'));
+      expect(find.textContaining('xóa vĩnh viễn'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'my password');
+      await tapAndSettle(
+        tester,
+        find.widgetWithText(ElevatedButton, 'Xóa tài khoản'),
+      );
+      return app;
+    }
+
+    testWidgets('ends the session and leaves the screen', (tester) async {
+      final app = await delete(tester, (_) => json({'status': true}));
+      expect(bodyOf(app.backend.requests.last), {
+        'email': _email,
+        'password': 'my password',
+      });
+      expect(app.session.isLoggedIn, isFalse);
+      expect(find.text('Đã xóa tài khoản.'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
+    });
+
+    testWidgets('keeps everything when the password is wrong', (tester) async {
+      final app = await delete(tester, (_) => json({}, status: 403));
+      expect(find.text('Mật khẩu không đúng.'), findsOneWidget);
+      expect(find.byType(TextFormField), findsOneWidget);
+      expect(app.session.isLoggedIn, isTrue);
+    });
+  });
 }

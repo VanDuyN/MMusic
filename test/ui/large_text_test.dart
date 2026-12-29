@@ -75,6 +75,7 @@ void main() {
         Routes.register,
         Routes.profile,
         Routes.changePassword,
+        Routes.deleteAccount,
         Routes.favourites,
         Routes.playlists,
         Routes.playlist('p1'),

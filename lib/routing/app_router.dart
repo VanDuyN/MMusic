@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/features/auth/view/change_password_view.dart';
+import 'package:mmusic/ui/features/auth/view/delete_account_view.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/auth/view/register_view.dart';
 import 'package:mmusic/ui/features/notifications/view/notification_view.dart';
@@ -80,6 +81,10 @@ GoRouter createRouter({
               GoRoute(
                 path: 'password',
                 builder: (_, _) => const ChangePasswordView(),
+              ),
+              GoRoute(
+                path: 'delete',
+                builder: (_, _) => const DeleteAccountView(),
               ),
             ],
           ),

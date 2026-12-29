@@ -205,5 +205,9 @@
       }
     }
   },
-  "turnOffSleepTimer": "Bỏ hẹn giờ"
+  "turnOffSleepTimer": "Bỏ hẹn giờ",
+  "deleteAccount": "Xóa tài khoản",
+  "deleteAccountWarning": "Tài khoản, bài hát yêu thích và danh sách phát của bạn sẽ bị xóa vĩnh viễn, không khôi phục được.",
+  "accountDeleted": "Đã xóa tài khoản.",
+  "wrongPassword": "Mật khẩu không đúng."
 }

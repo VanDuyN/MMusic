@@ -19,8 +19,12 @@ String describeError(BuildContext context, Object? error) {
   };
 }
 
-void showNotice(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
+void showNotice(BuildContext context, String message) =>
+    showNoticeOn(ScaffoldMessenger.of(context), message);
+
+/// For a message that outlives the screen it comes from.
+void showNoticeOn(ScaffoldMessengerState messenger, String message) {
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(

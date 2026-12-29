@@ -937,6 +937,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ hẹn giờ'**
   String get turnOffSleepTimer;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tài khoản'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản, bài hát yêu thích và danh sách phát của bạn sẽ bị xóa vĩnh viễn, không khôi phục được.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa tài khoản.'**
+  String get accountDeleted;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu không đúng.'**
+  String get wrongPassword;
 }
 
 class _AppLocalizationsDelegate
