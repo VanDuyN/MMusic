@@ -79,6 +79,7 @@ class ProfileView extends ConsumerWidget {
                     icon: Icons.delete_outline,
                     text: context.l10n.deleteAccount,
                     editLabel: context.l10n.deleteAccount,
+                    editIcon: Icons.chevron_right,
                     onEdit: () => context.go(Routes.deleteAccount),
                   ),
                 ],
@@ -93,6 +94,7 @@ class _InfoRow extends StatelessWidget {
     required this.icon,
     required this.text,
     this.editLabel,
+    this.editIcon = Icons.edit_outlined,
     this.onEdit,
   });
 
@@ -101,6 +103,7 @@ class _InfoRow extends StatelessWidget {
 
   /// Set both for something the user can change: the row then opens the editor.
   final String? editLabel;
+  final IconData editIcon;
   final VoidCallback? onEdit;
 
   @override
@@ -132,7 +135,7 @@ class _InfoRow extends StatelessWidget {
                 ),
                 if (onEdit != null)
                   Icon(
-                    Icons.edit_outlined,
+                    editIcon,
                     size: 20,
                     color: faded,
                     semanticLabel: editLabel,

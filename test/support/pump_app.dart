@@ -11,6 +11,7 @@ import 'package:mmusic/data/services/preferences.dart';
 import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
+import 'package:mmusic/ui/core/theme/app_theme.dart';
 import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +63,7 @@ class TestApp {
   Widget wrap(Widget home) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
+      theme: appTheme,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

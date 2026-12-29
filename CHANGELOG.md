@@ -23,6 +23,8 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- The sleep timer button shows when a timer is set.
+- Disabled rows, some icons and the edges of dialogs were black on black.
 - Crashes on a missing token and on missing values in the server's answers.
 - Shuffle, repeat and the heart in the player, which did nothing.
 - Search now ignores Vietnamese accents.
