@@ -115,4 +115,47 @@ void main() {
     expect(find.text('Đêm Trăng'), findsOneWidget);
     expect(find.text('Bích Phương'), findsOneWidget);
   });
+
+  Future<void> comeBack(WidgetTester tester) async {
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleAnswers(tester);
+  }
+
+  testWidgets('coming back to the app loads what failed before', (
+    tester,
+  ) async {
+    var isDown = true;
+    await start(
+      tester,
+      handlers: {
+        'getAllSong': (request) => isDown
+            ? json({'status': false}, status: 500)
+            : catalogueHandlers()['getAllSong']!(request),
+      },
+    );
+    expect(find.text('Có Chàng Trai'), findsNothing);
+    await comeBack(tester);
+    expect(find.text('Có Chàng Trai'), findsNothing);
+
+    isDown = false;
+    await comeBack(tester);
+    expect(find.text('Có Chàng Trai'), findsWidgets);
+  });
+
+  testWidgets('coming back soon after does not ask again', (tester) async {
+    var asked = 0;
+    await start(
+      tester,
+      handlers: {
+        'getAllSong': (request) {
+          asked++;
+          return catalogueHandlers()['getAllSong']!(request);
+        },
+      },
+    );
+    await comeBack(tester);
+    expect(asked, 1);
+  });
 }
