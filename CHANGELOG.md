@@ -28,6 +28,8 @@ A rebuild from the inside. The screens look the same.
 
 ### Fixed
 
+- The licence of the bundled Roboto font was missing; it is now in the repository
+  and on the licence page of the app.
 - The playback notification on Android has an icon of its own. The launcher icon
   shows as a plain white shape in the status bar.
 - Artist names stayed away after a retry when only their request had failed.
