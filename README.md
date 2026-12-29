@@ -122,12 +122,14 @@ breaks the rules.
 ```sh
 flutter analyze                  # must report nothing
 flutter test                     # no backend or device needed
+flutter test test_server --dart-define=API_BASE_URL=http://localhost:3000
+                                 # the data layer against a running backend
 dart run build_runner build      # after changing a model
 flutter gen-l10n                 # after changing lib/ui/core/l10n/*.arb
 ```
 
-CI runs the formatter, the analyzer and the tests, and checks that generated
-files are up to date.
+CI runs the formatter, the analyzer and the tests, also against the current
+backend, and checks that generated files are up to date.
 
 ## Not implemented
 

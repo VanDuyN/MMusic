@@ -25,10 +25,44 @@ jobs:
           flutter-version: 3.47.7
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test test_server
       - run: flutter analyze
       - run: flutter test
       - name: Generated files match their sources
         run: |
           dart run build_runner build
           git diff --exit-code
+
+  with-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: VanDuyN/mmusic-backend
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Start the backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          SEED_ON_START=true npm start > "$RUNNER_TEMP/backend.log" 2>&1 &
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-all-errors http://localhost:3000/health
+      - run: flutter test test_server --dart-define=API_BASE_URL=http://localhost:3000
+      - name: Log of the backend
+        if: failure()
+        run: cat "$RUNNER_TEMP/backend.log"

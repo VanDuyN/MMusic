@@ -74,7 +74,9 @@ lib/
       widgets/      parts only this feature uses
 ```
 
-`test/` mirrors `lib/`. Fakes are in `test/support/`.
+`test/` mirrors `lib/`. Fakes are in `test/support/`. `test_server/` runs the
+data layer against a real backend on this computer; it creates an account there
+and refuses any other host. The command is in the README.
 
 ## Who may import what
 
