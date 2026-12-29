@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/favourites.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';

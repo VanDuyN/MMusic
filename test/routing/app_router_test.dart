@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -98,7 +100,7 @@ void main() {
 
   testWidgets('an id may hold any character', (tester) async {
     await start(tester);
-    home.push(Routes.artist('a/b ?ê'));
+    unawaited(home.push<void>(Routes.artist('a/b ?ê')));
     await tester.pumpAndSettle();
     final view = tester.widget<SongListView>(find.byType(SongListView));
     expect(view.listKey.id, 'a/b ?ê');

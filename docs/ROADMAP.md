@@ -11,7 +11,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Lớp dữ liệu tách khỏi widget | JSON và HTTP từng nằm trong widget | xong, `refactor/data-layer` |
 | Bỏ hẳn `api`, `view`, `view_model`, `common_widget`, `components`, `services` cũ | Hai cấu trúc song song | xong, `refactor/playback-and-screens` |
 | Thư mục `view / view_model / widgets` cho từng tính năng | Biết ngay để mã ở đâu | xong, `refactor/feature-folders` |
-| Kiểm thử chặn import sai tầng | Luật không ai kiểm thì sẽ hỏng dần | chưa làm |
+| Kiểm thử chặn import sai tầng | Luật không ai kiểm thì sẽ hỏng dần | xong, `chore/strict-lints-and-import-rules` |
 
 ## Thư viện nền
 
@@ -25,7 +25,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | chưa làm |
 | Logger, bộ bắt lỗi toàn cục | Lỗi không ai thấy | chưa làm |
 | Hồ sơ dev, prod | Địa chỉ API phải gõ tay | chưa làm |
-| Luật lint chặt hơn | Bắt lỗi trước khi chạy | chưa làm |
+| Luật lint chặt hơn | Bắt lỗi trước khi chạy | xong, `chore/strict-lints-and-import-rules` |
 
 ## Bảo mật
 
