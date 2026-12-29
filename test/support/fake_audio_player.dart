@@ -111,6 +111,8 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
     loads++;
     this.shuffleOrder = shuffleOrder?..insert(0, audioSources.length);
     _sources = audioSources.cast<IndexedAudioSource>().toList();
+    // The real player announces the new playlist with the old index first.
+    _changed();
     _index = initialIndex ?? 0;
     position = initialPosition ?? Duration.zero;
     _changed();

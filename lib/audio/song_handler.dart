@@ -51,7 +51,17 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   List<int> get playOrder => _player.effectiveIndices;
 
   /// Index in [queue] of the current song.
-  int? get currentIndex => _player.currentIndex;
+  int? get currentIndex {
+    final index = _starting == null
+        ? -1
+        : _player.sequenceState.sequence.indexOf(_starting!);
+    return index < 0 ? _player.currentIndex : index;
+  }
+
+  /// The song a new playlist starts at, while that playlist is being loaded.
+  /// The player pairs the new playlist with the old index until then, which
+  /// would announce, and add to the history, a song that nobody chose.
+  IndexedAudioSource? _starting;
 
   /// Plays [songs] starting at [index]. When these songs are the queue already,
   /// it moves to [index], and leaves the current song alone if it is that one.
@@ -86,9 +96,11 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
       songs.take(index).where((song) => _urlOf(song) != null).length;
 
   Future<bool> _load(List<Song> songs, int start, {bool preload = true}) async {
+    final sources = songs.map(_sourceOf).toList();
+    final starting = _starting = sources[start];
     try {
       await _player.setAudioSources(
-        songs.map(_sourceOf).toList(),
+        sources,
         initialIndex: start,
         preload: preload,
         shuffleOrder: _shuffleOrder = QueueShuffleOrder(),
@@ -102,6 +114,13 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
       _errors.add(null);
       // The player moves on to the next song by itself.
       return start + 1 < songs.length;
+    } finally {
+      // Unless a newer playlist is being loaded by now.
+      if (identical(_starting, starting)) {
+        _starting = null;
+        _publishCurrentItem();
+        _publishState();
+      }
     }
   }
 
@@ -253,7 +272,11 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   }
 
   void _publishCurrentItem() {
-    final source = _player.sequenceState.currentSource;
+    final index = currentIndex;
+    final sequence = _player.sequenceState.sequence;
+    final source = index == null || index >= sequence.length
+        ? null
+        : sequence[index];
     if (source == null) {
       mediaItem.add(null);
       return;
@@ -287,7 +310,7 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
         updatePosition: _player.position,
         bufferedPosition: _player.bufferedPosition,
         speed: _player.speed,
-        queueIndex: _player.currentIndex,
+        queueIndex: currentIndex,
         repeatMode: switch (_player.loopMode) {
           LoopMode.off => AudioServiceRepeatMode.none,
           LoopMode.one => AudioServiceRepeatMode.one,
@@ -305,7 +328,7 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   static MediaItem _itemOf(IndexedAudioSource source) =>
       source.tag as MediaItem;
 
-  static AudioSource _sourceOf(Song song) =>
+  static IndexedAudioSource _sourceOf(Song song) =>
       AudioSource.uri(Uri.parse(_urlOf(song)!), tag: mediaItemOf(song));
 
   static MediaItem mediaItemOf(Song song) {
