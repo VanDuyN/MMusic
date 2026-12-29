@@ -47,8 +47,28 @@ class ApiClient {
   /// Called when the server rejects [token], so the session can be ended.
   void Function()? onTokenRejected;
 
-  Future<Map<String, dynamic>> get(String path) =>
-      _send(path, Options(method: 'GET', extra: RetryInterceptor.allowed));
+  /// A caller that kept an earlier answer gives the [tag] that came with it.
+  /// The body is null when that answer is still the current one.
+  Future<({Map<String, dynamic>? body, String? tag})> get(
+    String path, {
+    String? tag,
+  }) async {
+    final response = await _request(
+      path,
+      Options(
+        method: 'GET',
+        extra: RetryInterceptor.allowed,
+        headers: {'if-none-match': ?tag},
+        validateStatus: (status) =>
+            status != null &&
+            (status >= 200 && status < 300 || status == 304 && tag != null),
+      ),
+    );
+    return (
+      body: response.statusCode == 304 ? null : _bodyOf(response),
+      tag: response.headers.value('etag'),
+    );
+  }
 
   /// Set [idempotent] when sending the request twice does no harm, which lets
   /// it be retried. The API uses POST for some reads as well. With [token] the
@@ -58,26 +78,37 @@ class ApiClient {
     Map<String, dynamic> body, {
     bool idempotent = false,
     String? token,
-  }) => _send(
-    path,
-    Options(
-      method: 'POST',
-      extra: {
-        if (idempotent) ...RetryInterceptor.allowed,
-        SessionInterceptor.ownToken: ?token,
-      },
+  }) async => _bodyOf(
+    await _request(
+      path,
+      Options(
+        method: 'POST',
+        extra: {
+          if (idempotent) ...RetryInterceptor.allowed,
+          SessionInterceptor.ownToken: ?token,
+        },
+      ),
+      body,
     ),
-    body,
   );
 
-  Future<Map<String, dynamic>> _send(
+  static Map<String, dynamic> _bodyOf(Response<Object?> response) {
+    final data = response.data;
+    if (data is Map<String, dynamic>) return data;
+    throw ApiException(
+      ApiErrorKind.badResponse,
+      statusCode: response.statusCode,
+    );
+  }
+
+  Future<Response<Object?>> _request(
     String path,
     Options options, [
     Map<String, dynamic>? body,
   ]) async {
     final cancel = CancelToken();
     try {
-      final response = await _dio
+      return await _dio
           .request<Object?>(
             path,
             data: body,
@@ -85,12 +116,6 @@ class ApiClient {
             cancelToken: cancel,
           )
           .timeout(_timeout);
-      final data = response.data;
-      if (data is Map<String, dynamic>) return data;
-      throw ApiException(
-        ApiErrorKind.badResponse,
-        statusCode: response.statusCode,
-      );
     } on TimeoutException {
       cancel.cancel();
       throw const ApiException(ApiErrorKind.timeout);

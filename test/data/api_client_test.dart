@@ -28,7 +28,7 @@ void main() {
     final backend = FakeBackend({
       'x': (_) => json({'name': 'Nghệ sĩ'}),
     });
-    expect((await backend.api.get('x'))['name'], 'Nghệ sĩ');
+    expect((await backend.api.get('x')).body?['name'], 'Nghệ sĩ');
   });
 
   test('maps failures to kinds the UI can explain', () async {
@@ -101,7 +101,7 @@ void main() {
     test('repeats a read after a dropped connection or a 503', () async {
       for (final failure in [offline, unavailable]) {
         final backend = flaky(2, failure);
-        expect(await backend.api.get('x'), {'status': true});
+        expect((await backend.api.get('x')).body, {'status': true});
         expect(backend.calls('x'), 3);
       }
     });

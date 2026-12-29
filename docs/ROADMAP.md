@@ -55,6 +55,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Gửi lại cả hàng đợi, kèm lời, mỗi lần chuyển bài | Hàng đợi dài thành hàng MB qua kênh hệ thống | xong, `perf/queue-updates` |
 | Danh sách dựng dần, ảnh giải mã đúng cỡ | Cuộn mượt khi nhiều bài | xong, `refactor/playback-and-screens` |
 | Không giật khi có hàng nghìn bài | Mỗi chữ gõ vào ô tìm kiếm lại bỏ dấu mọi tên; đọc, ghi bản lưu JSON chạy trên luồng vẽ | xong, `perf/large-catalogues` |
+| Không tải lại danh mục chưa đổi | Mỗi lần mở app tải hơn 1 MB nếu có hàng nghìn bài | xong, `perf/unchanged-catalogue` |
 | Tải danh mục theo trang | Cần khi có hàng nghìn bài | chưa làm |
 
 ## Trải nghiệm

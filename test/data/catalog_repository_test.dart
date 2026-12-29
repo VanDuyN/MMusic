@@ -173,6 +173,42 @@ void main() {
     });
   });
 
+  group('a list that has not changed', () {
+    late MemoryResponseCache saved;
+    late FakeBackend backend;
+
+    ResponseBody tagged(RequestOptions request) {
+      if (request.headers['if-none-match'] == 'W/"1"') {
+        return text('', status: 304);
+      }
+      final answer = everything[request.uri.path.substring(1)]!(request);
+      return (answer as ResponseBody)..headers['etag'] = ['W/"1"'];
+    }
+
+    setUp(() async {
+      saved = MemoryResponseCache();
+      backend = FakeBackend({for (final path in everything.keys) path: tagged});
+      await CatalogRepository(backend.api, saved).all();
+      backend.requests.clear();
+    });
+
+    test('is not downloaded again', () async {
+      final catalog = CatalogRepository(backend.api, saved);
+      final all = await catalog.all();
+      expect(all.songs.map((s) => s.artistName), ['An', 'Bình']);
+      expect(catalog.usesSavedCopy, isFalse);
+      expect(backend.requests, hasLength(4));
+    });
+
+    test('is downloaded when the saved one is gone', () async {
+      saved.bodies.clear();
+      final all = await CatalogRepository(backend.api, saved).all();
+      expect(all.songs, hasLength(2));
+      expect(backend.requests, hasLength(8));
+      expect(saved.bodies, hasLength(4));
+    });
+  });
+
   group('without the server', () {
     late FakeBackend backend;
     late CatalogRepository catalog;

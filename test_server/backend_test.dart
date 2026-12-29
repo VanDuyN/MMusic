@@ -71,6 +71,13 @@ void main() {
     expect([for (final song in byIds) song.id], ids);
   });
 
+  test('does not send a list again that has not changed', () async {
+    final api = app.read(apiClientProvider);
+    final first = await api.get('getAllArist');
+    expect(first.body, isNotNull);
+    expect((await api.get('getAllArist', tag: first.tag)).body, isNull);
+  });
+
   test('counts a play for the albums that have the song', () async {
     final album = (await catalog().albums()).last;
     await catalog().countPlay(album.songIds.first);

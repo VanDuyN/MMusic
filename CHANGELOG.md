@@ -56,6 +56,7 @@ A rebuild from the inside. The screens look the same.
 
 ### Changed
 
+- The catalogue is downloaded only when it has changed since the last visit.
 - Typing in the search and saving the catalogue no longer hold up the screen
   with thousands of songs, and a new song no longer sends the whole queue, lyrics
   included, to the system again.
