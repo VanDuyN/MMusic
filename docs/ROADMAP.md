@@ -22,7 +22,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | dio có interceptor | Token, 401, thử lại, log ở một chỗ | xong, `refactor/dio-client` |
 | freezed + json_serializable | Model bất biến, so sánh được | xong, `refactor/generated-models` |
 | cached_network_image | Ảnh bìa không tải lại mỗi lần mở app | xong, `feat/image-cache` |
-| Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | chưa làm |
+| Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | xong, `feat/localisation` |
 | Logger, bộ bắt lỗi toàn cục | Lỗi không ai thấy | xong, `feat/logging` |
 | Một theme, một bảng màu | Màu viết rải rác thì không đổi được | xong, `refactor/app-theme` |
 | Hồ sơ dev, prod | Địa chỉ API phải gõ tay | xong, `feat/build-profiles` |

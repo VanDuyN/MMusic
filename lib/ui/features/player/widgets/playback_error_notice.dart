@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 
@@ -12,7 +13,7 @@ class PlaybackErrorNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(playbackErrorCountProvider, (_, count) {
-      if (count.hasValue) showNotice(context, 'Không phát được bài hát này.');
+      if (count.hasValue) showNotice(context, context.l10n.playbackFailed);
     });
     return child;
   }

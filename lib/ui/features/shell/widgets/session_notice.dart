@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 
@@ -30,7 +31,7 @@ class _SessionNoticeState extends ConsumerState<SessionNotice> {
   void _scheduleNotice() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showNotice(context, 'Phiên đăng nhập đã hết hạn.');
+      showNotice(context, context.l10n.sessionExpired);
       ref.read(sessionViewModelProvider.notifier).acknowledgeExpiry();
     });
     WidgetsBinding.instance.ensureVisualUpdate();

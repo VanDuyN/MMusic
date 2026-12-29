@@ -111,6 +111,15 @@ void main() {
     );
   });
 
+  test('texts for the user are in the ARB files', () {
+    final vietnamese = RegExp("'[^'\n]*[ăâđêôơưàảãáạ-ỹ][^'\n]*'");
+    expect([
+      for (final MapEntry(key: file, value: source) in sources.entries)
+        if (!file.contains('/l10n/') && !file.endsWith('fold_vietnamese.dart'))
+          for (final text in vietnamese.allMatches(source)) '$file: ${text[0]}',
+    ], isEmpty);
+  });
+
   test('removed packages and folders stay away', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect([

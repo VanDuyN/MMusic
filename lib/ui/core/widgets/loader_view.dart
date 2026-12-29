@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 
@@ -12,13 +13,13 @@ class LoaderView<T extends Object> extends StatelessWidget {
     required this.value,
     required this.onRetry,
     required this.builder,
-    this.emptyText = 'Chưa có dữ liệu',
+    this.emptyText,
   });
 
   final AsyncValue<T> value;
   final VoidCallback onRetry;
   final Widget Function(BuildContext context, T data) builder;
-  final String emptyText;
+  final String? emptyText;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,9 @@ class LoaderView<T extends Object> extends StatelessWidget {
             )
           : ErrorRetry(error: value.error, onRetry: onRetry);
     }
-    if (data is Iterable && data.isEmpty) return EmptyText(emptyText);
+    if (data is Iterable && data.isEmpty) {
+      return EmptyText(emptyText ?? context.l10n.noData);
+    }
     return builder(context, data);
   }
 }
@@ -51,12 +54,12 @@ class ErrorRetry extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(describeError(error), textAlign: TextAlign.center),
+          Text(describeError(context, error), textAlign: TextAlign.center),
           TextButton(
             onPressed: onRetry,
-            child: const Text(
-              'Thử lại',
-              style: TextStyle(color: AppColors.primary),
+            child: Text(
+              context.l10n.retry,
+              style: const TextStyle(color: AppColors.primary),
             ),
           ),
         ],
@@ -88,6 +91,6 @@ Future<void> refreshWithNotice(
   try {
     await refresh();
   } on ApiException catch (error) {
-    if (context.mounted) showNotice(context, describeError(error));
+    if (context.mounted) showNotice(context, describeError(context, error));
   }
 }

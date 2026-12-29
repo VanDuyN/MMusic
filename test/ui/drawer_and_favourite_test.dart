@@ -75,7 +75,7 @@ void main() {
     expect(find.text('An'), findsOneWidget);
     expect(find.text(email), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Quay lại'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('menu'));
     await tester.pumpAndSettle();

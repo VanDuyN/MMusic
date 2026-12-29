@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 
 /// What to tell the user about [error]. Server messages are not shown.
-String describeError(Object? error) {
-  if (error is! ApiException) return 'Đã xảy ra lỗi, vui lòng thử lại.';
+String describeError(BuildContext context, Object? error) {
+  final l10n = context.l10n;
+  if (error is! ApiException) return l10n.errorUnknown;
   return switch (error.kind) {
-    ApiErrorKind.network =>
-      'Không kết nối được máy chủ. Vui lòng kiểm tra mạng.',
-    ApiErrorKind.timeout => 'Máy chủ phản hồi quá lâu, vui lòng thử lại.',
-    ApiErrorKind.unauthorized => 'Vui lòng đăng nhập lại.',
-    ApiErrorKind.notFound => 'Không tìm thấy nội dung này.',
-    ApiErrorKind.conflict => 'Dữ liệu đã tồn tại.',
-    ApiErrorKind.rateLimited =>
-      'Bạn thao tác quá nhiều lần, vui lòng thử lại sau ít phút.',
-    ApiErrorKind.rejected => 'Thông tin gửi đi không hợp lệ.',
-    ApiErrorKind.server ||
-    ApiErrorKind.badResponse => 'Máy chủ đang gặp sự cố, vui lòng thử lại sau.',
+    ApiErrorKind.network => l10n.errorNetwork,
+    ApiErrorKind.timeout => l10n.errorTimeout,
+    ApiErrorKind.unauthorized => l10n.errorUnauthorized,
+    ApiErrorKind.notFound => l10n.errorNotFound,
+    ApiErrorKind.conflict => l10n.errorConflict,
+    ApiErrorKind.rateLimited => l10n.errorRateLimited,
+    ApiErrorKind.rejected => l10n.errorRejected,
+    ApiErrorKind.server || ApiErrorKind.badResponse => l10n.errorServer,
   };
 }
 

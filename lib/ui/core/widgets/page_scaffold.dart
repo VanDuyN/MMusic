@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 
@@ -25,7 +26,7 @@ class PageScaffold extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Quay lại',
+          tooltip: context.l10n.back,
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),

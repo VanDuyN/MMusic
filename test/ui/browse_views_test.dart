@@ -175,7 +175,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hoàng Dũng'), findsOneWidget);
 
-      await tester.tap(find.text('Albums'));
+      await tester.tap(find.widgetWithText(Tab, 'Album'));
       await tester.pumpAndSettle();
       expect(find.text('Album Mùa Hè'), findsOneWidget);
       expect(find.text('2 bài hát'), findsOneWidget);

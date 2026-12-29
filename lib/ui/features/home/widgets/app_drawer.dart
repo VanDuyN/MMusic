@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
@@ -40,7 +41,7 @@ class AppDrawer extends ConsumerWidget {
           if (isLoggedIn) ...[
             _DrawerItem(
               icon: Icons.person,
-              label: 'Thông tin cá nhân',
+              label: context.l10n.profile,
               onTap: () {
                 Navigator.of(context).pop();
                 context.go(Routes.profile);
@@ -52,7 +53,7 @@ class AppDrawer extends ConsumerWidget {
             ),
             _DrawerItem(
               icon: Icons.logout,
-              label: 'Đăng xuất',
+              label: context.l10n.logOut,
               onTap: () {
                 final session = ref.read(sessionViewModelProvider.notifier);
                 Navigator.of(context).pop();
@@ -63,7 +64,7 @@ class AppDrawer extends ConsumerWidget {
           ] else
             _DrawerItem(
               icon: Icons.person,
-              label: 'Đăng nhập',
+              label: context.l10n.logIn,
               onTap: () {
                 Navigator.of(context).pop();
                 context.push<void>(Routes.login);
@@ -115,9 +116,9 @@ class _CatalogueSize extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         for (final (count, label) in [
-          (catalogue.songs.length, 'Bài hát'),
-          (catalogue.albums.length, 'Album'),
-          (catalogue.artists.length, 'Nghệ sĩ'),
+          (catalogue.songs.length, context.l10n.songs),
+          (catalogue.albums.length, context.l10n.albums),
+          (catalogue.artists.length, context.l10n.artists),
         ])
           Text(
             '$count\n$label',

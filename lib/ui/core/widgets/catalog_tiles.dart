@@ -6,6 +6,7 @@ import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
 import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/cover_color.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
@@ -56,7 +57,7 @@ class AlbumTile extends StatelessWidget {
                 children: [
                   _Name(album.name, weight: FontWeight.w700),
                   Text(
-                    '${album.songIds.length} bài hát',
+                    context.l10n.songCount(album.songIds.length),
                     style: const TextStyle(
                       color: AppColors.text60,
                       fontSize: 15,

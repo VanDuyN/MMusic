@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_form_view_model.dart';
-import 'package:mmusic/ui/features/auth/view_model/auth_validators.dart';
+import 'package:mmusic/ui/features/auth/widgets/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
 
 /// Creates an account, logs in with it and closes itself, or goes on to [from].
@@ -57,7 +58,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       if (isLoggedIn) {
         leaveAuth(context, widget.from);
       } else {
-        showNotice(context, 'Đã tạo tài khoản. Vui lòng đăng nhập.');
+        showNotice(context, context.l10n.accountCreated);
         _openLogin(email: _email.text);
       }
     } on ApiException catch (error) {
@@ -65,8 +66,8 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       showNotice(
         context,
         error.kind == ApiErrorKind.conflict
-            ? 'Email này đã được đăng ký.'
-            : describeError(error),
+            ? context.l10n.emailTaken
+            : describeError(context, error),
       );
     }
   }
@@ -74,48 +75,49 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
   @override
   Widget build(BuildContext context) {
     return AuthPage(
-      title: 'Đăng ký',
+      title: context.l10n.register,
       formKey: _formKey,
       children: [
         AuthTextField(
-          label: 'Họ và tên',
+          label: context.l10n.fullName,
           icon: Icons.person_outline,
           controller: _name,
-          validator: (value) => validateRequired(value, 'họ và tên'),
+          validator: (value) => validateName(context.l10n, value),
           autofillHints: const [AutofillHints.name],
         ),
         AuthTextField(
-          label: 'Email',
+          label: context.l10n.email,
           icon: Icons.email_outlined,
           controller: _email,
-          validator: validateEmail,
+          validator: (value) => validateEmail(context.l10n, value),
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
         ),
         AuthTextField(
-          label: 'Mật khẩu',
+          label: context.l10n.password,
           icon: Icons.lock_outline,
           controller: _password,
-          validator: validateNewPassword,
+          validator: (value) => validateNewPassword(context.l10n, value),
           isPassword: true,
           autofillHints: const [AutofillHints.newPassword],
         ),
         AuthTextField(
-          label: 'Xác nhận mật khẩu',
+          label: context.l10n.confirmPassword,
           icon: Icons.key_outlined,
           controller: _confirmation,
-          validator: (value) => validateConfirmation(value, _password.text),
+          validator: (value) =>
+              validateConfirmation(context.l10n, value, _password.text),
           isPassword: true,
           onSubmitted: _submit,
         ),
         AuthSubmitButton(
-          label: 'Đăng ký',
+          label: context.l10n.register,
           isBusy: ref.watch(authFormViewModelProvider),
           onPressed: _submit,
         ),
         AuthSwitchLink(
-          question: 'Bạn đã có tài khoản?',
-          action: 'Đăng nhập ngay',
+          question: context.l10n.haveAccountQuestion,
+          action: context.l10n.logInNow,
           onTap: _openLogin,
         ),
       ],

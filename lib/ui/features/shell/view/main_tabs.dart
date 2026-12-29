@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
@@ -57,9 +58,9 @@ class _MainTabsState extends State<MainTabs>
               unselectedLabelColor: AppColors.text28,
               unselectedLabelStyle: const TextStyle(fontSize: 10),
               tabs: [
-                _tab(0, 'Trang chủ', 'home_tab'),
-                _tab(1, 'Tìm kiếm', 'search_tab'),
-                _tab(2, 'Thư viện', 'folder_tab'),
+                _tab(0, context.l10n.home, 'home_tab'),
+                _tab(1, context.l10n.search, 'search_tab'),
+                _tab(2, context.l10n.library, 'folder_tab'),
               ],
             ),
           ),
