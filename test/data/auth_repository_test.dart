@@ -1,19 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/models/session.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 
 import '../support/fake_backend.dart';
 import '../support/memory_session_store.dart';
+import '../support/test_container.dart';
 
 const email = 'an@example.com';
 
-(AuthRepository, MemorySessionStore) create(
+(AuthRepository, Session Function(), MemorySessionStore) create(
   FakeBackend backend, {
   String? token,
 }) {
   final store = MemorySessionStore(token);
-  return (AuthRepository(backend.api, store), store);
+  final container = testContainer(backend: backend, store: store);
+  return (
+    container.read(authRepositoryProvider.notifier),
+    () => container.read(authRepositoryProvider),
+    store,
+  );
 }
 
 ResponseBody profile(RequestOptions request) => json({
@@ -23,10 +30,10 @@ ResponseBody profile(RequestOptions request) => json({
 
 void main() {
   test('starts logged out without a stored token', () async {
-    final (auth, _) = create(FakeBackend());
+    final (auth, session, _) = create(FakeBackend());
     await auth.restore();
-    expect(auth.isLoggedIn, isFalse);
-    expect(auth.takeSessionExpired(), isFalse);
+    expect(session().isLoggedIn, isFalse);
+    expect(session().expired, isFalse);
   });
 
   test('login stores the token, authorises requests, loads the name', () async {
@@ -35,10 +42,10 @@ void main() {
       'login': (_) => json({'status': true, 'token': token}),
       'getDataUser': profile,
     });
-    final (auth, store) = create(backend);
+    final (auth, session, store) = create(backend);
     await auth.login(email: ' $email ', password: 'irrelevant');
 
-    expect(auth.user?.name, 'An');
+    expect(session().user?.name, 'An');
     expect(store.token, token);
     expect(bodyOf(backend.requests.first)['email'], email);
     expect(backend.requests.last.headers['Authorization'], 'Bearer $token');
@@ -49,9 +56,9 @@ void main() {
       'login': (_) => json({'status': true, 'token': fakeToken(email)}),
       'getDataUser': profile,
     });
-    final (auth, store) = create(backend, token: 'previous');
+    final (auth, session, store) = create(backend, token: 'previous');
     await auth.login(email: email, password: 'irrelevant', remember: false);
-    expect(auth.isLoggedIn, isTrue);
+    expect(session().isLoggedIn, isTrue);
     expect(store.token, isNull);
   });
 
@@ -59,32 +66,46 @@ void main() {
     final backend = FakeBackend({
       'login': (_) => json({'status': false}, status: 401),
     });
-    final (auth, store) = create(backend);
+    final (auth, session, store) = create(backend);
     await expectLater(
       auth.login(email: email, password: 'wrong'),
       throwsA(isA<ApiException>()),
     );
-    expect(auth.isLoggedIn, isFalse);
+    expect(session().isLoggedIn, isFalse);
     expect(store.token, isNull);
-    expect(auth.takeSessionExpired(), isFalse);
+    expect(session().expired, isFalse);
   });
 
   test('restore survives an unreachable server', () async {
     final backend = FakeBackend({'getDataUser': offline});
-    final (auth, _) = create(backend, token: fakeToken(email));
+    final (auth, session, _) = create(backend, token: fakeToken(email));
     await auth.restore();
-    expect(auth.user?.email, email);
+    expect(session().user?.email, email);
+  });
+
+  test('restore does not replace a login that was quicker', () async {
+    final backend = FakeBackend({
+      'login': (_) => json({'status': true, 'token': fakeToken(email)}),
+      'getDataUser': offline,
+    });
+    final (auth, session, _) = create(backend, token: fakeToken('old@b.c'));
+    final login = auth.login(email: email, password: 'irrelevant');
+    // The old token is read while the login is under way, or after it.
+    await login;
+    await auth.restore();
+    expect(session().user?.email, email);
   });
 
   test('expired and damaged tokens end in a clean logged-out state', () async {
     final expired = fakeToken(email, validFor: const Duration(hours: -1));
     for (final token in [expired, 'not-a-token']) {
-      final (auth, store) = create(FakeBackend(), token: token);
+      final (auth, session, store) = create(FakeBackend(), token: token);
       await auth.restore();
-      expect(auth.isLoggedIn, isFalse);
+      expect(session().isLoggedIn, isFalse);
       expect(store.token, isNull);
-      expect(auth.takeSessionExpired(), isTrue);
-      expect(auth.takeSessionExpired(), isFalse);
+      expect(session().expired, isTrue);
+      auth.acknowledgeExpiry();
+      expect(session().expired, isFalse);
     }
   });
 
@@ -92,11 +113,11 @@ void main() {
     final backend = FakeBackend({
       'getDataUser': (_) => json({'status': false}, status: 401),
     });
-    final (auth, store) = create(backend, token: fakeToken(email));
+    final (auth, session, store) = create(backend, token: fakeToken(email));
     await auth.restore();
     await pumpEventQueue();
-    expect(auth.isLoggedIn, isFalse);
+    expect(session().isLoggedIn, isFalse);
     expect(store.token, isNull);
-    expect(auth.takeSessionExpired(), isTrue);
+    expect(session().expired, isTrue);
   });
 }

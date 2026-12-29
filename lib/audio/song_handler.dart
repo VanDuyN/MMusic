@@ -1,9 +1,16 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/data/models/song.dart';
+
+/// Starting the audio service is asynchronous, so `main` does it once and
+/// overrides this provider with the result.
+final songHandlerProvider = Provider<SongHandler>(
+  (ref) => throw UnimplementedError('Override songHandlerProvider'),
+);
 
 /// Plays songs and publishes the state to the UI and the system controls.
 ///

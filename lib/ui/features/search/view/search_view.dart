@@ -1,44 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/audio/song_handler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/models/song.dart';
-import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
-import 'package:mmusic/ui/core/view_models/async_loader.dart';
+import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/catalog_tiles.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
-import 'package:mmusic/ui/features/search/view_model/search_catalogue.dart';
+import 'package:mmusic/ui/features/search/view_model/search_view_model.dart';
 import 'package:mmusic/ui/features/songs/widgets/song_tile.dart';
-import 'package:provider/provider.dart';
 
 /// Categories to browse until something is typed, then what matches it.
-class SearchView extends StatefulWidget {
+class SearchView extends ConsumerStatefulWidget {
   const SearchView({super.key});
 
   @override
-  State<SearchView> createState() => _SearchViewState();
+  ConsumerState<SearchView> createState() => _SearchViewState();
 }
 
-class _SearchViewState extends State<SearchView>
+class _SearchViewState extends ConsumerState<SearchView>
     with AutomaticKeepAliveClientMixin {
   final _query = TextEditingController();
-  late final _catalogue = AsyncLoader(context.read<CatalogRepository>().all);
 
   /// Keeps what was typed when another tab is opened.
   @override
   bool get wantKeepAlive => true;
 
   @override
+  void initState() {
+    super.initState();
+    _query.addListener(
+      () => ref.read(searchViewModelProvider.notifier).search(_query.text),
+    );
+  }
+
+  @override
   void dispose() {
     _query.dispose();
-    _catalogue.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final found = ref.watch(searchViewModelProvider);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 5,
@@ -71,13 +78,10 @@ class _SearchViewState extends State<SearchView>
             _SearchField(_query),
             Expanded(
               child: LoaderView(
-                loader: _catalogue,
-                builder: (_, catalogue) => ValueListenableBuilder(
-                  valueListenable: _query,
-                  builder: (_, value, _) => value.text.trim().isEmpty
-                      ? _Browse(catalogue)
-                      : _Results(searchCatalogue(catalogue, value.text)),
-                ),
+                value: ref.watch(catalogueViewModelProvider),
+                onRetry: () => ref.invalidate(catalogueViewModelProvider),
+                builder: (_, catalogue) =>
+                    found == null ? _Browse(catalogue) : _Results(found),
               ),
             ),
             const PlayerDeck(),
@@ -152,13 +156,13 @@ class _Browse extends StatelessWidget {
   }
 }
 
-class _Results extends StatelessWidget {
+class _Results extends ConsumerWidget {
   const _Results(this.found);
 
   final Catalogue found;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final (:artists, :categories, :albums, :songs) = found;
     if (artists.isEmpty &&
         categories.isEmpty &&
@@ -169,7 +173,10 @@ class _Results extends StatelessWidget {
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        if (songs.isNotEmpty) ...[const _Heading('Bài hát'), _songList(songs)],
+        if (songs.isNotEmpty) ...[
+          const _Heading('Bài hát'),
+          _songList(ref, songs),
+        ],
         if (artists.isNotEmpty) ...[
           const _Heading('Nghệ sĩ'),
           _list(artists.length, (index) => ArtistTile(artists[index])),
@@ -199,13 +206,15 @@ class _Results extends StatelessWidget {
     );
   }
 
-  Widget _songList(List<Song> songs) => SliverPadding(
+  Widget _songList(WidgetRef ref, List<Song> songs) => SliverPadding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
     sliver: SliverList.builder(
       itemCount: songs.length,
       itemBuilder: (context, index) => SongTile(
         song: songs[index],
-        onTap: () => context.read<SongHandler>().playSongs(songs, index: index),
+        onTap: () => ref
+            .read(playbackViewModelProvider.notifier)
+            .playSongs(songs, index: index),
       ),
     ),
   );

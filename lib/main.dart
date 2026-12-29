@@ -4,23 +4,20 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/app.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/config/configuration_error_app.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
-import 'package:mmusic/data/repositories/catalog_repository.dart';
-import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
-import 'package:mmusic/data/services/api_client.dart';
-import 'package:mmusic/data/services/session_store.dart';
+import 'package:mmusic/data/services/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final String baseUrl;
   try {
-    baseUrl = AppConfig.apiBaseUrl;
+    AppConfig.apiBaseUrl;
   } on ConfigurationException catch (error) {
     debugPrint('$error');
     runApp(ConfigurationErrorApp(message: error.message));
@@ -38,26 +35,26 @@ Future<void> main() async {
     ),
   );
 
-  final api = ApiClient(baseUrl: baseUrl);
   final preferences = await SharedPreferences.getInstance();
-  final auth = AuthRepository(api, SecureSessionStore(preferences));
-  final favourites = FavouritesRepository(api, auth);
-  final history = HistoryRepository(preferences);
+  final container = ProviderContainer(
+    // The API client repeats what is safe to repeat; the rest is up to the user.
+    retry: (_, _) => null,
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      songHandlerProvider.overrideWithValue(songHandler),
+    ],
+  );
   songHandler.mediaItem.listen((song) {
-    if (song != null) history.add(song.id);
+    if (song != null) {
+      container.read(historyRepositoryProvider.notifier).add(song.id);
+    }
   });
   unawaited(_configureAudioSession());
   // Not awaited: the app is usable while the profile is being fetched.
-  unawaited(auth.restore());
+  unawaited(container.read(authRepositoryProvider.notifier).restore());
 
   runApp(
-    MMusicApp(
-      auth: auth,
-      catalog: CatalogRepository(api),
-      favourites: favourites,
-      history: history,
-      songHandler: songHandler,
-    ),
+    UncontrolledProviderScope(container: container, child: const MMusicApp()),
   );
 }
 

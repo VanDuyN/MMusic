@@ -1,35 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/audio/song_handler.dart';
-import 'package:mmusic/data/repositories/catalog_repository.dart';
-import 'package:mmusic/data/repositories/history_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
-import 'package:mmusic/ui/core/view_models/async_loader.dart';
+import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/catalog_tiles.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/features/library/view_model/recent_songs_view_model.dart';
 import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/songs/view/favourite_songs_view.dart';
 import 'package:mmusic/ui/features/songs/widgets/song_tile.dart';
-import 'package:provider/provider.dart';
 
-class LibraryView extends StatefulWidget {
+class LibraryView extends ConsumerWidget {
   const LibraryView({super.key});
 
   @override
-  State<LibraryView> createState() => _LibraryViewState();
-}
-
-class _LibraryViewState extends State<LibraryView> {
-  late final _catalogue = AsyncLoader(context.read<CatalogRepository>().all);
-
-  @override
-  void dispose() {
-    _catalogue.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalogue = ref.watch(catalogueViewModelProvider);
+    void retry() => ref.invalidate(catalogueViewModelProvider);
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -58,9 +46,10 @@ class _LibraryViewState extends State<LibraryView> {
             Expanded(
               child: TabBarView(
                 children: [
-                  _MyLibrary(_catalogue),
+                  const _MyLibrary(),
                   LoaderView(
-                    loader: _catalogue,
+                    value: catalogue,
+                    onRetry: retry,
                     builder: (_, all) => ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       itemCount: all.artists.length,
@@ -68,7 +57,8 @@ class _LibraryViewState extends State<LibraryView> {
                     ),
                   ),
                   LoaderView(
-                    loader: _catalogue,
+                    value: catalogue,
+                    onRetry: retry,
                     builder: (_, all) => ListView.builder(
                       padding: const EdgeInsets.fromLTRB(10, 0, 10, 15),
                       itemCount: all.albums.length,
@@ -111,14 +101,11 @@ class _LibraryViewState extends State<LibraryView> {
 }
 
 /// Favourites and what was played recently.
-class _MyLibrary extends StatelessWidget {
-  const _MyLibrary(this.catalogue);
-
-  final AsyncLoader<Catalogue> catalogue;
+class _MyLibrary extends ConsumerWidget {
+  const _MyLibrary();
 
   @override
-  Widget build(BuildContext context) {
-    final recentIds = context.watch<HistoryRepository>().ids;
+  Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 20),
       children: [
@@ -145,26 +132,20 @@ class _MyLibrary extends StatelessWidget {
           ],
         ),
         LoaderView(
-          loader: catalogue,
-          builder: (context, all) {
-            final byId = {for (final song in all.songs) song.id: song};
-            final songs = [for (final id in recentIds) ?byId[id]];
-            if (songs.isEmpty) {
-              return const EmptyText('Bài hát bạn nghe sẽ hiện ở đây');
-            }
-            return Column(
-              children: [
-                for (final (index, song) in songs.indexed)
-                  SongTile(
-                    song: song,
-                    onTap: () => context.read<SongHandler>().playSongs(
-                      songs,
-                      index: index,
-                    ),
-                  ),
-              ],
-            );
-          },
+          value: ref.watch(recentSongsProvider),
+          onRetry: () => ref.invalidate(catalogueViewModelProvider),
+          emptyText: 'Bài hát bạn nghe sẽ hiện ở đây',
+          builder: (context, songs) => Column(
+            children: [
+              for (final (index, song) in songs.indexed)
+                SongTile(
+                  song: song,
+                  onTap: () => ref
+                      .read(playbackViewModelProvider.notifier)
+                      .playSongs(songs, index: index),
+                ),
+            ],
+          ),
         ),
       ],
     );

@@ -1,38 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/data/repositories/auth_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
-import 'package:provider/provider.dart';
+import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 
 /// Tells the user, once, when their session has ended by itself.
-class SessionNotice extends StatefulWidget {
+class SessionNotice extends ConsumerStatefulWidget {
   const SessionNotice({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<SessionNotice> createState() => _SessionNoticeState();
+  ConsumerState<SessionNotice> createState() => _SessionNoticeState();
 }
 
-class _SessionNoticeState extends State<SessionNotice> {
-  late final _auth = context.read<AuthRepository>();
-
+class _SessionNoticeState extends ConsumerState<SessionNotice> {
   @override
   void initState() {
     super.initState();
-    _auth.addListener(_scheduleCheck);
-    _scheduleCheck();
+    ref.listenManual(
+      sessionViewModelProvider.select((session) => session.expired),
+      (_, expired) {
+        if (expired) _scheduleNotice();
+      },
+      fireImmediately: true,
+    );
   }
 
-  @override
-  void dispose() {
-    _auth.removeListener(_scheduleCheck);
-    super.dispose();
-  }
-
-  void _scheduleCheck() {
+  /// Waits for the frame, because the session can end while one is built.
+  void _scheduleNotice() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_auth.takeSessionExpired()) return;
+      if (!mounted) return;
       showNotice(context, 'Phiên đăng nhập đã hết hạn.');
+      ref.read(sessionViewModelProvider.notifier).acknowledgeExpiry();
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }

@@ -1,13 +1,12 @@
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:mmusic/audio/song_handler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
-import 'package:provider/provider.dart';
 
 /// One row of a song list. The song that is playing has a coloured name.
-class SongTile extends StatelessWidget {
+class SongTile extends ConsumerWidget {
   const SongTile({
     super.key,
     required this.song,
@@ -20,8 +19,10 @@ class SongTile extends StatelessWidget {
   final bool showArtist;
 
   @override
-  Widget build(BuildContext context) {
-    final handler = context.read<SongHandler>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isCurrent = ref.watch(
+      playbackViewModelProvider.select((it) => it.song?.id == song.id),
+    );
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -38,20 +39,14 @@ class SongTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  StreamBuilder<MediaItem?>(
-                    initialData: handler.mediaItem.value,
-                    stream: handler.mediaItem,
-                    builder: (context, snapshot) => Text(
-                      song.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: snapshot.data?.id == song.id
-                            ? TColor.primary
-                            : TColor.primaryText,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  Text(
+                    song.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isCurrent ? TColor.primary : TColor.primaryText,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   if (showArtist && song.artistName.isNotEmpty)

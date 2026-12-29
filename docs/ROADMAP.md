@@ -17,7 +17,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
-| Riverpod thay GetX, Provider | Một cách quản lý trạng thái và cấp phụ thuộc | chưa làm |
+| Riverpod thay GetX, Provider | Một cách quản lý trạng thái và cấp phụ thuộc | xong, `refactor/riverpod` |
 | go_router | Một bảng đường dẫn, một chỗ chặn chưa đăng nhập | chưa làm |
 | dio có interceptor | Token, 401, thử lại, log ở một chỗ | xong, `refactor/dio-client` |
 | freezed + json_serializable | Model bất biến, so sánh được | xong, `refactor/generated-models` |
@@ -42,7 +42,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 |---|---|---|
 | Test lớp dữ liệu | | xong, `refactor/data-layer` |
 | Test trình phát, test màn hình | Giữ các lỗi văng không quay lại | xong, `refactor/playback-and-screens` |
-| Test từng view model | | chưa làm |
+| Test từng view model | | xong, `refactor/riverpod` |
 | Test tích hợp trên máy ảo | Luồng thật từ đăng nhập tới phát nhạc | chưa làm, cần máy ảo |
 
 ## Hiệu năng

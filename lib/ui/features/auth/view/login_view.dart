@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/api_exception.dart';
-import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/features/auth/view/register_view.dart';
+import 'package:mmusic/ui/features/auth/view_model/auth_form_view_model.dart';
 import 'package:mmusic/ui/features/auth/view_model/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
-import 'package:provider/provider.dart';
 
 /// Closes itself after a successful login.
-class LoginView extends StatefulWidget {
+class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key, this.initialEmail = ''});
 
   final String initialEmail;
@@ -19,15 +19,14 @@ class LoginView extends StatefulWidget {
           .push<void>(MaterialPageRoute(builder: (_) => const LoginView()));
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  ConsumerState<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
+class _LoginViewState extends ConsumerState<LoginView> {
   final _formKey = GlobalKey<FormState>();
   late final _email = TextEditingController(text: widget.initialEmail);
   final _password = TextEditingController();
   bool _remember = true;
-  bool _isBusy = false;
 
   @override
   void dispose() {
@@ -37,15 +36,17 @@ class _LoginViewState extends State<LoginView> {
   }
 
   Future<void> _submit() async {
-    if (_isBusy || !(_formKey.currentState?.validate() ?? false)) return;
+    if (ref.read(authFormViewModelProvider)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
-    setState(() => _isBusy = true);
     try {
-      await context.read<AuthRepository>().login(
-        email: _email.text,
-        password: _password.text,
-        remember: _remember,
-      );
+      await ref
+          .read(authFormViewModelProvider.notifier)
+          .login(
+            email: _email.text,
+            password: _password.text,
+            remember: _remember,
+          );
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -55,8 +56,6 @@ class _LoginViewState extends State<LoginView> {
             ? 'Email hoặc mật khẩu không đúng.'
             : describeError(error),
       );
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
     }
   }
 
@@ -103,7 +102,7 @@ class _LoginViewState extends State<LoginView> {
         ),
         AuthSubmitButton(
           label: 'Đăng nhập',
-          isBusy: _isBusy,
+          isBusy: ref.watch(authFormViewModelProvider),
           onPressed: _submit,
         ),
         AuthSwitchLink(

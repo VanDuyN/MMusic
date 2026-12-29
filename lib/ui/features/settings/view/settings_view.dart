@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/data/repositories/history_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
-import 'package:provider/provider.dart';
+import 'package:mmusic/ui/features/settings/view_model/settings_view_model.dart';
 
-class SettingsView extends StatelessWidget {
+class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final history = context.watch<HistoryRepository>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final historyLength = ref.watch(settingsViewModelProvider);
     return PageScaffold(
       title: 'Cài đặt',
       body: ListView(
@@ -19,11 +19,11 @@ class SettingsView extends StatelessWidget {
             leading: Icon(Icons.history, color: TColor.primary),
             title: const Text('Xoá lịch sử nghe'),
             subtitle: Text(
-              '${history.ids.length} bài hát, chỉ lưu trên máy này',
+              '$historyLength bài hát, chỉ lưu trên máy này',
               style: TextStyle(color: TColor.primaryText60),
             ),
-            enabled: history.ids.isNotEmpty,
-            onTap: () => _confirmClear(context, history),
+            enabled: historyLength > 0,
+            onTap: () => _confirmClear(context, ref),
           ),
           ListTile(
             leading: Icon(Icons.description_outlined, color: TColor.primary),
@@ -36,10 +36,7 @@ class SettingsView extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmClear(
-    BuildContext context,
-    HistoryRepository history,
-  ) async {
+  Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -58,8 +55,8 @@ class SettingsView extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true) return;
-    history.clear();
-    if (context.mounted) showNotice(context, 'Đã xoá lịch sử nghe');
+    if (confirmed != true || !context.mounted) return;
+    ref.read(settingsViewModelProvider.notifier).clearHistory();
+    showNotice(context, 'Đã xoá lịch sử nghe');
   }
 }

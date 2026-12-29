@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mmusic/data/services/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+final sessionStoreProvider = Provider<SessionStore>(
+  (ref) => SecureSessionStore(ref.watch(sharedPreferencesProvider)),
+);
 
 /// Keeps the login token between app starts.
 abstract interface class SessionStore {

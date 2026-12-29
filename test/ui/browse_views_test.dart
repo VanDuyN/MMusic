@@ -166,7 +166,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Xoá'));
       await tester.pumpAndSettle();
-      expect(app.history.ids, isEmpty);
+      expect(app.historyIds, isEmpty);
     });
 
     testWidgets('has all artists and albums', (tester) async {

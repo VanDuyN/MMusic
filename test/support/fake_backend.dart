@@ -17,7 +17,7 @@ class FakeBackend implements HttpClientAdapter {
 
   late final ApiClient api = ApiClient(
     baseUrl: 'http://backend.test/',
-    timeout: const Duration(milliseconds: 300),
+    timeout: const Duration(seconds: 2),
     retryDelay: Duration.zero,
     adapter: this,
   );

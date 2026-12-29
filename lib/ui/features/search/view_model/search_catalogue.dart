@@ -1,4 +1,4 @@
-import 'package:mmusic/data/repositories/catalog_repository.dart';
+import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/ui/core/utils/fold_vietnamese.dart';
 
 /// What in [catalogue] contains every word of [query], accents ignored. Songs

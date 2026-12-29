@@ -1,17 +1,16 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
+import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/services/api_client.dart';
 
-typedef Catalogue = ({
-  List<Artist> artists,
-  List<MusicCategory> categories,
-  List<Album> albums,
-  List<Song> songs,
-});
+final catalogRepositoryProvider = Provider<CatalogRepository>(
+  (ref) => CatalogRepository(ref.watch(apiClientProvider)),
+);
 
 /// Artists, categories, albums and songs.
 ///
@@ -79,7 +78,7 @@ class CatalogRepository {
   Future<List<Song>> songsByIds(List<String> ids) async {
     if (ids.isEmpty) return const [];
     final songs = await _api
-        .post('getSongByIds', {'ids': ids})
+        .post('getSongByIds', {'ids': ids}, idempotent: true)
         .then(_parseSongs);
     final byId = {for (final song in songs) song.id: song};
     return [

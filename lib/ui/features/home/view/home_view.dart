@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/audio/song_handler.dart';
-import 'package:mmusic/data/repositories/auth_repository.dart';
-import 'package:mmusic/data/repositories/catalog_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
-import 'package:mmusic/ui/core/view_models/async_loader.dart';
+import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
+import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
@@ -14,31 +15,12 @@ import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/shell/widgets/app_drawer.dart';
-import 'package:provider/provider.dart';
 
-class HomeView extends StatefulWidget {
+class HomeView extends ConsumerWidget {
   const HomeView({super.key});
 
   @override
-  State<HomeView> createState() => _HomeViewState();
-}
-
-class _HomeViewState extends State<HomeView> {
-  late final _catalogue = AsyncLoader(context.read<CatalogRepository>().all);
-
-  @override
-  void dispose() {
-    _catalogue.dispose();
-    super.dispose();
-  }
-
-  Future<void> _refresh() {
-    context.read<CatalogRepository>().invalidate();
-    return refreshWithNotice(context, _catalogue);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: _appBar(context),
@@ -54,9 +36,13 @@ class _HomeViewState extends State<HomeView> {
           children: [
             Expanded(
               child: LoaderView(
-                loader: _catalogue,
+                value: ref.watch(catalogueViewModelProvider),
+                onRetry: () => ref.invalidate(catalogueViewModelProvider),
                 builder: (_, catalogue) => RefreshIndicator(
-                  onRefresh: _refresh,
+                  onRefresh: () => refreshWithNotice(
+                    context,
+                    ref.read(catalogueViewModelProvider.notifier).refresh,
+                  ),
                   child: _Sections(catalogue),
                 ),
               ),
@@ -117,13 +103,13 @@ class _HomeViewState extends State<HomeView> {
 }
 
 /// The user's picture. Opens the drawer.
-class _ProfileButton extends StatelessWidget {
+class _ProfileButton extends ConsumerWidget {
   const _ProfileButton();
 
   @override
-  Widget build(BuildContext context) {
-    final image = context.select<AuthRepository, String>(
-      (auth) => auth.user?.image ?? '',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final image = ref.watch(
+      sessionViewModelProvider.select((session) => session.user?.image ?? ''),
     );
     return IconButton(
       tooltip: 'Mở menu',
@@ -140,13 +126,13 @@ class _ProfileButton extends StatelessWidget {
   }
 }
 
-class _Sections extends StatelessWidget {
+class _Sections extends ConsumerWidget {
   const _Sections(this.catalogue);
 
   final Catalogue catalogue;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final albums = catalogue.albums.take(6).toList();
     final songs = catalogue.songs.take(20).toList();
     return ListView(
@@ -194,7 +180,9 @@ class _Sections extends StatelessWidget {
               SongCard(
                 song: song,
                 onTap: () {
-                  context.read<SongHandler>().playSongs(songs, index: index);
+                  ref
+                      .read(playbackViewModelProvider.notifier)
+                      .playSongs(songs, index: index);
                   openPage(context, const PlayerView());
                 },
               ),

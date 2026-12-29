@@ -1,72 +1,63 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:mmusic/audio/song_handler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
 import 'package:mmusic/ui/features/player/widgets/song_progress.dart';
-import 'package:provider/provider.dart';
 
 /// The full player. Follows the queue: everything on it belongs to the song
 /// that is playing now.
-class PlayerView extends StatelessWidget {
+class PlayerView extends ConsumerWidget {
   const PlayerView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final handler = context.read<SongHandler>();
-    return StreamBuilder<MediaItem?>(
-      initialData: handler.mediaItem.value,
-      stream: handler.mediaItem,
-      builder: (context, snapshot) {
-        final song = snapshot.data;
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: TColor.bg,
-            elevation: 0,
-            centerTitle: true,
-            leading: IconButton(
-              tooltip: 'Quay lại',
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_sharp, weight: 28),
-            ),
-            title: Text(
-              song?.title ?? '',
-              style: TextStyle(
-                color: TColor.primaryText80,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final song = ref.watch(playbackViewModelProvider.select((it) => it.song));
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: TColor.bg,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          tooltip: 'Quay lại',
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_sharp, weight: 28),
+        ),
+        title: Text(
+          song?.title ?? '',
+          style: TextStyle(
+            color: TColor.primaryText80,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: song == null
+          ? const EmptyText('Chưa có bài hát nào đang phát')
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Artwork(
+                    song.artUri?.toString() ?? '',
+                    width: 330,
+                    height: 345,
+                    fit: BoxFit.contain,
+                  ),
+                  _Title(song),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: SongProgress(total: song.duration ?? Duration.zero),
+                  ),
+                  const PlayerControls(),
+                  _Lyrics(song),
+                ],
               ),
             ),
-          ),
-          body: song == null
-              ? const EmptyText('Chưa có bài hát nào đang phát')
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Artwork(
-                        song.artUri?.toString() ?? '',
-                        width: 330,
-                        height: 345,
-                        fit: BoxFit.contain,
-                      ),
-                      _Title(song),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: SongProgress(
-                          total: song.duration ?? Duration.zero,
-                        ),
-                      ),
-                      const PlayerControls(),
-                      _Lyrics(song),
-                    ],
-                  ),
-                ),
-        );
-      },
     );
   }
 }
