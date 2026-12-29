@@ -108,7 +108,8 @@ a removed package comes back, or when an old folder reappears.
   `HistoryRepository`. These are notifiers themselves; `CatalogRepository` keeps
   a cache and has no state to watch.
 - The player's own streams are the truth about playback, because it is also
-  controlled from the notification. `PlaybackViewModel` only mirrors them.
+  controlled from the notification. `PlaybackViewModel` only mirrors them, and
+  `PlaybackMemory` writes down the history and the queue to continue with.
 
 ## Dependencies
 

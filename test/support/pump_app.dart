@@ -31,13 +31,13 @@ class TestApp {
   late final songHandler = SongHandler(player: player);
 
   /// Set by [open].
-  late final SharedPreferences _preferences;
+  late final SharedPreferences preferences;
 
   late final container = testContainer(
     backend: backend,
     store: store,
     overrides: [
-      sharedPreferencesProvider.overrideWith((_) => _preferences),
+      sharedPreferencesProvider.overrideWith((_) => preferences),
       songHandlerProvider.overrideWith((_) => songHandler),
     ],
   );
@@ -52,7 +52,7 @@ class TestApp {
   /// Shows [home] on a tall phone, with an empty history.
   Future<void> open(WidgetTester tester, Widget home) async {
     SharedPreferences.setMockInitialValues({});
-    _preferences = await SharedPreferences.getInstance();
+    preferences = await SharedPreferences.getInstance();
     await pumpTall(tester, wrap(home));
   }
 

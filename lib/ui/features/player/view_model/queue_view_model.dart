@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/audio/song_handler.dart';
+import 'package:mmusic/data/repositories/last_queue_repository.dart';
 
 /// [index] is where the song is in the queue, which is not where it is in the
 /// play order while shuffling.
@@ -38,8 +39,14 @@ class QueueViewModel extends Notifier<List<QueueEntry>> {
 
   Future<void> play(QueueEntry entry) => _handler.skipToQueueItem(entry.index);
 
-  Future<void> remove(QueueEntry entry) =>
-      _handler.removeQueueItemAt(entry.index);
+  Future<void> remove(QueueEntry entry) async {
+    // Read first: the sheet, and this with it, goes away with the last song.
+    final handler = _handler;
+    final lastQueue = ref.read(lastQueueRepositoryProvider);
+    await handler.removeQueueItemAt(entry.index);
+    // Emptied on purpose, so there is nothing to continue with next time.
+    if (handler.queue.value.isEmpty) lastQueue.clear();
+  }
 
   /// Only while not shuffling, when the queue is in play order.
   Future<void> move(int from, int to) async {
