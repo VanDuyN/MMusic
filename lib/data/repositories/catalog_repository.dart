@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
 import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/services/api_client.dart';
-import 'package:mmusic/data/services/api_exception.dart';
 
 typedef Catalogue = ({
   List<Artist> artists,

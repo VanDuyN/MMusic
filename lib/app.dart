@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/audio/song_handler.dart';
-import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
-import 'package:mmusic/ui/features/home/splash_view.dart';
-import 'package:mmusic/ui/features/player/playback_error_notice.dart';
+import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
+import 'package:mmusic/ui/features/shell/view/splash_view.dart';
 import 'package:provider/provider.dart';
 
 class MMusicApp extends StatelessWidget {

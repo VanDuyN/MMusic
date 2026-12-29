@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mmusic/ui/core/favourite_button.dart';
-import 'package:mmusic/ui/features/auth/login_view.dart';
-import 'package:mmusic/ui/features/home/app_drawer.dart';
-import 'package:mmusic/ui/features/home/session_notice.dart';
-import 'package:mmusic/ui/features/profile/profile_view.dart';
+import 'package:mmusic/ui/core/widgets/favourite_button.dart';
+import 'package:mmusic/ui/features/auth/view/login_view.dart';
+import 'package:mmusic/ui/features/profile/view/profile_view.dart';
+import 'package:mmusic/ui/features/shell/widgets/app_drawer.dart';
+import 'package:mmusic/ui/features/shell/widgets/session_notice.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';

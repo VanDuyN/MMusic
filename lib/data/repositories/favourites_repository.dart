@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/services/api_client.dart';
-import 'package:mmusic/data/services/api_exception.dart';
 
 /// Song ids the logged-in user has marked, newest first.
 ///
