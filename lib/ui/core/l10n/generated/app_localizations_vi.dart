@@ -426,4 +426,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String passwordTooLong(int count) {
     return 'Mật khẩu dài nhất $count ký tự';
   }
+
+  @override
+  String get playbackPosition => 'Vị trí phát';
+
+  @override
+  String playbackTime(String position, String total) {
+    return '$position trên $total';
+  }
 }

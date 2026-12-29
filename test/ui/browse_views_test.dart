@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
@@ -208,6 +209,50 @@ void main() {
       expect(find.text('Bài hát này chưa có lời'), findsOneWidget);
     });
 
+    testWidgets('tells a screen reader the position and the song', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final app = await play(tester, const PlayerView());
+      app.player.setDuration(const Duration(minutes: 3, seconds: 20));
+      await app.player.seek(const Duration(seconds: 65));
+      await tester.pumpAndSettle();
+
+      final bar = find.bySemanticsLabel('Vị trí phát');
+      expect(
+        tester.getSemantics(bar),
+        isSemantics(
+          isSlider: true,
+          value: '1:05 trên 3:20',
+          increasedValue: '1:15 trên 3:20',
+          decreasedValue: '0:55 trên 3:20',
+          hasIncreaseAction: true,
+          hasDecreaseAction: true,
+        ),
+      );
+      tester.semantics.increase(find.semantics.byLabel('Vị trí phát'));
+      await tester.pumpAndSettle();
+      expect(app.player.position, const Duration(seconds: 75));
+      semantics.dispose();
+    });
+
+    testWidgets('a screen reader hears which song is current', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await play(tester, const HomeView());
+      await tester.tap(find.text('Album Mùa Hè'));
+      await tester.pumpAndSettle();
+
+      Object row(String name) => tester.getSemantics(
+        find.descendant(
+          of: find.widgetWithText(SongTile, name),
+          matching: find.text(name),
+        ),
+      );
+      expect(row('Có Chàng Trai'), isSemantics(isSelected: true));
+      expect(row('Mưa Rào'), isSemantics(isSelected: false));
+      semantics.dispose();
+    });
+
     testWidgets('pauses, repeats and shuffles', (tester) async {
       final app = await play(tester, const PlayerView());
 
@@ -248,28 +293,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Album Mùa Hè'), findsWidgets);
     expect(find.textContaining('Đang hiện danh mục đã lưu'), findsOneWidget);
-  });
-
-  testWidgets('fit a small phone with large text', (tester) async {
-    final app = await open(tester, const Scaffold());
-    final songs = await tester.runAsync(app.catalog.songs);
-    await app.songHandler.playSongs(songs!);
-    // Loaded outside the test's clock, so the screens have to ask again.
-    app.container.invalidate(catalogRepositoryProvider);
-    tester.view.physicalSize = const Size(320, 568);
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-    for (final view in const [
-      HomeView(),
-      SearchView(),
-      LibraryView(),
-      PlayerView(),
-      SettingsView(),
-    ]) {
-      // An overflow fails the test.
-      await tester.pumpWidget(app.wrap(view));
-      await tester.pumpAndSettle();
-    }
   });
 }

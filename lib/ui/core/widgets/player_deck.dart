@@ -51,7 +51,7 @@ class PlayerDeck extends ConsumerWidget {
                     trailing: const PlayPauseButton(size: 30),
                   ),
                 ),
-                SongProgress.line(total: song.duration ?? Duration.zero),
+                const SongProgress.line(),
               ],
             ),
           ),

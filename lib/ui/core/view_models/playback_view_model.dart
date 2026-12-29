@@ -9,6 +9,11 @@ export 'package:mmusic/audio/song_handler.dart' show SongMediaItem;
 typedef Playback = ({
   /// Null until something has been played.
   MediaItem? song,
+
+  /// Zero until the player has read the file. Not taken from [song] by the
+  /// screens: two media items with the same id count as equal, so a duration
+  /// that arrives later would go unnoticed.
+  Duration duration,
   bool isPlaying,
 
   /// Playing, but waiting for data.
@@ -47,6 +52,7 @@ class PlaybackViewModel extends Notifier<Playback> {
     final playback = handler.playbackState.value;
     return (
       song: handler.mediaItem.value,
+      duration: handler.mediaItem.value?.duration ?? Duration.zero,
       isPlaying: playback.playing,
       isWaiting:
           playback.playing &&

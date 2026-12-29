@@ -439,4 +439,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String passwordTooLong(int count) {
     return 'The password can have at most $count characters';
   }
+
+  @override
+  String get playbackPosition => 'Playback position';
+
+  @override
+  String playbackTime(String position, String total) {
+    return '$position of $total';
+  }
 }
