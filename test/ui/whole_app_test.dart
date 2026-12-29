@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/app.dart';
+import 'package:mmusic/routing/app_router.dart';
+import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/features/auth/view/login_view.dart';
+import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
+import 'package:mmusic/ui/features/shell/view/splash_view.dart';
+import 'package:mmusic/ui/features/songs/view/favourite_songs_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/fake_backend.dart';
+import '../support/pump_app.dart';
+import '../support/sample_catalogue.dart';
+
+const _email = 'an@example.com';
+
+/// The widget that `main` starts, with the router the app itself uses.
+void main() {
+  Future<TestApp> start(
+    WidgetTester tester, {
+    Map<String, Handler> handlers = const {},
+  }) async {
+    final app = TestApp(
+      FakeBackend({
+        ...catalogueHandlers(),
+        'getDataUser': (_) => json({
+          'status': true,
+          'data': {'email': _email, 'name': 'An', 'image': ''},
+        }),
+        'getAllFavourite': (_) => json({
+          'status': true,
+          'success': ['s2'],
+        }),
+        ...handlers,
+      }),
+      token: fakeToken(_email),
+    );
+    tester.platformDispatcher.localesTestValue = const [Locale('vi')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.runAsync(app.auth.restore);
+    SharedPreferences.setMockInitialValues({});
+    app.preferences = await SharedPreferences.getInstance();
+    await pumpTall(
+      tester,
+      UncontrolledProviderScope(
+        container: app.container,
+        child: const MMusicApp(),
+      ),
+    );
+    expect(find.byType(SplashView), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await settleAnswers(tester);
+    return app;
+  }
+
+  Future<void> openFavourites(WidgetTester tester, TestApp app) async {
+    app.container.read(routerProvider).go(Routes.favourites);
+    await settleAnswers(tester);
+    expect(find.byType(FavouriteSongsView), findsOneWidget);
+  }
+
+  testWidgets('starts on the logo and goes on to the tabs', (tester) async {
+    await start(tester);
+    expect(find.byType(SplashView), findsNothing);
+    expect(find.byType(MainTabs), findsOneWidget);
+    expect(find.text('Có Chàng Trai'), findsWidgets);
+  });
+
+  testWidgets('logging out leaves the favourites', (tester) async {
+    final app = await start(tester);
+    await openFavourites(tester, app);
+    expect(find.text('Đêm Trăng'), findsOneWidget);
+
+    await tester.runAsync(app.auth.logout);
+    await settleAnswers(tester);
+    expect(find.byType(FavouriteSongsView), findsNothing);
+    expect(find.byType(LoginView), findsOneWidget);
+  });
+
+  testWidgets('a favourite plays', (tester) async {
+    final app = await start(tester);
+    await openFavourites(tester, app);
+    await tapAndSettle(tester, find.text('Đêm Trăng'));
+    expect(app.songHandler.mediaItem.value?.id, 's2');
+  });
+
+  testWidgets('favourites and catalogue are asked for again after a failure', (
+    tester,
+  ) async {
+    var isDown = true;
+    Handler failing(Handler working) =>
+        (request) =>
+            isDown ? json({'status': false}, status: 500) : working(request);
+    final app = await start(
+      tester,
+      handlers: {
+        for (final path in ['getAllSong', 'getAllArist'])
+          path: failing(catalogueHandlers()[path]!),
+        'getAllFavourite': failing(
+          (_) => json({
+            'status': true,
+            'success': ['s2'],
+          }),
+        ),
+      },
+    );
+    await openFavourites(tester, app);
+    expect(find.text('Đêm Trăng'), findsNothing);
+
+    isDown = false;
+    await tapAndSettle(tester, find.text('Thử lại'));
+    expect(find.text('Đêm Trăng'), findsOneWidget);
+    expect(find.text('Bích Phương'), findsOneWidget);
+  });
+}
