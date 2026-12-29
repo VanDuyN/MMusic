@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:mmusic/audio/queue_shuffle_order.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/data/models/song.dart';
 
@@ -34,6 +35,7 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player;
   late final List<StreamSubscription<void>> _subscriptions;
   final _errors = StreamController<void>.broadcast();
+  QueueShuffleOrder _shuffleOrder = QueueShuffleOrder();
 
   /// Emits when a song could not be loaded or played.
   Stream<void> get errors => _errors.stream;
@@ -45,9 +47,11 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   bool get hasNext => _player.hasNext;
   bool get hasPrevious => _player.hasPrevious;
 
-  /// Songs in the order they will be played.
-  List<MediaItem> get playOrder =>
-      _player.sequenceState.effectiveSequence.map(_itemOf).toList();
+  /// Indices in [queue], in the order they will be played.
+  List<int> get playOrder => _player.effectiveIndices;
+
+  /// Index in [queue] of the current song.
+  int? get currentIndex => _player.currentIndex;
 
   /// Plays [songs] starting at [index]. When these songs are the queue already,
   /// it moves to [index], and leaves the current song alone if it is that one.
@@ -87,6 +91,7 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
         songs.map(_sourceOf).toList(),
         initialIndex: start,
         preload: preload,
+        shuffleOrder: _shuffleOrder = QueueShuffleOrder(),
       );
       // The previous playlist may have been shuffled.
       if (_player.shuffleModeEnabled) await _player.shuffle();
@@ -100,22 +105,29 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
-  /// Plays [song] after the current one.
-  Future<void> playNext(Song song) => _enqueue(song, atEnd: false);
+  /// Plays [song] after the current one, also when shuffling. Like
+  /// [addToQueue], starts it when the queue is empty, and answers whether the
+  /// song can be played at all.
+  Future<bool> playNext(Song song) => _enqueue(song, atEnd: false);
 
   /// Plays [song] after everything else in the queue.
-  Future<void> addToQueue(Song song) => _enqueue(song, atEnd: true);
+  Future<bool> addToQueue(Song song) => _enqueue(song, atEnd: true);
 
-  Future<void> _enqueue(Song song, {required bool atEnd}) async {
+  Future<bool> _enqueue(Song song, {required bool atEnd}) async {
     if (_urlOf(song) == null) {
       _errors.add(null);
-      return;
+      return false;
     }
     final current = _player.currentIndex;
-    if (queue.value.isEmpty || current == null) return playSongs([song]);
+    if (queue.value.isEmpty || current == null) {
+      await playSongs([song]);
+      return true;
+    }
+    _shuffleOrder.insertAfter = atEnd ? null : current;
     await (atEnd
         ? _player.addAudioSource(_sourceOf(song))
         : _player.insertAudioSource(current + 1, _sourceOf(song)));
+    return true;
   }
 
   @override
@@ -125,8 +137,11 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     await _player.removeAudioSourceAt(index);
   }
 
-  Future<void> moveQueueItem(int from, int to) =>
-      _player.moveAudioSource(from, to);
+  /// Moves within [queue]; the order is another one while shuffling.
+  Future<void> moveQueueItem(int from, int to) {
+    _shuffleOrder.insertAfter = null;
+    return _player.moveAudioSource(from, to);
+  }
 
   @override
   Future<void> play() async {

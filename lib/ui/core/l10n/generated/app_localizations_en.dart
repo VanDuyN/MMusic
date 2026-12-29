@@ -348,4 +348,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordChanged =>
       'Password changed. Other devices have been logged out.';
+
+  @override
+  String get songMenu => 'Options';
+
+  @override
+  String get playNext => 'Play next';
+
+  @override
+  String get addToQueue => 'Add to queue';
+
+  @override
+  String get willPlayNext => 'This song will play next';
+
+  @override
+  String get addedToQueue => 'Added to the queue';
+
+  @override
+  String get queue => 'Queue';
+
+  @override
+  String get removeFromQueue => 'Remove from the queue';
+
+  @override
+  String get moveInQueue => 'Drag to reorder';
 }

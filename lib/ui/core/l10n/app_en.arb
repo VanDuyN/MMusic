@@ -105,5 +105,13 @@
   "currentPassword": "Current password",
   "newPassword": "New password",
   "wrongCurrentPassword": "The current password is wrong.",
-  "passwordChanged": "Password changed. Other devices have been logged out."
+  "passwordChanged": "Password changed. Other devices have been logged out.",
+  "songMenu": "Options",
+  "playNext": "Play next",
+  "addToQueue": "Add to queue",
+  "willPlayNext": "This song will play next",
+  "addedToQueue": "Added to the queue",
+  "queue": "Queue",
+  "removeFromQueue": "Remove from the queue",
+  "moveInQueue": "Drag to reorder"
 }

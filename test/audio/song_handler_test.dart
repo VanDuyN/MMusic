@@ -140,8 +140,42 @@ void main() {
       handler.playbackState.value.shuffleMode,
       AudioServiceShuffleMode.all,
     );
-    expect(handler.playOrder.map((item) => item.id), ['3', '2', '1']);
+    expect(handler.playOrder, [2, 1, 0]);
     expect(handler.queue.value.map((item) => item.id), ['1', '2', '3']);
+  });
+
+  test('a song can be played next or last', () async {
+    await handler.playSongs(songs, index: 1);
+    expect(await handler.playNext(song('4')), isTrue);
+    expect(await handler.addToQueue(song('5')), isTrue);
+
+    expect(player.ids, ['1', '2', '4', '3', '5']);
+    expect(handler.mediaItem.value?.id, '2');
+  });
+
+  test('next and last hold while shuffling too', () async {
+    await handler.playSongs(songs, index: 1);
+    await handler.playNext(song('4'));
+    await handler.addToQueue(song('5'));
+
+    // The songs are 1, 2, 4, 3, 5 now, and 2 is playing.
+    final order = player.shuffleOrder!.indices;
+    expect(order.indexOf(2), order.indexOf(1) + 1);
+    expect(order.last, 4);
+  });
+
+  test('a song added to an empty queue is played', () async {
+    expect(await handler.addToQueue(song('4')), isTrue);
+    expect(player.ids, ['4']);
+    expect(player.playing, isTrue);
+  });
+
+  test('a song without audio cannot be added', () async {
+    await handler.playSongs(songs);
+    expect(await handler.playNext(song('x', audio: '')), isFalse);
+    expect(player.ids, ['1', '2', '3']);
+    await pumpEventQueue();
+    expect(errors, 1);
   });
 
   test('stops at the first song when the queue has ended', () async {

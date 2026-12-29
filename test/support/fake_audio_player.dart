@@ -17,6 +17,10 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   Object? failWith;
   int loads = 0;
 
+  /// The order given with the last playlist, kept up to date like the real
+  /// player does.
+  ShuffleOrder? shuffleOrder;
+
   List<IndexedAudioSource> _sources = [];
   int? _index;
 
@@ -105,6 +109,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
     ShuffleOrder? shuffleOrder,
   }) async {
     loads++;
+    this.shuffleOrder = shuffleOrder?..insert(0, audioSources.length);
     _sources = audioSources.cast<IndexedAudioSource>().toList();
     _index = initialIndex ?? 0;
     position = initialPosition ?? Duration.zero;
@@ -180,6 +185,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   @override
   Future<void> insertAudioSource(int index, AudioSource audioSource) async {
     _sources.insert(index, audioSource as IndexedAudioSource);
+    shuffleOrder?.insert(index, 1);
     _changed();
   }
 

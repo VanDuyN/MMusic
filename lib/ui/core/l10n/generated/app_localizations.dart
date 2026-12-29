@@ -733,6 +733,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.'**
   String get passwordChanged;
+
+  /// No description provided for @songMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn'**
+  String get songMenu;
+
+  /// No description provided for @playNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát tiếp theo'**
+  String get playNext;
+
+  /// No description provided for @addToQueue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm vào hàng đợi'**
+  String get addToQueue;
+
+  /// No description provided for @willPlayNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài hát sẽ được phát tiếp theo'**
+  String get willPlayNext;
+
+  /// No description provided for @addedToQueue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm vào hàng đợi'**
+  String get addedToQueue;
+
+  /// No description provided for @queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng đợi'**
+  String get queue;
+
+  /// No description provided for @removeFromQueue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ khỏi hàng đợi'**
+  String get removeFromQueue;
+
+  /// No description provided for @moveInQueue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để đổi thứ tự'**
+  String get moveInQueue;
 }
 
 class _AppLocalizationsDelegate

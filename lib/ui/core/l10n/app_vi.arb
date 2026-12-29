@@ -126,5 +126,13 @@
   "currentPassword": "Mật khẩu hiện tại",
   "newPassword": "Mật khẩu mới",
   "wrongCurrentPassword": "Mật khẩu hiện tại không đúng.",
-  "passwordChanged": "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất."
+  "passwordChanged": "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.",
+  "songMenu": "Tùy chọn",
+  "playNext": "Phát tiếp theo",
+  "addToQueue": "Thêm vào hàng đợi",
+  "willPlayNext": "Bài hát sẽ được phát tiếp theo",
+  "addedToQueue": "Đã thêm vào hàng đợi",
+  "queue": "Hàng đợi",
+  "removeFromQueue": "Bỏ khỏi hàng đợi",
+  "moveInQueue": "Kéo để đổi thứ tự"
 }
