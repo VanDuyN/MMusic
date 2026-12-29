@@ -10,6 +10,10 @@ abstract class Favourites with _$Favourites {
     @Default(<String>[]) List<String> ids,
     @Default(false) bool isLoading,
 
+    /// Whether [ids] is the whole list. Before that it holds only what was
+    /// marked in the meantime.
+    @Default(false) bool isLoaded,
+
     /// Why the last load failed; null after a success.
     Object? error,
   }) = _Favourites;

@@ -17,13 +17,13 @@ final favouriteSongsProvider = Provider.autoDispose<AsyncValue<List<Song>>?>((
   if (!isLoggedIn) return null;
 
   final favourites = ref.watch(favouritesRepositoryProvider);
-  if (favourites.ids.isEmpty) {
-    if (favourites.isLoading) return const AsyncLoading();
+  if (!favourites.isLoaded) {
     final error = favourites.error;
     return error == null
-        ? const AsyncData([])
+        ? const AsyncLoading()
         : AsyncError(error, StackTrace.empty);
   }
+  if (favourites.ids.isEmpty) return const AsyncData([]);
   return ref.watch(catalogueViewModelProvider).whenData((catalogue) {
     final byId = {for (final song in catalogue.songs) song.id: song};
     return [for (final id in favourites.ids) ?byId[id]];

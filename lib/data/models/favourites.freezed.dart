@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$Favourites {
 
 /// Song ids, newest first.
- List<String> get ids; bool get isLoading;/// Why the last load failed; null after a success.
+ List<String> get ids; bool get isLoading;/// Whether [ids] is the whole list. Before that it holds only what was
+/// marked in the meantime.
+ bool get isLoaded;/// Why the last load failed; null after a success.
  Object? get error;
 /// Create a copy of Favourites
 /// with the given fields replaced by the non-null parameter values.
@@ -29,20 +31,20 @@ $FavouritesCopyWith<Favourites> get copyWith => _$FavouritesCopyWithImpl<Favouri
 @override
 bool operator ==(Object other) {
   final _this = this as Favourites;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Favourites&&const DeepCollectionEquality().equals(other.ids, _this.ids)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&const DeepCollectionEquality().equals(other.error, _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Favourites&&const DeepCollectionEquality().equals(other.ids, _this.ids)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isLoaded, _this.isLoaded) || other.isLoaded == _this.isLoaded)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Favourites;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.ids),_this.isLoading,const DeepCollectionEquality().hash(_this.error));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.ids),_this.isLoading,_this.isLoaded,const DeepCollectionEquality().hash(_this.error));
 }
 
 @override
 String toString() {
   final _this = this as Favourites;
-  return 'Favourites(ids: ${_this.ids}, isLoading: ${_this.isLoading}, error: ${_this.error})';
+  return 'Favourites(ids: ${_this.ids}, isLoading: ${_this.isLoading}, isLoaded: ${_this.isLoaded}, error: ${_this.error})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $FavouritesCopyWith<$Res>  {
   factory $FavouritesCopyWith(Favourites value, $Res Function(Favourites) _then) = _$FavouritesCopyWithImpl;
 @useResult
 $Res call({
- List<String> ids, bool isLoading, Object? error
+ List<String> ids, bool isLoading, bool isLoaded, Object? error
 });
 
 
@@ -70,10 +72,11 @@ class _$FavouritesCopyWithImpl<$Res>
 
 /// Create a copy of Favourites
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ids = null,Object? isLoading = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ids = null,Object? isLoading = null,Object? isLoaded = null,Object? error = freezed,}) {
   return _then(Favourites(
 ids: null == ids ? _self.ids : ids // ignore: cast_nullable_to_non_nullable
 as List<String>,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,isLoaded: null == isLoaded ? _self.isLoaded : isLoaded // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error ,
   ));
 }
@@ -159,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> ids,  bool isLoading,  Object? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> ids,  bool isLoading,  bool isLoaded,  Object? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Favourites() when $default != null:
-return $default(_that.ids,_that.isLoading,_that.error);case _:
+return $default(_that.ids,_that.isLoading,_that.isLoaded,_that.error);case _:
   return orElse();
 
 }
@@ -180,10 +183,10 @@ return $default(_that.ids,_that.isLoading,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> ids,  bool isLoading,  Object? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> ids,  bool isLoading,  bool isLoaded,  Object? error)  $default,) {final _that = this;
 switch (_that) {
 case _Favourites():
-return $default(_that.ids,_that.isLoading,_that.error);case _:
+return $default(_that.ids,_that.isLoading,_that.isLoaded,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +203,10 @@ return $default(_that.ids,_that.isLoading,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> ids,  bool isLoading,  Object? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> ids,  bool isLoading,  bool isLoaded,  Object? error)?  $default,) {final _that = this;
 switch (_that) {
 case _Favourites() when $default != null:
-return $default(_that.ids,_that.isLoading,_that.error);case _:
+return $default(_that.ids,_that.isLoading,_that.isLoaded,_that.error);case _:
   return null;
 
 }
@@ -215,7 +218,7 @@ return $default(_that.ids,_that.isLoading,_that.error);case _:
 
 
 class _Favourites extends Favourites {
-  const _Favourites({ List<String> ids = const <String>[], this.isLoading = false, this.error}): _ids = ids,super._();
+  const _Favourites({ List<String> ids = const <String>[], this.isLoading = false, this.isLoaded = false, this.error}): _ids = ids,super._();
   
 
 /// Song ids, newest first.
@@ -228,6 +231,9 @@ class _Favourites extends Favourites {
 }
 
 @override@JsonKey() final  bool isLoading;
+/// Whether [ids] is the whole list. Before that it holds only what was
+/// marked in the meantime.
+@override@JsonKey() final  bool isLoaded;
 /// Why the last load failed; null after a success.
 @override final  Object? error;
 
@@ -241,18 +247,18 @@ _$FavouritesCopyWith<_Favourites> get copyWith => __$FavouritesCopyWithImpl<_Fav
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Favourites&&const DeepCollectionEquality().equals(other.ids, _ids)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Favourites&&const DeepCollectionEquality().equals(other.ids, _ids)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoaded, isLoaded) || other.isLoaded == isLoaded)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_ids),isLoading,const DeepCollectionEquality().hash(error));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_ids),isLoading,isLoaded,const DeepCollectionEquality().hash(error));
 }
 
 @override
 String toString() {
-    return 'Favourites(ids: $ids, isLoading: $isLoading, error: $error)';
+    return 'Favourites(ids: $ids, isLoading: $isLoading, isLoaded: $isLoaded, error: $error)';
 }
 
 
@@ -263,7 +269,7 @@ abstract mixin class _$FavouritesCopyWith<$Res> implements $FavouritesCopyWith<$
   factory _$FavouritesCopyWith(_Favourites value, $Res Function(_Favourites) _then) = __$FavouritesCopyWithImpl;
 @override @useResult
 $Res call({
- List<String> ids, bool isLoading, Object? error
+ List<String> ids, bool isLoading, bool isLoaded, Object? error
 });
 
 
@@ -280,10 +286,11 @@ class __$FavouritesCopyWithImpl<$Res>
 
 /// Create a copy of Favourites
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ids = null,Object? isLoading = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ids = null,Object? isLoading = null,Object? isLoaded = null,Object? error = freezed,}) {
   return _then(_Favourites(
 ids: null == ids ? _self._ids : ids // ignore: cast_nullable_to_non_nullable
 as List<String>,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,isLoaded: null == isLoaded ? _self.isLoaded : isLoaded // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error ,
   ));
 }
