@@ -56,11 +56,15 @@ void main() {
     tester,
   ) async {
     final app = await openQueue(tester);
+    await app.preferences.setString('last_queue', 'saved');
     for (final id in ['3', '2', '1']) {
       await tester.tap(inRow('Bài $id', 'Bỏ khỏi hàng đợi'));
       await tester.pumpAndSettle();
     }
+    // Stopping the player waits for a stream outside the fake time.
+    await tester.runAsync(pumpEventQueue);
     expect(app.player.ids, isEmpty);
+    expect(app.preferences.getString('last_queue'), isNull);
     expect(tester.takeException(), isNull);
     expect(find.byType(ListTile), findsNothing);
   });

@@ -42,6 +42,9 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
 
   Stream<Duration> get positionStream => _player.positionStream;
 
+  /// How far the current song is.
+  Duration get position => _player.position;
+
   /// Whether there is a song after or before the current one, taking shuffle
   /// and repeat into account.
   bool get hasNext => _player.hasNext;
@@ -83,26 +86,40 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     if (await _load(playable, start)) await play();
   }
 
-  /// Puts [songs] in the queue without playing them.
-  Future<void> prepareSongs(List<Song> songs, {int index = 0}) async {
+  /// Puts [songs] in the queue, ready to continue at [position] of the song at
+  /// [index], without playing them.
+  Future<void> prepareSongs(
+    List<Song> songs, {
+    int index = 0,
+    Duration position = Duration.zero,
+  }) async {
     final playable = songs.where((song) => _urlOf(song) != null).toList();
     if (playable.isEmpty) return;
     final start = _playableBefore(songs, index);
-    await _load(playable, start < playable.length ? start : 0, preload: false);
+    // Loaded right away: only then does the player know its song and position.
+    await _load(
+      playable,
+      start < playable.length ? start : 0,
+      position: position,
+    );
   }
 
   /// Where the song at [index] ends up once unplayable songs are left out.
   static int _playableBefore(List<Song> songs, int index) =>
       songs.take(index).where((song) => _urlOf(song) != null).length;
 
-  Future<bool> _load(List<Song> songs, int start, {bool preload = true}) async {
+  Future<bool> _load(
+    List<Song> songs,
+    int start, {
+    Duration position = Duration.zero,
+  }) async {
     final sources = songs.map(_sourceOf).toList();
     final starting = _starting = sources[start];
     try {
       await _player.setAudioSources(
         sources,
         initialIndex: start,
-        preload: preload,
+        initialPosition: position,
         shuffleOrder: _shuffleOrder = QueueShuffleOrder(),
       );
       // The previous playlist may have been shuffled.

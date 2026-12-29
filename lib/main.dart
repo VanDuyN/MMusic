@@ -7,12 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:mmusic/app.dart';
+import 'package:mmusic/audio/playback_memory.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/config/logging.dart';
 import 'package:mmusic/config/startup_error_app.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
-import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/preferences.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,14 +76,10 @@ Future<void> _start() async {
       songHandlerProvider.overrideWithValue(songHandler),
     ],
   );
-  songHandler.mediaItem.listen((song) {
-    if (song != null) {
-      container.read(historyRepositoryProvider.notifier).add(song.id);
-    }
-  });
   unawaited(_configureAudioSession());
-  // Not awaited: the app is usable while the profile is being fetched.
+  // Not awaited: the app is usable while these ask the server.
   unawaited(container.read(authRepositoryProvider.notifier).restore());
+  unawaited(container.read(playbackMemoryProvider).start());
 
   runApp(
     UncontrolledProviderScope(container: container, child: const MMusicApp()),
