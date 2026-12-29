@@ -24,6 +24,14 @@ void main() {
     expect(await cache.read('albums'), isNull);
   });
 
+  test('keeps the tag of the answer that was written last', () async {
+    expect(await cache.tagOf('songs'), isNull);
+    await cache.write('songs', {}, tag: 'W/"1"');
+    expect(await cache.tagOf('songs'), 'W/"1"');
+    await cache.write('songs', {});
+    expect(await cache.tagOf('songs'), isNull);
+  });
+
   test('takes a damaged file for a missing one', () async {
     await cache.write('songs', {});
     for (final text in ['', '{"success": [', '[1]']) {
@@ -38,5 +46,6 @@ void main() {
     );
     await broken.write('songs', {});
     expect(await broken.read('songs'), isNull);
+    expect(await broken.tagOf('songs'), isNull);
   });
 }

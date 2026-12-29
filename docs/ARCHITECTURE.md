@@ -44,7 +44,7 @@ State management:
 | Models | `freezed`, `json_serializable` | immutability, equality and JSON without handwritten code |
 | Token | `flutter_secure_storage` | Keychain and Keystore instead of plain preferences |
 | Small local data | `shared_preferences` | a list of ids and one cached JSON document do not need a database |
-| Saved answers | JSON files, `path_provider` | the four catalogue lists are read whole; there is nothing to query |
+| Saved answers | JSON files, `path_provider` | the four catalogue lists are read whole; there is nothing to query. Kept with their `ETag`, so unchanged lists are not sent again |
 | Images | `cached_network_image` | covers survive restarts and scroll smoothly |
 | Text | `flutter_localizations`, ARB files | Vietnamese and English |
 | Logs | `logging` | levels; a release build keeps only unhandled failures |

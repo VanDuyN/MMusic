@@ -148,9 +148,17 @@ class CatalogRepository {
     FutureOr<List<T>> Function(Map<String, dynamic>) parse,
   ) async {
     try {
-      final body = await _api.get(path);
+      final tag = await _saved.tagOf(path);
+      var answer = await _api.get(path, tag: tag);
+      if (answer.body == null) {
+        // Nothing new, which saves the download.
+        final body = await _saved.read(path);
+        if (body != null) return await parse(body);
+        answer = await _api.get(path);
+      }
+      final body = answer.body!;
       final list = await parse(body);
-      unawaited(_saved.write(path, body));
+      unawaited(_saved.write(path, body, tag: answer.tag));
       return list;
     } on ApiException catch (error) {
       if (!_mayUseSaved || !_isUnreachable(error)) rethrow;

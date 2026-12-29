@@ -24,7 +24,11 @@ final responseCacheProvider = Provider<ResponseCache>(
 abstract interface class ResponseCache {
   Future<Map<String, dynamic>?> read(String name);
 
-  Future<void> write(String name, Map<String, dynamic> body);
+  /// The [tag] is what the server calls this version of the answer.
+  Future<void> write(String name, Map<String, dynamic> body, {String? tag});
+
+  /// The tag that the saved answer was written with.
+  Future<String?> tagOf(String name);
 }
 
 /// One JSON file per answer. The system may delete them when space is short.
@@ -48,14 +52,29 @@ class FileResponseCache implements ResponseCache {
   }
 
   @override
-  Future<void> write(String name, Map<String, dynamic> body) async {
+  Future<void> write(
+    String name,
+    Map<String, dynamic> body, {
+    String? tag,
+  }) async {
     try {
       final directory = await _directory();
       await directory.create(recursive: true);
       final path = '${directory.path}/$name';
-      await Isolate.run(() => _writeJson(path, body));
+      await Isolate.run(() => _writeJson(path, body, tag));
     } catch (error) {
       _log.warning('Could not save $name', error);
+    }
+  }
+
+  @override
+  Future<String?> tagOf(String name) async {
+    try {
+      final file = File('${(await _directory()).path}/$name.tag');
+      return await file.exists() ? await file.readAsString() : null;
+    } catch (error) {
+      _log.warning('Could not read the tag of $name', error);
+      return null;
     }
   }
 }
@@ -69,9 +88,13 @@ Map<String, dynamic>? _readJson(String path) {
   return body is Map<String, dynamic> ? body : null;
 }
 
-/// Renamed when complete, so that a crash never leaves half a file.
-void _writeJson(String path, Map<String, dynamic> body) {
+/// Renamed when complete, so that a crash never leaves half a file. The tag is
+/// gone in the meantime, so that it never belongs to another body.
+void _writeJson(String path, Map<String, dynamic> body, String? tag) {
+  final tagFile = File('$path.tag');
+  if (tagFile.existsSync()) tagFile.deleteSync();
   File('$path.part')
     ..writeAsStringSync(jsonEncode(body), flush: true)
     ..renameSync('$path.json');
+  if (tag != null) tagFile.writeAsStringSync(tag, flush: true);
 }
