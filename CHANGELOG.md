@@ -1,0 +1,35 @@
+# Changelog
+
+## Unreleased (December 2026)
+
+A rebuild from the inside. The screens look the same.
+
+### Added
+
+- A backend of its own, [mmusic-backend](https://github.com/VanDuyN/mmusic-backend),
+  and a configurable address for it.
+- Playlists, a queue that can be reordered, "play next", "add to queue".
+- Change name, change password.
+- English next to Vietnamese.
+- Loading, empty and error states with a retry on every screen that loads data,
+  and pull to refresh.
+- Listening history and favourites from real data in the library, which showed
+  made-up numbers before.
+- Tests, and CI that runs them.
+
+### Fixed
+
+- Crashes on a missing token and on missing values in the server's answers.
+- Shuffle, repeat and the heart in the player, which did nothing.
+- Search now ignores Vietnamese accents.
+
+### Security
+
+- The login token moved from plain preferences to the Keychain and Keystore.
+- Release builds refuse an address without `https`.
+
+### Changed
+
+- Flutter 3.47, current packages and Android build files.
+- One architecture and one state-management library (Riverpod) instead of GetX,
+  Provider and `setState` side by side.
