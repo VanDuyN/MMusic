@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
-import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 
 /// Asks for a name and stays open until [onSave] has saved it. Closes with
@@ -79,7 +78,6 @@ class _NameDialogState extends State<NameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppColors.background,
       title: Text(widget.title),
       content: Form(
         key: _formKey,

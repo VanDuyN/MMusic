@@ -44,7 +44,6 @@ class SettingsView extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.background,
         title: Text(context.l10n.clearHistoryQuestion),
         content: Text(context.l10n.clearHistoryBody),
         actions: [

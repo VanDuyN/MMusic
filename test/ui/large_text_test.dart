@@ -5,32 +5,12 @@ import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 
 import '../support/fake_backend.dart';
+import '../support/logged_in_backend.dart';
 import '../support/pump_app.dart';
-import '../support/sample_catalogue.dart';
 
 /// A test fails by itself when something does not fit.
 void main() {
-  final backend = {
-    ...catalogueHandlers(),
-    'getDataUser': (_) => json({
-      'status': true,
-      'data': {'email': 'a@b.c', 'name': 'Người Dùng'},
-    }),
-    'getAllFavourite': (_) => json({
-      'status': true,
-      'success': ['s1'],
-    }),
-    'getAllPlaylist': (_) => json({
-      'status': true,
-      'success': [
-        {
-          '_id': 'p1',
-          'name': 'Đi đường',
-          'songs': ['s1', 's2'],
-        },
-      ],
-    }),
-  };
+  final backend = loggedInHandlers();
 
   for (final (size, scale) in const [
     (Size(320, 568), 1.0),

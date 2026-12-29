@@ -48,7 +48,7 @@ class PlayerDeck extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                    trailing: const PlayPauseButton(size: 30),
+                    trailing: const PlayPauseButton(size: 32),
                   ),
                 ),
                 const SongProgress.line(),

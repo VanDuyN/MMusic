@@ -42,7 +42,6 @@ class PlaylistView extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.background,
         title: Text(context.l10n.deletePlaylistQuestion),
         content: Text(context.l10n.deletePlaylistBody(playlist.name)),
         actions: [
