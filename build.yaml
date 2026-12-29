@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          # The app reads models from JSON but never sends them.
+          to_json: false
+      json_serializable:
+        options:
+          create_to_json: false

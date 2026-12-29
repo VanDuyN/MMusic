@@ -91,7 +91,7 @@ class CatalogRepository {
     final names = await _artistNames();
     return [
       for (final album in _parse(body, Album.fromJson))
-        album.withArtistName(names[album.artistId] ?? ''),
+        album.copyWith(artistName: names[album.artistId] ?? ''),
     ];
   }
 
@@ -99,8 +99,8 @@ class CatalogRepository {
     final names = await _artistNames();
     return [
       for (final song in _parse(body, Song.fromJson))
-        song.withArtistName(
-          song.artistIds
+        song.copyWith(
+          artistName: song.artistIds
               .map((id) => names[id])
               .whereType<String>()
               .where((name) => name.isNotEmpty)

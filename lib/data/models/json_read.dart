@@ -1,23 +1,21 @@
-/// Tolerant readers for API JSON: a missing or mistyped optional field becomes
-/// an empty value instead of a cast error in the middle of a list.
-String readString(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  return value == null ? '' : value.toString();
-}
+/// Tolerant readers for API JSON, used in `@JsonKey(fromJson: ...)`: a mistyped
+/// optional field becomes an empty value instead of a cast error in the middle
+/// of a list.
+String readString(Object? value) => value == null ? '' : '$value';
 
 /// Reads a list of ids. A single value is accepted as a one-element list.
-List<String> readStringList(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  if (value == null || value == '') return const [];
-  if (value is List) {
-    return List.unmodifiable(value.where((e) => e != null).map((e) => '$e'));
-  }
-  return List.unmodifiable(['$value']);
-}
+List<String> readStringList(Object? value) => switch (value) {
+  null || '' => const [],
+  final List<dynamic> items => [
+    for (final item in items)
+      if (item != null) '$item',
+  ],
+  _ => ['$value'],
+};
 
 /// An entity without an id cannot be linked or played, so it is rejected.
-String readId(Map<String, dynamic> json) {
-  final id = readString(json, '_id');
+String readId(Object? value) {
+  final id = readString(value);
   if (id.isEmpty) throw const FormatException('Entity without _id');
   return id;
 }

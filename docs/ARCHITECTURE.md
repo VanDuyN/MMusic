@@ -128,6 +128,10 @@ listens for them. Anything uncaught reaches the global handler and is logged.
 
 ## Models and JSON
 
+After changing a model run `dart run build_runner build`. The generated
+`*.freezed.dart` and `*.g.dart` files are committed, so a fresh clone builds
+without that step.
+
 Models are `freezed` classes. A missing or odd field gets a default; a missing
 id throws, and the repository skips that item. The API's misspelt names
 (`idAtrist`, `lirics`) appear only in `@JsonKey`. Nothing outside `data/` sees

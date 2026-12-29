@@ -1,43 +1,27 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mmusic/data/models/json_read.dart';
 
-class Album {
-  const Album({
-    required this.id,
-    required this.name,
-    this.title = '',
-    this.image = '',
-    this.artistId = '',
-    this.artistName = '',
-    this.songIds = const [],
-  });
+part 'album.freezed.dart';
+part 'album.g.dart';
 
-  /// `idAtrist` is spelled this way in the API.
-  factory Album.fromJson(Map<String, dynamic> json) => Album(
-    id: readId(json),
-    name: readString(json, 'name'),
-    title: readString(json, 'title'),
-    image: readString(json, 'image'),
-    artistId: readString(json, 'idAtrist'),
-    songIds: readStringList(json, 'song'),
-  );
+/// `idAtrist` is spelled this way in the API.
+@freezed
+abstract class Album with _$Album {
+  const factory Album({
+    @JsonKey(name: '_id', fromJson: readId) required String id,
+    @JsonKey(fromJson: readString) required String name,
+    @JsonKey(fromJson: readString) @Default('') String title,
+    @JsonKey(fromJson: readString) @Default('') String image,
+    @JsonKey(name: 'idAtrist', fromJson: readString)
+    @Default('')
+    String artistId,
+    @JsonKey(name: 'song', fromJson: readStringList)
+    @Default(<String>[])
+    List<String> songIds,
 
-  final String id;
-  final String name;
-  final String title;
-  final String image;
-  final String artistId;
+    /// Not part of the API response; filled in by the catalogue repository.
+    @JsonKey(includeFromJson: false) @Default('') String artistName,
+  }) = _Album;
 
-  /// Not part of the API response; filled in by the catalogue repository.
-  final String artistName;
-  final List<String> songIds;
-
-  Album withArtistName(String value) => Album(
-    id: id,
-    name: name,
-    title: title,
-    image: image,
-    artistId: artistId,
-    artistName: value,
-    songIds: songIds,
-  );
+  factory Album.fromJson(Map<String, dynamic> json) => _$AlbumFromJson(json);
 }
