@@ -52,6 +52,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
 | Danh sách dựng dần, ảnh giải mã đúng cỡ | Cuộn mượt khi nhiều bài | xong, `refactor/playback-and-screens` |
+| Không giật khi có hàng nghìn bài | Mỗi chữ gõ vào ô tìm kiếm lại bỏ dấu mọi tên; đọc, ghi bản lưu JSON chạy trên luồng vẽ | xong, `perf/large-catalogues` |
 | Tải danh mục theo trang | Cần khi có hàng nghìn bài | chưa làm |
 
 ## Trải nghiệm
