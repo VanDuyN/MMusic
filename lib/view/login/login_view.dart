@@ -74,7 +74,7 @@ class _LoginViewState extends State<LoginView> {
                             borderRadius: BorderRadius.circular(10.0),
                             boxShadow: [
                               BoxShadow(
-                                color: TColor.primary.withOpacity(0.1),
+                                color: TColor.primary.withValues(alpha: 0.1),
                                 spreadRadius: 1,
                                 blurRadius: 8,
                                 offset: const Offset(0, 1),
@@ -82,7 +82,7 @@ class _LoginViewState extends State<LoginView> {
                             ],
                           ),
                           child: Checkbox(
-                            checkColor: TColor.primary.withOpacity(0.7),
+                            checkColor: TColor.primary.withValues(alpha: 0.7),
                             value: isChecked,
                             onChanged: (bool? value) {
                               setState(() {
@@ -94,7 +94,7 @@ class _LoginViewState extends State<LoginView> {
                         Text(
                           "Nhớ mật khẩu",
                           style: TextStyle(
-                              color: TColor.lightGray.withOpacity(0.7),
+                              color: TColor.lightGray.withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                               fontSize: 12),
                         ),
@@ -102,7 +102,7 @@ class _LoginViewState extends State<LoginView> {
                           child: Text(
                             "Quên mật khẩu?",
                             textAlign: TextAlign.end,
-                            style: TextStyle(fontSize: 12, color: TColor.primary.withOpacity(0.5)),
+                            style: TextStyle(fontSize: 12, color: TColor.primary.withValues(alpha: 0.5)),
                           ),
                         ),
                       ],
@@ -112,12 +112,12 @@ class _LoginViewState extends State<LoginView> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(50.0), // Độ cong của góc
                         border: Border.all(
-                          color: TColor.primary.withOpacity(0.5), // Màu viền và độ mờ của nó
+                          color: TColor.primary.withValues(alpha: 0.5), // Màu viền và độ mờ của nó
                           width: 0, // Độ dày của viền
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: TColor.primary.withOpacity(0.8), // Màu của shadow
+                            color: TColor.primary.withValues(alpha: 0.8), // Màu của shadow
                             spreadRadius: 1, // Bán kính lan rộng của shadow
                             blurRadius: 10, // Độ mờ của shadow
                             offset: const Offset(0, 2), // Độ dịch chuyển của shadow theo chiều dọc và ngang
@@ -173,14 +173,14 @@ class _LoginViewState extends State<LoginView> {
                       children: [
                         Text(
                           "Bạn chưa có tài khoản? ",
-                          style: TextStyle(fontSize: 12, color: TColor.lightGray.withOpacity(0.7)),
+                          style: TextStyle(fontSize: 12, color: TColor.lightGray.withValues(alpha: 0.7)),
                         ),
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(50.0),
                             boxShadow: [
                               BoxShadow(
-                                color: TColor.primary.withOpacity(0.1),
+                                color: TColor.primary.withValues(alpha: 0.1),
                                 spreadRadius: 1,
                                 blurRadius: 8,
                                 offset: const Offset(0, 1),
@@ -224,7 +224,7 @@ class _LoginViewState extends State<LoginView> {
           enabledBorder: InputBorder.none,
           labelText: labelText,
           labelStyle: TextStyle(color: TColor.unfocused),
-          icon: Icon(icon, color: TColor.lightGray.withOpacity(0.5)),
+          icon: Icon(icon, color: TColor.lightGray.withValues(alpha: 0.5)),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
@@ -252,11 +252,11 @@ class _LoginViewState extends State<LoginView> {
           enabledBorder: InputBorder.none,
           labelText: labelText,
           labelStyle: TextStyle(color: TColor.unfocused),
-          icon: Icon(icon, color: TColor.lightGray.withOpacity(0.5)),
+          icon: Icon(icon, color: TColor.lightGray.withValues(alpha: 0.5)),
           suffixIcon: IconButton(
             icon: Icon(
               obscureText ? Icons.visibility : Icons.visibility_off,
-              color: TColor.lightGray.withOpacity(0.5),
+              color: TColor.lightGray.withValues(alpha: 0.5),
               size: 17,
             ),
             onPressed: () {

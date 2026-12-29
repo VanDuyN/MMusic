@@ -1,7 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
-import 'package:mmusic/api/api.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/common_widget/songs_playlist_cell.dart';
 import 'package:mmusic/components/player_deck.dart';
@@ -21,7 +20,7 @@ class ListSongFavourite extends StatefulWidget {
 }
 
 class _ListSongFavouriteState extends State<ListSongFavourite> {
-  late String _userEmail = '';
+  late final String _userEmail = '';
   late AutoScrollController _autoScrollController;
   late Future<List<String>?> _favoriteSongsFuture;
   late Future<String?> _emailFuture;

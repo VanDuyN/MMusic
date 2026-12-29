@@ -118,12 +118,12 @@ class _SearchViewState extends State<SearchView> {
                           child: Icon(
                             weight: 20,
                             Icons.search,
-                            color: Colors.black.withOpacity(0.28),
+                            color: Colors.black.withValues(alpha: 0.28),
                           ),
                         ),
                         hintText: "Nhập tên bài hát hoặc tên ca sĩ",
                         hintStyle: TextStyle(
-                          color: Colors.black.withOpacity(0.28),
+                          color: Colors.black.withValues(alpha: 0.28),
                           fontSize: 13,
                         )
                       ),
@@ -207,7 +207,7 @@ class _SearchViewState extends State<SearchView> {
                         decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                TColor.primary.withOpacity(0.15),
+                                TColor.primary.withValues(alpha: 0.15),
                                 Colors.transparent,
                                 Colors.transparent,
                               ],

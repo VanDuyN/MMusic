@@ -61,12 +61,12 @@ class _RegisterViewState extends State<RegisterView> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(50.0), // Độ cong của góc
                         border: Border.all(
-                          color: TColor.primary.withOpacity(0.5), // Màu viền và độ mờ của nó
+                          color: TColor.primary.withValues(alpha: 0.5), // Màu viền và độ mờ của nó
                           width: 0, // Độ dày của viền
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: TColor.primary.withOpacity(0.8), // Màu của shadow
+                            color: TColor.primary.withValues(alpha: 0.8), // Màu của shadow
                             spreadRadius: 1, // Bán kính lan rộng của shadow
                             blurRadius: 10, // Độ mờ của shadow
                             offset: const Offset(0, 2), // Độ dịch chuyển của shadow theo chiều dọc và ngang
@@ -118,14 +118,14 @@ class _RegisterViewState extends State<RegisterView> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text("Bạn đã có tài khoản? ",
-                          style: TextStyle(fontSize: 12, color: TColor.lightGray.withOpacity(0.7)),
+                          style: TextStyle(fontSize: 12, color: TColor.lightGray.withValues(alpha: 0.7)),
                         ),
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(50.0),
                             boxShadow: [
                               BoxShadow(
-                                color: TColor.primary.withOpacity(0.1),
+                                color: TColor.primary.withValues(alpha: 0.1),
                                 spreadRadius: 1,
                                 blurRadius: 8,
                                 offset: const Offset(0, 1),
@@ -165,8 +165,8 @@ class _RegisterViewState extends State<RegisterView> {
           enabledBorder: InputBorder.none,
           labelText: labelText,
           labelStyle: TextStyle(color: TColor.unfocused),
-          icon: Icon(icon, color: TColor.lightGray.withOpacity(0.5)),
-          errorStyle: TextStyle(color: Color(0xfff64040).withOpacity(0.3), fontSize: 12), // Tùy chỉnh style của error text
+          icon: Icon(icon, color: TColor.lightGray.withValues(alpha: 0.5)),
+          errorStyle: TextStyle(color: Color(0xfff64040).withValues(alpha: 0.3), fontSize: 12), // Tùy chỉnh style của error text
           errorBorder: InputBorder.none,// Tùy chỉnh style của error border
         ),
         validator: (value) {
@@ -195,11 +195,11 @@ class _RegisterViewState extends State<RegisterView> {
           enabledBorder: InputBorder.none,
           labelText: labelText,
           labelStyle: TextStyle(color: TColor.unfocused),
-          icon: Icon(icon, color: TColor.lightGray.withOpacity(0.5)),
+          icon: Icon(icon, color: TColor.lightGray.withValues(alpha: 0.5)),
           suffixIcon: IconButton(
             icon: Icon(
               obscureText ? Icons.visibility : Icons.visibility_off,
-              color: TColor.lightGray.withOpacity(0.5),
+              color: TColor.lightGray.withValues(alpha: 0.5),
               size: 17,
             ),
             onPressed: () {

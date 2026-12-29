@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mmusic/services/song_handler.dart';
-import 'package:mmusic/view/login/login_view.dart';
 import 'package:mmusic/view/main_tabview/main_tabview.dart';
 class SplashViewModel extends GetxController{
   final SongHandler songHandler;
