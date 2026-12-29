@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 
-/// A picture from the backend, or the app logo while there is none.
+/// A picture from the backend, kept on disk once shown, or the app logo when
+/// there is none.
 class Artwork extends StatelessWidget {
   const Artwork(
     this.path, {
@@ -33,14 +35,16 @@ class Artwork extends StatelessWidget {
     final cacheWidth = shownWidth != null && shownWidth.isFinite
         ? (shownWidth * MediaQuery.devicePixelRatioOf(context)).round()
         : null;
-    return Image.network(
-      url,
+    return CachedNetworkImage(
+      imageUrl: url,
       width: width,
       height: height,
       fit: fit,
-      cacheWidth: cacheWidth,
-      gaplessPlayback: true,
-      errorBuilder: (_, _, _) => _placeholder(),
+      memCacheWidth: cacheWidth,
+      useOldImageOnUrlChange: true,
+      fadeInDuration: Duration.zero,
+      fadeOutDuration: Duration.zero,
+      errorWidget: (_, _, _) => _placeholder(),
     );
   }
 
