@@ -7,9 +7,9 @@ import 'package:mmusic/ui/core/widgets/catalog_tiles.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/library/view_model/recent_songs_view_model.dart';
-import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/songs/view/favourite_songs_view.dart';
-import 'package:mmusic/ui/features/songs/widgets/song_tile.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
 
 class LibraryView extends ConsumerWidget {
   const LibraryView({super.key});

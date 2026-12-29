@@ -12,9 +12,9 @@ import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/features/home/widgets/home_cards.dart';
 import 'package:mmusic/ui/features/notifications/view/notification_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
-import 'package:mmusic/ui/features/player/widgets/player_deck.dart';
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
-import 'package:mmusic/ui/features/shell/widgets/app_drawer.dart';
+import 'package:mmusic/ui/features/home/widgets/app_drawer.dart';
 
 class HomeView extends ConsumerWidget {
   const HomeView({super.key});

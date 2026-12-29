@@ -5,7 +5,7 @@ import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/songs/view_model/favourite_songs_view_model.dart';
-import 'package:mmusic/ui/features/songs/widgets/song_tile.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
 
 /// The songs the user has marked, newest first.
 class FavouriteSongsView extends ConsumerWidget {

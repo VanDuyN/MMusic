@@ -7,7 +7,7 @@ import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
-import 'package:mmusic/ui/features/player/widgets/song_progress.dart';
+import 'package:mmusic/ui/core/widgets/song_progress.dart';
 
 /// The full player. Follows the queue: everything on it belongs to the song
 /// that is playing now.

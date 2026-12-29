@@ -5,8 +5,8 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
-import 'package:mmusic/ui/features/player/widgets/play_pause_button.dart';
-import 'package:mmusic/ui/features/player/widgets/song_progress.dart';
+import 'package:mmusic/ui/core/widgets/play_pause_button.dart';
+import 'package:mmusic/ui/core/widgets/song_progress.dart';
 
 /// The current song at the bottom of a screen. Takes no room when nothing has
 /// been played; a tap opens the full player.
