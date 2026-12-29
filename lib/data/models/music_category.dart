@@ -1,22 +1,18 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mmusic/data/models/json_read.dart';
 
-class MusicCategory {
-  const MusicCategory({
-    required this.id,
-    required this.name,
-    this.title = '',
-    this.image = '',
-  });
+part 'music_category.freezed.dart';
+part 'music_category.g.dart';
 
-  factory MusicCategory.fromJson(Map<String, dynamic> json) => MusicCategory(
-    id: readId(json),
-    name: readString(json, 'name'),
-    title: readString(json, 'title'),
-    image: readString(json, 'image'),
-  );
+@freezed
+abstract class MusicCategory with _$MusicCategory {
+  const factory MusicCategory({
+    @JsonKey(name: '_id', fromJson: readId) required String id,
+    @JsonKey(fromJson: readString) required String name,
+    @JsonKey(fromJson: readString) @Default('') String title,
+    @JsonKey(fromJson: readString) @Default('') String image,
+  }) = _MusicCategory;
 
-  final String id;
-  final String name;
-  final String title;
-  final String image;
+  factory MusicCategory.fromJson(Map<String, dynamic> json) =>
+      _$MusicCategoryFromJson(json);
 }

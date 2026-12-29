@@ -46,13 +46,12 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   /// it moves to [index], and leaves the current song alone if it is that one.
   Future<void> playSongs(List<Song> songs, {int index = 0}) async {
     if (songs.isEmpty) return;
-    final wanted = songs[index];
-    final playable = songs.where((song) => _urlOf(song) != null).toList();
-    final start = playable.indexOf(wanted);
-    if (start < 0) {
+    if (_urlOf(songs[index]) == null) {
       _errors.add(null);
       return;
     }
+    final playable = songs.where((song) => _urlOf(song) != null).toList();
+    final start = _playableBefore(songs, index);
     // An idle player has nothing loaded, for example after an error.
     if (_isQueue(playable) && _player.processingState != ProcessingState.idle) {
       if (_player.currentIndex != start) {
@@ -67,9 +66,13 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   Future<void> prepareSongs(List<Song> songs, {int index = 0}) async {
     final playable = songs.where((song) => _urlOf(song) != null).toList();
     if (playable.isEmpty) return;
-    final start = index < songs.length ? playable.indexOf(songs[index]) : 0;
-    await _load(playable, start < 0 ? 0 : start, preload: false);
+    final start = _playableBefore(songs, index);
+    await _load(playable, start < playable.length ? start : 0, preload: false);
   }
+
+  /// Where the song at [index] ends up once unplayable songs are left out.
+  static int _playableBefore(List<Song> songs, int index) =>
+      songs.take(index).where((song) => _urlOf(song) != null).length;
 
   Future<bool> _load(List<Song> songs, int start, {bool preload = true}) async {
     try {

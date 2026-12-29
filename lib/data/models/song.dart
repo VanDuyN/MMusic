@@ -1,50 +1,31 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mmusic/data/models/json_read.dart';
 
-class Song {
-  const Song({
-    required this.id,
-    required this.name,
-    required this.audio,
-    this.image = '',
-    this.lyrics = '',
-    this.artistIds = const [],
-    this.categoryIds = const [],
-    this.artistName = '',
-  });
+part 'song.freezed.dart';
+part 'song.g.dart';
 
-  /// `idAtrist`, `idCastegory` and `lirics` are spelled this way in the API.
-  factory Song.fromJson(Map<String, dynamic> json) => Song(
-    id: readId(json),
-    name: readString(json, 'name'),
-    audio: readString(json, 'song'),
-    image: readString(json, 'image'),
-    lyrics: readString(json, 'lirics'),
-    artistIds: readStringList(json, 'idAtrist'),
-    categoryIds: readStringList(json, 'idCastegory'),
-  );
+/// `idAtrist`, `idCastegory` and `lirics` are spelled this way in the API.
+@freezed
+abstract class Song with _$Song {
+  const factory Song({
+    @JsonKey(name: '_id', fromJson: readId) required String id,
+    @JsonKey(fromJson: readString) required String name,
 
-  final String id;
-  final String name;
+    /// Path or URL of the audio file.
+    @JsonKey(name: 'song', fromJson: readString) required String audio,
+    @JsonKey(fromJson: readString) @Default('') String image,
+    @JsonKey(name: 'lirics', fromJson: readString) @Default('') String lyrics,
+    @JsonKey(name: 'idAtrist', fromJson: readStringList)
+    @Default(<String>[])
+    List<String> artistIds,
+    @JsonKey(name: 'idCastegory', fromJson: readStringList)
+    @Default(<String>[])
+    List<String> categoryIds,
 
-  /// Path or URL of the audio file.
-  final String audio;
-  final String image;
-  final String lyrics;
-  final List<String> artistIds;
-  final List<String> categoryIds;
+    /// Display name of all artists, for example "An, Bình". Not part of the API
+    /// response; filled in by the catalogue repository.
+    @JsonKey(includeFromJson: false) @Default('') String artistName,
+  }) = _Song;
 
-  /// Display name of all artists, for example "An, Bình". Not part of the API
-  /// response; filled in by the catalogue repository.
-  final String artistName;
-
-  Song withArtistName(String value) => Song(
-    id: id,
-    name: name,
-    audio: audio,
-    image: image,
-    lyrics: lyrics,
-    artistIds: artistIds,
-    categoryIds: categoryIds,
-    artistName: value,
-  );
+  factory Song.fromJson(Map<String, dynamic> json) => _$SongFromJson(json);
 }
