@@ -29,11 +29,15 @@ final playlistSongsProvider = Provider.autoDispose
     });
 
 /// Asks for whatever is missing again: the playlists, the catalogue, or both.
-final reloadPlaylistProvider = Provider.autoDispose<Future<void> Function()>(
-  (ref) => () {
+final reloadPlaylistProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
     if (ref.read(catalogueViewModelProvider).hasError) {
       ref.invalidate(catalogueViewModelProvider);
     }
-    return ref.read(playlistsViewModelProvider.notifier).reload();
+    await ref.read(playlistsViewModelProvider.notifier).reload();
+    final playlists = ref.read(playlistsViewModelProvider).value ?? const [];
+    await ref.read(catalogueViewModelProvider.notifier).refreshIfMissing([
+      for (final playlist in playlists) ...playlist.songIds,
+    ]);
   },
 );

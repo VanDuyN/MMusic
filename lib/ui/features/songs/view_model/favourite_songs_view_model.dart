@@ -32,10 +32,13 @@ final favouriteSongsProvider = Provider.autoDispose<AsyncValue<List<Song>>?>((
 
 /// Asks for whatever is missing again: the marked ids, the catalogue, or both.
 final reloadFavouriteSongsProvider = Provider<Future<void> Function()>(
-  (ref) => () {
+  (ref) => () async {
     if (ref.read(catalogueViewModelProvider).hasError) {
       ref.invalidate(catalogueViewModelProvider);
     }
-    return ref.read(favouritesRepositoryProvider.notifier).load();
+    await ref.read(favouritesRepositoryProvider.notifier).load();
+    await ref
+        .read(catalogueViewModelProvider.notifier)
+        .refreshIfMissing(ref.read(favouritesRepositoryProvider).ids);
   },
 );

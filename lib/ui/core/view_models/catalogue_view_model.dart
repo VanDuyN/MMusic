@@ -20,6 +20,15 @@ class CatalogueViewModel extends AsyncNotifier<Catalogue> {
     ref.invalidateSelf();
     await future;
   }
+
+  /// Asks again when one of these songs is not in the catalogue on screen: it
+  /// was added on the server since.
+  Future<void> refreshIfMissing(Iterable<String> songIds) async {
+    final songs = state.value?.songs;
+    if (songs == null) return;
+    final known = {for (final song in songs) song.id};
+    if (!songIds.every(known.contains)) await refresh();
+  }
 }
 
 /// Whether the catalogue on screen is the copy saved on the device, because
