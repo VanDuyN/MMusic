@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/common/color_extension.dart';
+
 class YourFolderCell extends StatelessWidget {
   final Map mObj;
   const YourFolderCell({super.key, required this.mObj});
 
   @override
   Widget build(BuildContext context) {
-    return  Container(
+    return Container(
       margin: const EdgeInsets.only(top: 15),
       child: Row(
-        children:[
+        children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
             child: Image.asset(
@@ -28,23 +29,22 @@ class YourFolderCell extends StatelessWidget {
                 Text(
                   mObj["name"],
                   style: TextStyle(
-                      color: TColor.primaryText,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700
+                    color: TColor.primaryText,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  mObj["number"] +"Danh sách phát",
+                  mObj["number"] + "Danh sách phát",
                   style: TextStyle(
-                      color: TColor.primaryText60,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700
+                    color: TColor.primaryText60,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-
         ],
       ),
     );

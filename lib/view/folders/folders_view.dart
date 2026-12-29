@@ -8,6 +8,7 @@ import 'package:mmusic/view/folders/your_folder_view.dart';
 import 'package:mmusic/view/folders/your_library_view.dart';
 import 'package:mmusic/view/folders/your_playlist_view.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
+
 class FoldersView extends StatefulWidget {
   final SongHandler songHandler;
   const FoldersView({super.key, required this.songHandler});
@@ -16,8 +17,8 @@ class FoldersView extends StatefulWidget {
   State<FoldersView> createState() => _FoldersViewState();
 }
 
-class _FoldersViewState extends State<FoldersView> with SingleTickerProviderStateMixin {
-
+class _FoldersViewState extends State<FoldersView>
+    with SingleTickerProviderStateMixin {
   final AutoScrollController _autoScrollController = AutoScrollController();
   void _scrollTo(int index) {
     _autoScrollController.scrollToIndex(
@@ -26,6 +27,7 @@ class _FoldersViewState extends State<FoldersView> with SingleTickerProviderStat
       duration: const Duration(milliseconds: 800),
     );
   }
+
   TabController? controller;
   int selectTab = 0;
 
@@ -33,13 +35,13 @@ class _FoldersViewState extends State<FoldersView> with SingleTickerProviderStat
   void initState() {
     // TODO: implement initState
     super.initState();
-    controller = TabController(length:  5, vsync: this);
-    controller?.addListener((){
-      selectTab = controller?.index?? 0;
-      setState(() {
-      });
+    controller = TabController(length: 5, vsync: this);
+    controller?.addListener(() {
+      selectTab = controller?.index ?? 0;
+      setState(() {});
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,28 +59,23 @@ class _FoldersViewState extends State<FoldersView> with SingleTickerProviderStat
             fit: BoxFit.contain,
           ),
         ),
-        title:
-          Container(
-            margin: const EdgeInsets.only(left: 5),
-            child: Text(
-              "Thư viện của bạn",
-              style: TextStyle(
-                color: TColor.primaryTextM,
-                fontSize: 27,
-                fontWeight: FontWeight.w900
-              ),
+        title: Container(
+          margin: const EdgeInsets.only(left: 5),
+          child: Text(
+            "Thư viện của bạn",
+            style: TextStyle(
+              color: TColor.primaryTextM,
+              fontSize: 27,
+              fontWeight: FontWeight.w900,
             ),
           ),
+        ),
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 5),
             child: IconButton(
-                onPressed: (){},
-                icon: Icon(
-                  Icons.search,
-                  size: 30,
-                  color: TColor.primaryText60,
-                  )
+              onPressed: () {},
+              icon: Icon(Icons.search, size: 30, color: TColor.primaryText60),
             ),
           ),
         ],
@@ -89,60 +86,60 @@ class _FoldersViewState extends State<FoldersView> with SingleTickerProviderStat
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            SizedBox(
-              height: kToolbarHeight,
-              child: TabBar(controller: controller,
-                isScrollable: true,
-                indicatorPadding: const EdgeInsets.symmetric(horizontal: 5,vertical: 5),
-                labelStyle: TextStyle(color:
-                    TColor.primary,
+              SizedBox(
+                height: kToolbarHeight,
+                child: TabBar(
+                  controller: controller,
+                  isScrollable: true,
+                  indicatorPadding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 5,
+                  ),
+                  labelStyle: TextStyle(
+                    color: TColor.primary,
                     fontSize: 15,
-                    fontWeight: FontWeight.w600),
-                unselectedLabelStyle: TextStyle(color:
-                TColor.primaryText80,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelStyle: TextStyle(
+                    color: TColor.primaryText80,
                     fontSize: 15,
-                    fontWeight: FontWeight.w600),
-                unselectedLabelColor: TColor.primaryText,
-                indicator: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(20.0),
-                  border:Border.all(color: TColor.primary,width: 2),
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelColor: TColor.primaryText,
+                  indicator: BoxDecoration(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(20.0),
+                    border: Border.all(color: TColor.primary, width: 2),
+                  ),
+                  tabs: const [
+                    Tab(text: "Thư viện"),
+                    Tab(text: "Thư mục"),
+                    Tab(text: "Danh sách"),
+                    Tab(text: "Nghệ sĩ"),
+                    Tab(text: "Albums"),
+                  ],
                 ),
-                tabs: const [
-                Tab(
-                  text: "Thư viện",
+              ),
+              Expanded(
+                child: TabBarView(
+                  controller: controller,
+                  children: [
+                    YourLibraryView(songHandler: widget.songHandler),
+                    YourFolderView(songHandler: widget.songHandler),
+                    const YourPlaylistView(),
+                    const YourArtistView(),
+                    const AlbumsView(),
+                  ],
                 ),
-                Tab(
-                  text: "Thư mục",
-                ),
-                Tab(
-                  text: "Danh sách",
-                ),
-                Tab(
-                  text: "Nghệ sĩ",
-                ),
-                Tab(
-                  text: "Albums",
-                ),
-              ],),
-            ),
-            Expanded(child:TabBarView(
-              controller: controller,
-              children: [
-                YourLibraryView(songHandler: widget.songHandler,),
-                YourFolderView(songHandler: widget.songHandler,),
-                const YourPlaylistView(),
-                const YourArtistView(),
-                const AlbumsView(),
-              ]
-            )
-            ),
-          ],),
+              ),
+            ],
+          ),
           _buildPlayerDeck(),
         ],
       ),
     );
   }
+
   Widget _buildPlayerDeck() {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -157,4 +154,3 @@ class _FoldersViewState extends State<FoldersView> with SingleTickerProviderStat
     );
   }
 }
-

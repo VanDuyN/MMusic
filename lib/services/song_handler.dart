@@ -16,8 +16,9 @@ class SongHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   UriAudioSource _createAudioSource(SongModel song) {
     return ProgressiveAudioSource(Uri.parse(url + song.song));
   }
+
   String category = "";
-  String  nameArtist ="";
+  String nameArtist = "";
   Future<String> getNameArtist(String id) async {
     // Khai báo biến name với kiểu dữ liệu String
     String name;
@@ -45,30 +46,32 @@ class SongHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   // Broadcast the current playback state based on the received PlaybackEvent
   void _broadcastState(PlaybackEvent event) {
-    playbackState.add(playbackState.value.copyWith(
-      controls: [
-        MediaControl.skipToPrevious,
-        if (audioPlayer.playing) MediaControl.pause else MediaControl.play,
-        MediaControl.skipToNext,
-      ],
-      systemActions: {
-        MediaAction.seek,
-        MediaAction.seekForward,
-        MediaAction.seekBackward,
-      },
-      processingState: const {
-        ProcessingState.idle: AudioProcessingState.idle,
-        ProcessingState.loading: AudioProcessingState.loading,
-        ProcessingState.buffering: AudioProcessingState.buffering,
-        ProcessingState.ready: AudioProcessingState.ready,
-        ProcessingState.completed: AudioProcessingState.completed,
-      }[audioPlayer.processingState]!,
-      playing: audioPlayer.playing,
-      updatePosition: audioPlayer.position,
-      bufferedPosition: audioPlayer.bufferedPosition,
-      speed: audioPlayer.speed,
-      queueIndex: event.currentIndex,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        controls: [
+          MediaControl.skipToPrevious,
+          if (audioPlayer.playing) MediaControl.pause else MediaControl.play,
+          MediaControl.skipToNext,
+        ],
+        systemActions: {
+          MediaAction.seek,
+          MediaAction.seekForward,
+          MediaAction.seekBackward,
+        },
+        processingState: const {
+          ProcessingState.idle: AudioProcessingState.idle,
+          ProcessingState.loading: AudioProcessingState.loading,
+          ProcessingState.buffering: AudioProcessingState.buffering,
+          ProcessingState.ready: AudioProcessingState.ready,
+          ProcessingState.completed: AudioProcessingState.completed,
+        }[audioPlayer.processingState]!,
+        playing: audioPlayer.playing,
+        updatePosition: audioPlayer.position,
+        bufferedPosition: audioPlayer.bufferedPosition,
+        speed: audioPlayer.speed,
+        queueIndex: event.currentIndex,
+      ),
+    );
   }
 
   // Function to initialize the songs and set up the audio player
@@ -84,7 +87,9 @@ class SongHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       final audioSources = songs.map(_createAudioSource).toList();
 
       // Đặt AudioSource cho audioPlayer
-      await audioPlayer.setAudioSource(ConcatenatingAudioSource(children: audioSources));
+      await audioPlayer.setAudioSource(
+        ConcatenatingAudioSource(children: audioSources),
+      );
       await audioPlayer.load();
       // Tạo danh sách các Future để lấy duration
       final List<Future<MediaItem>> durationFutures = [];
@@ -103,14 +108,16 @@ class SongHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
           final duration = tempPlayer.duration ?? Duration.zero;
 
           return MediaItem(
-              id: '${API().getUrl()}${song.song}',
-              title: song.name,
-              artist: await getNameArtist(song.idArtist.join('')), // Lấy tên artist
-              displayDescription: song.id.toString(),
-              artUri: Uri.parse('${API().getUrl()}${song.image}'),
-              duration: duration,
-              genre: song.idCategory.first,
-              displaySubtitle: song.lyrics
+            id: '${API().getUrl()}${song.song}',
+            title: song.name,
+            artist: await getNameArtist(
+              song.idArtist.join(''),
+            ), // Lấy tên artist
+            displayDescription: song.id.toString(),
+            artUri: Uri.parse('${API().getUrl()}${song.image}'),
+            duration: duration,
+            genre: song.idCategory.first,
+            displaySubtitle: song.lyrics,
           );
         });
 
@@ -139,9 +146,6 @@ class SongHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     }
   }
 
-
-
-
   Future<void> initSongs({required SongModel song}) async {
     // Listen for playback events and broadcast the state
     audioPlayer.playbackEventStream.listen(_broadcastState);
@@ -149,37 +153,34 @@ class SongHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
     // Check if the song is already in the queue
 
-      // Song is not in the queue, add it
-      queue.value.clear();
+    // Song is not in the queue, add it
+    queue.value.clear();
 
-      final audioSource = _createAudioSource(song);
-      await audioPlayer.setAudioSource(audioSource);
+    final audioSource = _createAudioSource(song);
+    await audioPlayer.setAudioSource(audioSource);
 
-      queue.value.add(
-        MediaItem(
-          id: '$url${song.song}',
-          title: song.name,
-          artist: artistName,
-          displayDescription: song.id.toString(),
-          artUri: Uri.parse('$url${song.image}'),
-          duration: audioSource.duration,
-          displaySubtitle: song.lyrics
-        ),
-      );
+    queue.value.add(
+      MediaItem(
+        id: '$url${song.song}',
+        title: song.name,
+        artist: artistName,
+        displayDescription: song.id.toString(),
+        artUri: Uri.parse('$url${song.image}'),
+        duration: audioSource.duration,
+        displaySubtitle: song.lyrics,
+      ),
+    );
 
-      queue.add(queue.value);
+    queue.add(queue.value);
 
-      // Listen for changes in the current song index
-      _listenForCurrentSongIndexChanges();
+    // Listen for changes in the current song index
+    _listenForCurrentSongIndexChanges();
 
-      // Listen for processing state changes and skip to the next song when completed
-      audioPlayer.processingStateStream.listen((state) {
-        if (state == ProcessingState.completed) skipToNext();
-      });
-
+    // Listen for processing state changes and skip to the next song when completed
+    audioPlayer.processingStateStream.listen((state) {
+      if (state == ProcessingState.completed) skipToNext();
+    });
   }
-
-
 
   // Play function to start playback
   @override

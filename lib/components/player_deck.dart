@@ -36,14 +36,14 @@ class PlayerDeck extends StatelessWidget {
 
   Widget _buildCard(BuildContext context, MediaItem playingSong) {
     return Stack(
-        children: [
-          // If not the last item, show artwork
-          if (!isLast) _buildArtwork(playingSong),
-          // If not the last item, overlay the artwork with a semi-transparent container
-          if (!isLast) _buildArtworkOverlay(),
-          // Build the content of the card
-          _buildContent(context, playingSong),
-        ],
+      children: [
+        // If not the last item, show artwork
+        if (!isLast) _buildArtwork(playingSong),
+        // If not the last item, overlay the artwork with a semi-transparent container
+        if (!isLast) _buildArtworkOverlay(),
+        // Build the content of the card
+        _buildContent(context, playingSong),
+      ],
     );
   }
 
@@ -51,10 +51,10 @@ class PlayerDeck extends StatelessWidget {
   Widget _buildArtwork(MediaItem playingSong) {
     return ClipRRect(
       borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(0),  // Border radius ở góc trên trái
+        topLeft: Radius.circular(0), // Border radius ở góc trên trái
         topRight: Radius.circular(0), // Border radius ở góc trên phải
-        bottomLeft: Radius.zero,      // Không có border radius ở góc dưới trái
-        bottomRight: Radius.zero,     // Không có border radius ở góc dưới phải
+        bottomLeft: Radius.zero, // Không có border radius ở góc dưới trái
+        bottomRight: Radius.zero, // Không có border radius ở góc dưới phải
       ),
       child: Image.network(
         playingSong.artUri.toString(),
@@ -92,13 +92,17 @@ class PlayerDeck extends StatelessWidget {
   Widget _buildTitle(BuildContext context, MediaItem playingSong) {
     return ListTile(
       onTap: () {
-        isLast ? null :
-        // Handle tap on the title
-        Get.to(MainPlayerView(
-          songHandler: songHandler,
-          isLast: isLast,
-          name: playingSong.title,
-        ));
+        isLast
+            ? null
+            :
+              // Handle tap on the title
+              Get.to(
+                MainPlayerView(
+                  songHandler: songHandler,
+                  isLast: isLast,
+                  name: playingSong.title,
+                ),
+              );
         int index = songHandler.queue.value.indexOf(playingSong);
         onTap(index);
       },
@@ -106,19 +110,18 @@ class PlayerDeck extends StatelessWidget {
       leading: isLast
           ? null
           : DecoratedBox(
-        // Leading widget with a decorated box or artwork
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8.0),
-          color: isLast ? Colors.transparent : TColor.bg,
-        ),
-        child: Image.network(
-          playingSong.artUri.toString(),
-          fit: BoxFit.cover,
-          width: 60,
-          height: 60,
-        ),
-
-      ),
+              // Leading widget with a decorated box or artwork
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8.0),
+                color: isLast ? Colors.transparent : TColor.bg,
+              ),
+              child: Image.network(
+                playingSong.artUri.toString(),
+                fit: BoxFit.cover,
+                width: 60,
+                height: 60,
+              ),
+            ),
       title: Text(
         isLast ? "" : playingSong.title,
         maxLines: 1,
@@ -127,39 +130,38 @@ class PlayerDeck extends StatelessWidget {
       subtitle: playingSong.artist == null
           ? null
           : Text(
-        isLast ? "" : playingSong.artist!,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+              isLast ? "" : playingSong.artist!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
       trailing: isLast
           ? null
           : SizedBox(
-        // Trailing widget with song progress and play/pause button
-        height: 50,
-        width: 50,
-        child: _buildTrailingWidget(context, playingSong),
-      ),
+              // Trailing widget with song progress and play/pause button
+              height: 50,
+              width: 50,
+              child: _buildTrailingWidget(context, playingSong),
+            ),
     );
   }
+
   // Build the trailing widget with song progress and play/pause button
   Widget _buildTrailingWidget(BuildContext context, MediaItem playingSong) {
     return Center(
       // Play/Pause button
-      child: PlayPauseButton(
-        size: 30,
-        songHandler: songHandler,
-      ),
+      child: PlayPauseButton(size: 30, songHandler: songHandler),
     );
   }
+
   // Build the song progress section
   Widget _buildProgress(Duration totalDuration) {
     return isLast
         ? const SizedBox.shrink()
         : SongProgress(
-      // Use SongProgress widget to display progress bar
-      totalDuration: totalDuration,
-      songHandler: songHandler,
-      isPlayDeck: false,
-    );
+            // Use SongProgress widget to display progress bar
+            totalDuration: totalDuration,
+            songHandler: songHandler,
+            isPlayDeck: false,
+          );
   }
 }

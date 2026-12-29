@@ -1,4 +1,3 @@
-
 class SongModel {
   final String id;
   final String name;
@@ -14,7 +13,7 @@ class SongModel {
     required this.idCategory,
     required this.song,
     required this.image,
-    required this.lyrics
+    required this.lyrics,
   });
 
   factory SongModel.fromJson(Map<String, dynamic> json) {
@@ -25,7 +24,7 @@ class SongModel {
       idCategory: List<String>.from(json['idCastegory']),
       song: json['song'],
       image: json['image'],
-      lyrics: json['lirics']
+      lyrics: json['lirics'],
     );
   }
 
@@ -37,7 +36,7 @@ class SongModel {
       'idCastegory': idCategory,
       'song': song,
       'image': image,
-      'lirics':lyrics
+      'lirics': lyrics,
     };
   }
 }

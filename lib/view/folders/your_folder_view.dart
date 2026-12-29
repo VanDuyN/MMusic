@@ -6,6 +6,7 @@ import 'package:mmusic/common_widget/title_selection_color.dart';
 import 'package:mmusic/components/player_deck.dart';
 import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
+
 class YourFolderView extends StatefulWidget {
   final SongHandler songHandler;
   const YourFolderView({super.key, required this.songHandler});
@@ -19,38 +20,33 @@ class _YourFolderState extends State<YourFolderView> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Container(
-        margin: const EdgeInsets.only(left: 5,right: 5),
+        margin: const EdgeInsets.only(left: 5, right: 5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.only(top: 10,bottom: 10),
+              padding: const EdgeInsets.only(top: 10, bottom: 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            TColor.primaryTopIcon,
-                            TColor.primaryBottomIcon,
-
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(25)
+                      gradient: LinearGradient(
+                        colors: [
+                          TColor.primaryTopIcon,
+                          TColor.primaryBottomIcon,
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.circular(25),
                     ),
                     child: IconButton(
-                      onPressed: (){},
+                      onPressed: () {},
                       splashRadius: 26,
-                      icon: Icon(
-                        Icons.add,
-                        size: 24,
-                        color: TColor.bg,
-                      ),
+                      icon: Icon(Icons.add, size: 24, color: TColor.bg),
                     ),
                   ),
                   Container(
@@ -58,12 +54,12 @@ class _YourFolderState extends State<YourFolderView> {
                     child: Text(
                       "Thêm thư mục mới",
                       style: TextStyle(
-                          color: TColor.primaryText,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600
+                        color: TColor.primaryText,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -73,25 +69,25 @@ class _YourFolderState extends State<YourFolderView> {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            TColor.primaryTopIcon,
-                            TColor.primaryBottomIcon,
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(25)
+                      gradient: LinearGradient(
+                        colors: [
+                          TColor.primaryTopIcon,
+                          TColor.primaryBottomIcon,
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.circular(25),
                     ),
                     child: IconButton(
-                        onPressed: (){},
-                        color: TColor.darkGray,
-                        splashRadius: 26,
-                        icon: Icon(
-                          Icons.favorite_border,
-                          size: 24,
-                          color: TColor.bg,
-                        )
+                      onPressed: () {},
+                      color: TColor.darkGray,
+                      splashRadius: 26,
+                      icon: Icon(
+                        Icons.favorite_border,
+                        size: 24,
+                        color: TColor.bg,
+                      ),
                     ),
                   ),
                   Container(
@@ -99,9 +95,9 @@ class _YourFolderState extends State<YourFolderView> {
                     child: Text(
                       "Bài hát bạn yêu thích",
                       style: TextStyle(
-                          color: TColor.primaryText,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600
+                        color: TColor.primaryText,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -109,16 +105,13 @@ class _YourFolderState extends State<YourFolderView> {
               ),
             ),
             Container(
-              margin: const EdgeInsets.only(top:20),
+              margin: const EdgeInsets.only(top: 20),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    "assets/img/sort.png",
-                    width: 17,
-                    height: 13,),
-                  const TitleSelectionColor(title: "Đã nghe gần đây")
+                  Image.asset("assets/img/sort.png", width: 17, height: 13),
+                  const TitleSelectionColor(title: "Đã nghe gần đây"),
                 ],
               ),
             ),
@@ -126,19 +119,19 @@ class _YourFolderState extends State<YourFolderView> {
               child: ListView.builder(
                 shrinkWrap: true,
                 primary: false,
-                padding: const EdgeInsets.symmetric(vertical:8),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 scrollDirection: Axis.vertical,
                 itemCount: 4,
-                itemBuilder: (context,index){
+                itemBuilder: (context, index) {
                   var mOBJ = homeVM.yourFolderListArr[index];
-                  return YourFolderCell(mObj: mOBJ,);
+                  return YourFolderCell(mObj: mOBJ);
                 },
               ),
             ),
             Container(
               margin: const EdgeInsets.only(top: 15),
               child: Row(
-                children:[
+                children: [
                   Image.asset(
                     "assets/img/img_7.png",
                     width: 84,
@@ -154,17 +147,17 @@ class _YourFolderState extends State<YourFolderView> {
                         Text(
                           " Bài hát bạn đã thích",
                           style: TextStyle(
-                              color: TColor.primaryText,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700
+                            color: TColor.primaryText,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
                           "80 bài hát",
                           style: TextStyle(
-                              color: TColor.primaryText60,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700
+                            color: TColor.primaryText60,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -174,7 +167,7 @@ class _YourFolderState extends State<YourFolderView> {
               ),
             ),
             PlayerDeck(
-              songHandler:widget.songHandler,
+              songHandler: widget.songHandler,
               isLast: true,
               onTap: () {},
             ),

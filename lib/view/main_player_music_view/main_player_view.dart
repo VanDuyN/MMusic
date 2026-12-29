@@ -9,6 +9,7 @@ import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/view_model/home_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 class MainPlayerView extends StatefulWidget {
   final bool isLast;
   final SongHandler songHandler;
@@ -18,7 +19,7 @@ class MainPlayerView extends StatefulWidget {
     super.key,
     required this.songHandler,
     required this.isLast,
-    required this.name
+    required this.name,
   });
 
   @override
@@ -45,25 +46,25 @@ class _MainPlayerViewState extends State<MainPlayerView> {
 
   Future<String?> _checkUser() async {
     try {
-      SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+      SharedPreferences sharedPreferences =
+          await SharedPreferences.getInstance();
       String? token = sharedPreferences.getString('token');
       if (token == null) return null;
       Map<String, dynamic> jwtDecodeToken = JwtDecoder.decode(token);
-      setState(() {
-
-      });
+      setState(() {});
       return jwtDecodeToken['email'] as String?;
     } catch (e) {
-      setState(() {
-
-      });
+      setState(() {});
       debugPrint('Error decoding token: $e');
       return null;
     }
   }
 
   Future<void> _updateFavouriteStatus(MediaItem playingSong) async {
-    final isFavourite = await HomeViewModel().checkFavourite(playingSong.displayDescription.toString(), _userEmail);
+    final isFavourite = await HomeViewModel().checkFavourite(
+      playingSong.displayDescription.toString(),
+      _userEmail,
+    );
     setState(() {
       _isFavourite = isFavourite;
     });
@@ -71,19 +72,26 @@ class _MainPlayerViewState extends State<MainPlayerView> {
 
   void _onFavouriteButtonPressed(MediaItem playingSong) {
     final now = DateTime.now();
-    if (_lastPressedTime != null && now.difference(_lastPressedTime!) < const Duration(seconds: 2)) {
+    if (_lastPressedTime != null &&
+        now.difference(_lastPressedTime!) < const Duration(seconds: 2)) {
       return;
     }
     _lastPressedTime = now;
 
     if (_userEmail.isNotEmpty) {
       if (_isFavourite) {
-        API().deleteFavourite(playingSong.displayDescription.toString(), _userEmail);
+        API().deleteFavourite(
+          playingSong.displayDescription.toString(),
+          _userEmail,
+        );
         setState(() {
           _isFavourite = false;
         });
       } else {
-        API().addFavourite(playingSong.displayDescription.toString(), _userEmail);
+        API().addFavourite(
+          playingSong.displayDescription.toString(),
+          _userEmail,
+        );
         setState(() {
           _isFavourite = true;
         });
@@ -101,10 +109,7 @@ class _MainPlayerViewState extends State<MainPlayerView> {
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(
-            Icons.arrow_back_sharp,
-            weight: 28,
-          ),
+          icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
         title: Center(
           child: Text(
@@ -121,10 +126,7 @@ class _MainPlayerViewState extends State<MainPlayerView> {
             padding: const EdgeInsets.only(right: 5),
             child: IconButton(
               onPressed: () {},
-              icon: const Icon(
-                Icons.more_vert,
-                weight: 24,
-              ),
+              icon: const Icon(Icons.more_vert, weight: 24),
             ),
           ),
         ],
@@ -163,7 +165,7 @@ class _MainPlayerViewState extends State<MainPlayerView> {
         if (userSnapshot.connectionState == ConnectionState.waiting) {
           const Center(child: CircularProgressIndicator());
         } else if (userSnapshot.hasError) {
-           return const Center(child: Text('Lỗi khi lấy thông tin người dùng'));
+          return const Center(child: Text('Lỗi khi lấy thông tin người dùng'));
         }
 
         final userEmail = userSnapshot.data;
@@ -171,7 +173,10 @@ class _MainPlayerViewState extends State<MainPlayerView> {
           return const Center(child: Text('Người dùng không đăng nhập'));
         }
         return FutureBuilder<bool>(
-          future: HomeViewModel().checkFavourite(playingSong.displayDescription.toString(), userEmail),
+          future: HomeViewModel().checkFavourite(
+            playingSong.displayDescription.toString(),
+            userEmail,
+          ),
           builder: (context, favouriteSnapshot) {
             if (favouriteSnapshot.connectionState == ConnectionState.waiting) {
               const Center(child: CircularProgressIndicator());
@@ -188,11 +193,14 @@ class _MainPlayerViewState extends State<MainPlayerView> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(left: 30),
-                      child: Text("Lời", style: TextStyle(
-                        color: TColor.primaryText60,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 18,
-                      )),
+                      child: Text(
+                        "Lời",
+                        style: TextStyle(
+                          color: TColor.primaryText60,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                        ),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(right: 10),
@@ -215,10 +223,7 @@ class _MainPlayerViewState extends State<MainPlayerView> {
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [
-                        TColor.primaryBottomIcon,
-                        TColor.primary,
-                      ],
+                      colors: [TColor.primaryBottomIcon, TColor.primary],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
@@ -298,9 +303,7 @@ class _MainPlayerViewState extends State<MainPlayerView> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        PlayerButton(songHandler: widget.songHandler),
-      ],
+      children: [PlayerButton(songHandler: widget.songHandler)],
     );
   }
 
@@ -309,10 +312,10 @@ class _MainPlayerViewState extends State<MainPlayerView> {
       title: widget.isLast
           ? null
           : SongProgress(
-        totalDuration: totalDuration,
-        songHandler: widget.songHandler,
-        isPlayDeck: true,
-      ),
+              totalDuration: totalDuration,
+              songHandler: widget.songHandler,
+              isPlayDeck: true,
+            ),
     );
   }
 }

@@ -4,26 +4,28 @@ import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/folders/folders_view.dart';
 import 'package:mmusic/view/home/home_view.dart';
 import 'package:mmusic/view/search/search_view.dart';
-class MainTabview extends StatefulWidget{
-  final SongHandler songHandler ;
+
+class MainTabview extends StatefulWidget {
+  final SongHandler songHandler;
   const MainTabview({super.key, required this.songHandler});
   @override
   State<MainTabview> createState() => _MainTabViewState();
 }
-class _MainTabViewState extends State<MainTabview> with SingleTickerProviderStateMixin{
+
+class _MainTabViewState extends State<MainTabview>
+    with SingleTickerProviderStateMixin {
   TabController? controller;
   int selectTab = 0;
   @override
   void initState() {
     super.initState();
     controller = TabController(length: 3, vsync: this);
-    controller?.addListener((){
+    controller?.addListener(() {
       selectTab = controller?.index ?? 0;
-      setState(() {
-
-      });
+      setState(() {});
     });
   }
+
   @override
   void dispose() {
     super.dispose();
@@ -31,29 +33,32 @@ class _MainTabViewState extends State<MainTabview> with SingleTickerProviderStat
   }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
-          TabBarView(controller: controller,children: [
-            HomeView(songHandler: widget.songHandler,),
-            SearchView(songHandler: widget.songHandler,),
-            FoldersView(songHandler: widget.songHandler,),
-          ],
+          TabBarView(
+            controller: controller,
+            children: [
+              HomeView(songHandler: widget.songHandler),
+              SearchView(songHandler: widget.songHandler),
+              FoldersView(songHandler: widget.songHandler),
+            ],
           ),
         ],
       ),
 
       bottomNavigationBar: Container(
-        decoration:BoxDecoration(
-            color: TColor.bg,
-          boxShadow: const[
+        decoration: BoxDecoration(
+          color: TColor.bg,
+          boxShadow: const [
             BoxShadow(
               color: Colors.black38,
               blurRadius: 5,
               offset: Offset(0, -3),
             ),
-        ]),
+          ],
+        ),
         child: BottomAppBar(
           color: Colors.transparent,
           elevation: 0,
@@ -69,9 +74,9 @@ class _MainTabViewState extends State<MainTabview> with SingleTickerProviderStat
               Tab(
                 text: "Trang chủ",
                 icon: Image.asset(
-                    selectTab == 0
-                        ? "assets/img/home_tab_un.png"
-                        : "assets/img/home_tab.png",
+                  selectTab == 0
+                      ? "assets/img/home_tab_un.png"
+                      : "assets/img/home_tab.png",
                   width: 20,
                   height: 20,
                 ),
@@ -95,7 +100,7 @@ class _MainTabViewState extends State<MainTabview> with SingleTickerProviderStat
                   width: 20,
                   height: 20,
                 ),
-              )
+              ),
             ],
           ),
         ),

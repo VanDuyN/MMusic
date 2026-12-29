@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/main_tabview/main_tabview.dart';
-class SplashViewModel extends GetxController{
+
+class SplashViewModel extends GetxController {
   final SongHandler songHandler;
   var scaffoldKey = GlobalKey<ScaffoldState>();
 
-  SplashViewModel( {required this.songHandler});
-  void loadView() async{
+  SplashViewModel({required this.songHandler});
+  void loadView() async {
     await Future.delayed(const Duration(seconds: 2));
     Get.off(() => MainTabview(songHandler: songHandler));
   }
-  void openDrawer(){
+
+  void openDrawer() {
     scaffoldKey.currentState?.openDrawer();
   }
-  void closeDrawer(){
+
+  void closeDrawer() {
     scaffoldKey.currentState?.closeDrawer();
   }
-
 }

@@ -4,6 +4,7 @@ import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/services/song_handler.dart';
 import 'package:get/get.dart';
 import 'package:mmusic/view/main_player_music_view/main_player_view.dart';
+
 class SongsPlaylistCell extends StatelessWidget {
   final MediaItem mObj;
   final SongHandler songHandler;
@@ -16,31 +17,39 @@ class SongsPlaylistCell extends StatelessWidget {
     required this.songHandler,
     required this.isArtist,
     required this.songs,
-    required this.index});
+    required this.index,
+  });
 
   @override
   Widget build(BuildContext context) {
-    MediaItem song= mObj;
+    MediaItem song = mObj;
     return StreamBuilder<MediaItem?>(
       stream: songHandler.mediaItem.stream,
       builder: (context, snapshot) {
         MediaItem? playingSong = snapshot.data;
         return index == (songs.length - 1)
-            ? _buildLastSongItem(song,playingSong)
-            :_buildRegularSongItem(song,playingSong);
-      }
+            ? _buildLastSongItem(song, playingSong)
+            : _buildRegularSongItem(song, playingSong);
+      },
     );
   }
-  Widget _buildLastSongItem(MediaItem song,MediaItem? playing){
+
+  Widget _buildLastSongItem(MediaItem song, MediaItem? playing) {
     return InkWell(
-      onTap: ()async{
+      onTap: () async {
         await songHandler.skipToQueueItem(songs.length - 1);
-        Get.to(MainPlayerView(songHandler: songHandler,isLast: false,name: playing!.title,));
+        Get.to(
+          MainPlayerView(
+            songHandler: songHandler,
+            isLast: false,
+            name: playing!.title,
+          ),
+        );
       },
       child: Container(
         width: double.maxFinite,
-        padding:const EdgeInsets.all(1),
-        margin:const EdgeInsets.only(top: 10,right: 10),
+        padding: const EdgeInsets.all(1),
+        margin: const EdgeInsets.only(top: 10, right: 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,57 +64,65 @@ class SongsPlaylistCell extends StatelessWidget {
               ),
             ),
             Container(
-              margin:const EdgeInsets.only(left: 10,top: 3,right: 1,bottom: 1),
+              margin: const EdgeInsets.only(
+                left: 10,
+                top: 3,
+                right: 1,
+                bottom: 1,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
                     width: 240,
-                    child: Text(mObj.title,
+                    child: Text(
+                      mObj.title,
                       style: TextStyle(
-                          color: TColor.primaryText,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700
-                      ),),
+                        color: TColor.primaryText,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                  Text(isArtist ? "" : mObj.artist.toString(),
+                  Text(
+                    isArtist ? "" : mObj.artist.toString(),
                     style: TextStyle(
-                        color: TColor.primaryText60,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700
-                    ),),
+                      color: TColor.primaryText60,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
             const Spacer(),
             IconButton(
-                onPressed: (){},
-                icon:Icon(
-                  Icons.more_vert,
-                  color: TColor.primaryText,
-                )),
+              onPressed: () {},
+              icon: Icon(Icons.more_vert, color: TColor.primaryText),
+            ),
           ],
         ),
       ),
     );
   }
-  Widget _buildRegularSongItem(MediaItem song,MediaItem? playing){
+
+  Widget _buildRegularSongItem(MediaItem song, MediaItem? playing) {
     return InkWell(
-      onTap: ()async{
+      onTap: () async {
         await songHandler.skipToQueueItem(songs.indexOf(song));
         Get.to(
-            MainPlayerView(
-              songHandler: songHandler,
-              isLast: false,
-              name:  playing!.title,
-            )
+          MainPlayerView(
+            songHandler: songHandler,
+            isLast: false,
+            name: playing!.title,
+          ),
         );
       },
       child: Container(
         width: double.maxFinite,
-        padding:const EdgeInsets.all(1),
-        margin:const EdgeInsets.only(top: 10,right: 10),
+        padding: const EdgeInsets.all(1),
+        margin: const EdgeInsets.only(top: 10, right: 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,40 +137,46 @@ class SongsPlaylistCell extends StatelessWidget {
               ),
             ),
             Container(
-              margin:const EdgeInsets.only(left: 10,top: 3,right: 1,bottom: 1),
+              margin: const EdgeInsets.only(
+                left: 10,
+                top: 3,
+                right: 1,
+                bottom: 1,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
                     width: 240,
-                    child: Text(mObj.title,
+                    child: Text(
+                      mObj.title,
                       style: TextStyle(
-                          color: TColor.primaryText,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700
-                      ),),
+                        color: TColor.primaryText,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                  Text(isArtist ? "" : mObj.artist.toString(),
+                  Text(
+                    isArtist ? "" : mObj.artist.toString(),
                     style: TextStyle(
-                        color: TColor.primaryText60,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700
-                    ),),
+                      color: TColor.primaryText60,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
             const Spacer(),
             IconButton(
-                onPressed: (){},
-                icon:Icon(
-                  Icons.more_vert,
-                  color: TColor.primaryText,
-                )),
+              onPressed: () {},
+              icon: Icon(Icons.more_vert, color: TColor.primaryText),
+            ),
           ],
         ),
       ),
     );
   }
 }
-

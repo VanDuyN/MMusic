@@ -20,7 +20,7 @@ class AlbumModel {
       title: json['title'],
       image: json['image'],
       song: List<String>.from(json['song']),
-      idArtist: json['idAtrist']
+      idArtist: json['idAtrist'],
     );
   }
 }

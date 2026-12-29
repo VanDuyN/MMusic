@@ -7,10 +7,11 @@ import 'package:mmusic/services/song_handler.dart';
 import 'package:mmusic/view/main_player_music_view/main_player_view.dart';
 import 'package:mmusic/view_model/song_model.dart';
 import 'package:get/get.dart';
+
 class LibraryCell extends StatelessWidget {
   final SongModel song;
   final SongHandler songHandler;
-  const LibraryCell({super.key,required this.song, required this.songHandler});
+  const LibraryCell({super.key, required this.song, required this.songHandler});
   Future<String> getNameArtist(String id) async {
     String name;
     final jsonResponse = jsonDecode(await API().getArtistById(id));
@@ -20,32 +21,36 @@ class LibraryCell extends StatelessWidget {
     }
     return "";
   }
+
   Future<String> _getArtistNames(SongModel song) async {
     final artistNames = await Future.wait(
-        song.idArtist.map((id) => getNameArtist(id))
+      song.idArtist.map((id) => getNameArtist(id)),
     );
     return artistNames.join(', ');
   }
+
   @override
   Widget build(BuildContext context) {
     String url = API().getUrl();
-    return  Container(
-      margin: const EdgeInsets.only(top: 10,bottom: 10),
+    return Container(
+      margin: const EdgeInsets.only(top: 10, bottom: 10),
       child: InkWell(
         onTap: () {
           songHandler.initSongs(song: song);
-          Get.to(() => MainPlayerView(
-            songHandler: songHandler,
-            isLast: false,
-            name: song.name,
-          ));
+          Get.to(
+            () => MainPlayerView(
+              songHandler: songHandler,
+              isLast: false,
+              name: song.name,
+            ),
+          );
         },
         child: Row(
-          children:[
+          children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(5),
               child: Image.network(
-                url +song.image,
+                url + song.image,
                 width: 84,
                 height: 82,
                 fit: BoxFit.cover,
@@ -61,9 +66,9 @@ class LibraryCell extends StatelessWidget {
                   Text(
                     song.name,
                     style: TextStyle(
-                        color: TColor.primaryText,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700
+                      color: TColor.primaryText,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   FutureBuilder<String>(
@@ -79,7 +84,7 @@ class LibraryCell extends StatelessWidget {
                         final artistNames = snapshot.data!;
                         return Container(
                           margin: const EdgeInsets.only(top: 2),
-                          padding: const EdgeInsets.only( right: 1),
+                          padding: const EdgeInsets.only(right: 1),
                           child: Text(
                             artistNames,
                             maxLines: 2,
@@ -97,7 +102,6 @@ class LibraryCell extends StatelessWidget {
                 ],
               ),
             ),
-
           ],
         ),
       ),

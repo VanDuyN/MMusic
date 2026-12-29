@@ -13,7 +13,11 @@ class ListSongArtist extends StatefulWidget {
   final SongHandler songHandler;
   final Artist mObj;
 
-  const ListSongArtist({super.key, required this.songHandler, required this.mObj});
+  const ListSongArtist({
+    super.key,
+    required this.songHandler,
+    required this.mObj,
+  });
 
   @override
   _ListSongArtistState createState() => _ListSongArtistState();
@@ -27,11 +31,13 @@ class _ListSongArtistState extends State<ListSongArtist> {
     super.initState();
     _autoScrollController = AutoScrollController();
   }
+
   @override
   void dispose() {
     _autoScrollController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,18 +48,15 @@ class _ListSongArtistState extends State<ListSongArtist> {
           onPressed: () {
             Get.back();
           },
-          icon: const Icon(
-            Icons.arrow_back_sharp,
-            weight: 28,
-          ),
+          icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
         title: Center(
           child: Text(
             "Nghệ sĩ",
             style: TextStyle(
-                color: TColor.primaryText80,
-                fontSize: 20,
-                fontWeight: FontWeight.w600
+              color: TColor.primaryText80,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -62,10 +65,7 @@ class _ListSongArtistState extends State<ListSongArtist> {
             padding: const EdgeInsets.only(right: 5),
             child: IconButton(
               onPressed: () {},
-              icon: const Icon(
-                Icons.more_vert,
-                weight: 24,
-              ),
+              icon: const Icon(Icons.more_vert, weight: 24),
             ),
           ),
         ],
@@ -78,27 +78,32 @@ class _ListSongArtistState extends State<ListSongArtist> {
               width: double.maxFinite,
               padding: const EdgeInsets.all(8.0),
               child: Container(
-                padding:const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
                     Image.network(
                       url + widget.mObj.image,
                       width: double.maxFinite,
                       height: 320,
-                      fit: BoxFit.cover,),
+                      fit: BoxFit.cover,
+                    ),
                     Container(
-                      margin:const  EdgeInsets.symmetric(vertical: 10),
-                      child: Text(widget.mObj.name, style: TextStyle(
+                      margin: const EdgeInsets.symmetric(vertical: 10),
+                      child: Text(
+                        widget.mObj.name,
+                        style: TextStyle(
                           color: TColor.primaryText,
                           fontSize: 34,
-                          fontWeight: FontWeight.w900
-                      )),
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
-                    Text(widget.mObj.title,
+                    Text(
+                      widget.mObj.title,
                       style: TextStyle(
-                          color: TColor.primaryText60,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600
+                        color: TColor.primaryText60,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     StreamBuilder<List<MediaItem>>(
@@ -119,16 +124,20 @@ class _ListSongArtistState extends State<ListSongArtist> {
                             );
                           },
                         );
-                      }
+                      },
                     ),
-                    const SizedBox(height: 30,),
-                    PlayerDeck(songHandler: widget.songHandler, isLast: true, onTap: _scrollTo)
+                    const SizedBox(height: 30),
+                    PlayerDeck(
+                      songHandler: widget.songHandler,
+                      isLast: true,
+                      onTap: _scrollTo,
+                    ),
                   ],
                 ),
               ),
             ),
           ),
-          _buildPlayerDeck()
+          _buildPlayerDeck(),
         ],
       ),
     );
@@ -152,14 +161,18 @@ class _ListSongArtistState extends State<ListSongArtist> {
           isLast: false,
           onTap: _scrollTo,
         ),
-         Container(
-           color: TColor.bg,
-          child: const SizedBox(height: 30,width: double.maxFinite,),
-        )
+        Container(
+          color: TColor.bg,
+          child: const SizedBox(height: 30, width: double.maxFinite),
+        ),
       ],
     );
   }
+
   Stream<List<MediaItem>> _getQueueStream() {
-    return widget.songHandler.queue.stream; // Truy cập vào queue của songHandler
+    return widget
+        .songHandler
+        .queue
+        .stream; // Truy cập vào queue của songHandler
   }
 }

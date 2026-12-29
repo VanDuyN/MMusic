@@ -2,10 +2,15 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/services/song_handler.dart';
+
 class PlayPauseButton extends StatelessWidget {
   final SongHandler songHandler;
   final double size;
-  const PlayPauseButton({super.key, required this.songHandler, required this.size});
+  const PlayPauseButton({
+    super.key,
+    required this.songHandler,
+    required this.size,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,15 +24,12 @@ class PlayPauseButton extends StatelessWidget {
 
           // Return an IconButton that toggles play/pause on press
           return Container(
-            width: size*1.5,
-            height: size*1.5,
+            width: size * 1.5,
+            height: size * 1.5,
             decoration: BoxDecoration(
-              borderRadius:const  BorderRadius.all(Radius.circular(50)),
+              borderRadius: const BorderRadius.all(Radius.circular(50)),
               gradient: LinearGradient(
-                colors: [
-                  TColor.primaryTopIcon,
-                  TColor.primaryBottomIcon,
-                ],
+                colors: [TColor.primaryTopIcon, TColor.primaryBottomIcon],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -43,8 +45,16 @@ class PlayPauseButton extends StatelessWidget {
               },
               // Display a play or pause icon based on the playing status
               icon: playing
-                  ? Icon(Icons.pause_rounded, size: size,color: TColor.primaryText,)
-                  : Icon(Icons.play_arrow_outlined, size: size,color: TColor.primaryText),
+                  ? Icon(
+                      Icons.pause_rounded,
+                      size: size,
+                      color: TColor.primaryText,
+                    )
+                  : Icon(
+                      Icons.play_arrow_outlined,
+                      size: size,
+                      color: TColor.primaryText,
+                    ),
             ),
           );
         } else {

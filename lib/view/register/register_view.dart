@@ -16,7 +16,7 @@ class RegisterView extends StatefulWidget {
 class _RegisterViewState extends State<RegisterView> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _passwordController= TextEditingController();
+  final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _isObscurePassword = true;
   bool _isObscureConfirmPassword = true;
@@ -33,10 +33,7 @@ class _RegisterViewState extends State<RegisterView> {
             SizedBox(
               height: 215,
               width: 275,
-              child: Image.asset(
-                "assets/img/logo_app.png",
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset("assets/img/logo_app.png", fit: BoxFit.cover),
             ),
             const SizedBox(height: 28),
             Text(
@@ -49,24 +46,48 @@ class _RegisterViewState extends State<RegisterView> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    _buildTextField("Họ và tên", Icons.person_outline,_nameController),
+                    _buildTextField(
+                      "Họ và tên",
+                      Icons.person_outline,
+                      _nameController,
+                    ),
                     const SizedBox(height: 16),
-                    _buildTextField("Email", Icons.email_outlined,_emailController),
+                    _buildTextField(
+                      "Email",
+                      Icons.email_outlined,
+                      _emailController,
+                    ),
                     const SizedBox(height: 16),
-                    _buildPasswordTextField("Mật khẩu", _isObscurePassword, Icons.lock_outline,_passwordController),
+                    _buildPasswordTextField(
+                      "Mật khẩu",
+                      _isObscurePassword,
+                      Icons.lock_outline,
+                      _passwordController,
+                    ),
                     const SizedBox(height: 16),
-                    _buildPasswordTextField("Xác nhận mật khẩu", _isObscureConfirmPassword, Icons.key_outlined,_confirmPasswordController),
+                    _buildPasswordTextField(
+                      "Xác nhận mật khẩu",
+                      _isObscureConfirmPassword,
+                      Icons.key_outlined,
+                      _confirmPasswordController,
+                    ),
                     Container(
-                      margin: const EdgeInsets.fromLTRB(0,20,0,5),
+                      margin: const EdgeInsets.fromLTRB(0, 20, 0, 5),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50.0), // Độ cong của góc
+                        borderRadius: BorderRadius.circular(
+                          50.0,
+                        ), // Độ cong của góc
                         border: Border.all(
-                          color: TColor.primary.withValues(alpha: 0.5), // Màu viền và độ mờ của nó
+                          color: TColor.primary.withValues(
+                            alpha: 0.5,
+                          ), // Màu viền và độ mờ của nó
                           width: 0, // Độ dày của viền
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: TColor.primary.withValues(alpha: 0.8), // Màu của shadow
+                            color: TColor.primary.withValues(
+                              alpha: 0.8,
+                            ), // Màu của shadow
                             spreadRadius: 1, // Bán kính lan rộng của shadow
                             blurRadius: 10, // Độ mờ của shadow
                             offset: const Offset(0, 2), // Độ dịch chuyển của shadow theo chiều dọc và ngang
@@ -76,49 +97,73 @@ class _RegisterViewState extends State<RegisterView> {
                       child: ElevatedButton(
                         onPressed: () async {
                           if (_formKey.currentState?.validate() ?? false) {
-                             await API().register(
-                                _emailController.text,
-                                _passwordController.text,
-                                _nameController.text)
-                                ? Get.off(()=>  LoginView(songHandler: widget.songHandler,))
-                                : ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Center(
-                                      child: Text('Email đã tồn tại', style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: TColor.primaryText,
-                                        fontSize: 20
-                                      ),),
+                            await API().register(
+                                  _emailController.text,
+                                  _passwordController.text,
+                                  _nameController.text,
+                                )
+                                ? Get.off(
+                                    () => LoginView(
+                                      songHandler: widget.songHandler,
                                     ),
-                                    duration: const Duration(seconds: 2),
-                                    behavior: SnackBarBehavior.floating,
-                                    backgroundColor: TColor.primary,
-                                    padding:const EdgeInsets.all(20),
-                                    margin:const EdgeInsets.only(bottom: 400,left: 20,right: 20),
-                               ),
-                             );
-
+                                  )
+                                : ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Center(
+                                        child: Text(
+                                          'Email đã tồn tại',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: TColor.primaryText,
+                                            fontSize: 20,
+                                          ),
+                                        ),
+                                      ),
+                                      duration: const Duration(seconds: 2),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: TColor.primary,
+                                      padding: const EdgeInsets.all(20),
+                                      margin: const EdgeInsets.only(
+                                        bottom: 400,
+                                        left: 20,
+                                        right: 20,
+                                      ),
+                                    ),
+                                  );
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: TColor.primary, // Màu chữ của button khi được nhấn
+                          backgroundColor: TColor
+                              .primary, // Màu chữ của button khi được nhấn
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(50.0), // Độ cong của góc
+                            borderRadius: BorderRadius.circular(
+                              50.0,
+                            ), // Độ cong của góc
                           ),
                           elevation: 5,
-                          fixedSize: const Size(200, 50), // Kích thước cố định của button
+                          fixedSize: const Size(
+                            200,
+                            50,
+                          ), // Kích thước cố định của button
                         ),
                         child: const Text(
                           'Đăng ký',
-                          style: TextStyle(color: Colors.white, fontSize: 16), // Màu chữ của button
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ), // Màu chữ của button
                         ),
                       ),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text("Bạn đã có tài khoản? ",
-                          style: TextStyle(fontSize: 12, color: TColor.lightGray.withValues(alpha: 0.7)),
+                        Text(
+                          "Bạn đã có tài khoản? ",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: TColor.lightGray.withValues(alpha: 0.7),
+                          ),
                         ),
                         Container(
                           decoration: BoxDecoration(
@@ -133,14 +178,20 @@ class _RegisterViewState extends State<RegisterView> {
                             ],
                           ),
                           child: GestureDetector(
-                            onTap:(){
-                              Get.off(()=> LoginView(songHandler: widget.songHandler,));
+                            onTap: () {
+                              Get.off(
+                                () =>
+                                    LoginView(songHandler: widget.songHandler),
+                              );
                             },
-                            child: Text(" Đăng nhập ngay",style: TextStyle(color:TColor.primary ),),
+                            child: Text(
+                              " Đăng nhập ngay",
+                              style: TextStyle(color: TColor.primary),
+                            ),
                           ),
-                        )
+                        ),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -150,9 +201,14 @@ class _RegisterViewState extends State<RegisterView> {
       ),
     );
   }
-  Widget _buildTextField(String labelText, IconData icon,TextEditingController controller) {
+
+  Widget _buildTextField(
+    String labelText,
+    IconData icon,
+    TextEditingController controller,
+  ) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(10,0,10,0),
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       decoration: BoxDecoration(
         color: TColor.darkGray,
         borderRadius: BorderRadius.circular(8.0),
@@ -166,8 +222,11 @@ class _RegisterViewState extends State<RegisterView> {
           labelText: labelText,
           labelStyle: TextStyle(color: TColor.unfocused),
           icon: Icon(icon, color: TColor.lightGray.withValues(alpha: 0.5)),
-          errorStyle: TextStyle(color: Color(0xfff64040).withValues(alpha: 0.3), fontSize: 12), // Tùy chỉnh style của error text
-          errorBorder: InputBorder.none,// Tùy chỉnh style của error border
+          errorStyle: TextStyle(
+            color: Color(0xfff64040).withValues(alpha: 0.3),
+            fontSize: 12,
+          ), // Tùy chỉnh style của error text
+          errorBorder: InputBorder.none, // Tùy chỉnh style của error border
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {
@@ -179,7 +238,12 @@ class _RegisterViewState extends State<RegisterView> {
     );
   }
 
-  Widget _buildPasswordTextField(String labelText, bool obscureText, IconData icon,TextEditingController controller) {
+  Widget _buildPasswordTextField(
+    String labelText,
+    bool obscureText,
+    IconData icon,
+    TextEditingController controller,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
