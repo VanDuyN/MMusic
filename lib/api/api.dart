@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
-const url = "http://192.168.1.9:3000/";
+import 'package:mmusic/config/app_config.dart';
+final url = AppConfig.apiBaseUrl;
 
 class API{
   String getUrl(){
