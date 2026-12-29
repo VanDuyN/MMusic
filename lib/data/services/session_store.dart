@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,44 +31,83 @@ class SecureSessionStore implements SessionStore {
   );
 
   static const _tokenKey = 'token';
+
+  /// Set once a token left by a deleted installation is known to be gone.
   static const _initialisedKey = 'session_store_initialised';
+
+  /// Set while whatever the secure storage holds must not be used: after a
+  /// logout, and after a token could not be written over the previous one.
+  /// Not a secret, so it lives in the preferences, where it also works when
+  /// the secure storage does not.
+  static const _loggedOutKey = 'session_store_logged_out';
 
   final SharedPreferences _preferences;
   final FlutterSecureStorage _secure;
 
   @override
   Future<String?> readToken() async {
-    if (_preferences.getBool(_initialisedKey) ?? false) {
-      return _guard(() => _secure.read(key: _tokenKey));
+    if (_isSet(_loggedOutKey)) {
+      await _purge();
+      return null;
     }
 
-    // First run of this version. Older versions kept the token in plain text
-    // in the preferences: move it. Without one this is a new installation, and
-    // a token found in the Keychain is left over from a deleted one.
+    // Older versions kept the token in plain text in the preferences: move it.
     final legacy = _preferences.getString(_tokenKey);
-    if (legacy == null) {
-      await _guard(() => _secure.delete(key: _tokenKey));
-    } else {
-      await _guard(() => _secure.write(key: _tokenKey, value: legacy));
-      await _preferences.remove(_tokenKey);
+    if (legacy != null) {
+      await writeToken(legacy);
+      return legacy;
     }
-    await _preferences.setBool(_initialisedKey, true);
-    return legacy;
+
+    // First start of a new installation. The Keychain outlives the app, so a
+    // token found there belongs to a deleted installation. If it cannot be
+    // deleted now, the next start tries again.
+    if (!_isSet(_initialisedKey)) {
+      await _purge();
+      return null;
+    }
+
+    String? token;
+    await _attempt(() async => token = await _secure.read(key: _tokenKey));
+    return token;
   }
 
   @override
-  Future<void> writeToken(String token) =>
-      _guard(() => _secure.write(key: _tokenKey, value: token));
+  Future<void> writeToken(String token) async {
+    // Marked first and unmarked last: if anything fails in between, the next
+    // start asks for a login instead of using the previous token.
+    await _attempt(() => _preferences.setBool(_loggedOutKey, true));
+    final isWritten = await _attempt(
+      () => _secure.write(key: _tokenKey, value: token),
+    );
+    await _attempt(() => _preferences.remove(_tokenKey));
+    if (!isWritten) return;
+    await _attempt(() => _preferences.setBool(_initialisedKey, true));
+    await _attempt(() => _preferences.remove(_loggedOutKey));
+  }
 
   @override
-  Future<void> clear() => _guard(() => _secure.delete(key: _tokenKey));
+  Future<void> clear() async {
+    await _attempt(() => _preferences.setBool(_loggedOutKey, true));
+    await _purge();
+  }
 
-  static Future<T?> _guard<T>(Future<T?> Function() action) async {
+  bool _isSet(String key) => _preferences.getBool(key) ?? false;
+
+  Future<void> _purge() async {
+    await _attempt(() => _preferences.remove(_tokenKey));
+    if (await _attempt(() => _secure.delete(key: _tokenKey))) {
+      await _attempt(() => _preferences.setBool(_initialisedKey, true));
+    }
+  }
+
+  /// Runs [action] and returns whether it succeeded.
+  static Future<bool> _attempt(Future<Object?> Function() action) async {
     try {
-      return await action();
-    } on PlatformException catch (error) {
-      debugPrint('Secure storage is unavailable: ${error.code}');
-      return null;
+      // The preferences report a failed write by returning false.
+      return await action() != false;
+    } on Exception catch (error) {
+      debugPrint('Session storage failed: ${error.runtimeType}');
+      return false;
     }
   }
 }
