@@ -5,8 +5,8 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
-import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
+import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
 /// The songs of an album, an artist or a category, below its cover.
 class SongListView extends ConsumerWidget {

@@ -89,7 +89,7 @@ lib/
 | `ui/core` | any feature |
 | `ui/features/x` | feature `y`, except `shell`, which puts features together |
 
-`test/architecture_test.dart` fails the build when one of these is broken, when
+`test/architecture_test.dart` fails when one of these is broken, when
 a removed package comes back, or when an old folder reappears.
 
 ## State
