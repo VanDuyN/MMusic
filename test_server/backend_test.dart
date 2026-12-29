@@ -1,0 +1,169 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/config/app_config.dart';
+import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/repositories/auth_repository.dart';
+import 'package:mmusic/data/repositories/catalog_repository.dart';
+import 'package:mmusic/data/repositories/favourites_repository.dart';
+import 'package:mmusic/data/repositories/playlists_repository.dart';
+import 'package:mmusic/data/services/api_client.dart';
+import 'package:mmusic/data/services/response_cache.dart';
+import 'package:mmusic/data/services/session_store.dart';
+
+import '../test/support/memory_response_cache.dart';
+import '../test/support/memory_session_store.dart';
+
+/// The app's data layer against a running mmusic-backend, so that a change of
+/// the API on either side is noticed. Not part of `flutter test`: see
+/// the README for how to run it.
+void main() {
+  const password = 'only-for-this-test';
+  final email = 'app-${DateTime.now().microsecondsSinceEpoch}@example.com';
+  late ProviderContainer app;
+  late MemorySessionStore store;
+
+  setUpAll(() {
+    // It creates an account, which must never happen on a real server.
+    final host = Uri.parse(AppConfig.apiBaseUrl).host;
+    if (host != 'localhost' && host != '127.0.0.1') {
+      fail('Run this only against a backend on this computer, not $host');
+    }
+    store = MemorySessionStore();
+    app = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        responseCacheProvider.overrideWithValue(MemoryResponseCache()),
+        sessionStoreProvider.overrideWithValue(store),
+      ],
+    );
+  });
+  tearDownAll(() => app.dispose());
+
+  AuthRepository auth() => app.read(authRepositoryProvider.notifier);
+  CatalogRepository catalog() => app.read(catalogRepositoryProvider);
+
+  test('reads the catalogue, and its parts agree', () async {
+    final all = await catalog().all();
+    expect(all.songs, isNotEmpty);
+    expect(all.albums, isNotEmpty);
+    expect(catalog().usesSavedCopy, isFalse);
+    for (final song in all.songs) {
+      expect([
+        song.id,
+        song.name,
+        song.audio,
+        song.artistName,
+      ], everyElement(isNotEmpty));
+    }
+
+    final song = all.songs.first;
+    final byArtist = await catalog().songsByArtist(song.artistIds.first);
+    final byCategory = await catalog().songsByCategory(song.categoryIds.first);
+    expect(byArtist, contains(song));
+    expect(byCategory, contains(song));
+
+    final ids = [all.songs.last.id, song.id];
+    final byIds = await catalog().songsByIds(ids);
+    expect([for (final song in byIds) song.id], ids);
+  });
+
+  test('serves the sound and pictures it names, and parts of them', () async {
+    final song = (await catalog().songs()).first;
+    final client = HttpClient();
+    addTearDown(client.close);
+    for (final path in [song.audio, song.image]) {
+      final request = await client.getUrl(Uri.parse(AppConfig.mediaUrl(path)!));
+      // Players ask for a part of a file when the user seeks.
+      request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-9');
+      final response = await request.close();
+      expect(response.statusCode, HttpStatus.partialContent, reason: path);
+      expect(await response.expand((bytes) => bytes).length, 10);
+    }
+  });
+
+  test('registers once, and says why not twice', () async {
+    await auth().register(name: 'App', email: email, password: password);
+    await expectLater(
+      auth().register(name: 'App', email: email, password: password),
+      _fails(ApiErrorKind.conflict),
+    );
+  });
+
+  test('a wrong password is refused, the right one logs in', () async {
+    await expectLater(
+      auth().login(email: email, password: '$password!'),
+      _fails(ApiErrorKind.unauthorized),
+    );
+    expect(app.read(authRepositoryProvider).isLoggedIn, isFalse);
+
+    await auth().login(email: email, password: password);
+    expect(app.read(authRepositoryProvider).user?.name, 'App');
+    expect(store.token, isNotEmpty);
+
+    await auth().rename('Renamed');
+    expect(app.read(authRepositoryProvider).user?.name, 'Renamed');
+  });
+
+  test('keeps a favourite on the server', () async {
+    final songId = (await catalog().songs()).first.id;
+    final favourites = app.read(favouritesRepositoryProvider.notifier);
+    await favourites.load();
+    await favourites.toggle(songId);
+    await favourites.load();
+    expect(app.read(favouritesRepositoryProvider).ids, [songId]);
+
+    await favourites.toggle(songId);
+    await favourites.load();
+    expect(app.read(favouritesRepositoryProvider).ids, isEmpty);
+  });
+
+  test('keeps a playlist on the server', () async {
+    final songId = (await catalog().songs()).first.id;
+    await app.read(playlistsRepositoryProvider.future);
+    final playlists = app.read(playlistsRepositoryProvider.notifier);
+    final created = await playlists.create('Evening');
+    await playlists.addSong(created.id, songId);
+    await playlists.rename(created.id, 'Night');
+    await playlists.reload();
+    final saved = (await app.read(playlistsRepositoryProvider.future)).single;
+    expect(saved.name, 'Night');
+    expect(saved.songIds, [songId]);
+
+    await playlists.removeSong(created.id, songId);
+    await playlists.delete(created.id);
+    await playlists.reload();
+    expect(await app.read(playlistsRepositoryProvider.future), isEmpty);
+  });
+
+  test(
+    'a new password replaces the old, and logging out ends the token',
+    () async {
+      const next = '$password-2';
+      await auth().changePassword(current: password, next: next);
+      // Still logged in with the token of this device.
+      await app.read(favouritesRepositoryProvider.notifier).load();
+      expect(app.read(authRepositoryProvider).isLoggedIn, isTrue);
+
+      final token = store.token;
+      await auth().logout();
+      expect(store.token, isNull);
+      await expectLater(
+        auth().login(email: email, password: password),
+        _fails(ApiErrorKind.unauthorized),
+      );
+
+      final old = ApiClient(baseUrl: AppConfig.apiBaseUrl)..token = token;
+      await expectLater(
+        old.post('getAllFavourite', {'email': email}),
+        _fails(ApiErrorKind.unauthorized),
+      );
+      await auth().login(email: email, password: next);
+      expect(app.read(authRepositoryProvider).isLoggedIn, isTrue);
+    },
+  );
+}
+
+Matcher _fails(ApiErrorKind kind) =>
+    throwsA(isA<ApiException>().having((error) => error.kind, 'kind', kind));

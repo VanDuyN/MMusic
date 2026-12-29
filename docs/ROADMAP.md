@@ -44,6 +44,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Test lớp dữ liệu | | xong, `refactor/data-layer` |
 | Test trình phát, test màn hình | Giữ các lỗi văng không quay lại | xong, `refactor/playback-and-screens` |
 | Test từng view model | | xong, `refactor/riverpod` |
+| Test lớp dữ liệu với backend thật | API đổi một bên là bên kia hỏng mà test giả không thấy | xong, `test/against-real-backend` |
 | Test tích hợp trên máy ảo | Luồng thật từ đăng nhập tới phát nhạc | chưa làm, cần máy ảo |
 
 ## Hiệu năng
