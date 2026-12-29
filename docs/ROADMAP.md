@@ -34,6 +34,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 |---|---|---|
 | Token trong Keychain, Keystore | Trước để ở preferences | xong, `fix/secure-token-storage` |
 | Bản release bắt buộc https | Token không đi qua mạng dạng chữ thường | xong, `fix/release-requires-https` |
+| Gia hạn phiên đăng nhập | Dùng hằng ngày vẫn bị đăng xuất sau 7 ngày | xong, `feat/keep-session` |
 | Kiểm kho token trên máy thật | Mới kiểm bằng test | chưa làm, cần thiết bị |
 | Quên mật khẩu, xác thực email | Mất mật khẩu là mất tài khoản | chưa làm, cần dịch vụ gửi thư |
 

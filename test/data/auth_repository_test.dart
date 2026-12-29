@@ -121,6 +121,78 @@ void main() {
     expect(session().expired, isTrue);
   });
 
+  group('renewing the token', () {
+    final old = fakeToken(email, age: const Duration(days: 2));
+    final renewed = fakeToken(email, validFor: const Duration(days: 7));
+    ResponseBody renew(RequestOptions _) =>
+        json({'status': true, 'token': renewed});
+
+    test('happens at the start, once the token is a day old', () async {
+      final backend = FakeBackend({
+        'getDataUser': profile,
+        'renewToken': renew,
+      });
+      final (auth, session, store) = create(backend, token: old);
+      await auth.restore();
+      expect(store.token, renewed);
+      expect(backend.api.token, renewed);
+      expect(session().user?.name, 'An');
+
+      final (fresh, _, _) = create(backend, token: fakeToken(email));
+      await fresh.restore();
+      expect(backend.calls('renewToken'), 1);
+    });
+
+    test('keeps the old token when the answer is of no use', () async {
+      for (final answer in <Handler>[
+        offline,
+        (_) => json({'status': false}, status: 404),
+        (_) => json({'status': true}),
+        (_) => json({'status': true, 'token': 'damaged'}),
+        (_) => json({'status': true, 'token': fakeToken('other@b.c')}),
+      ]) {
+        final backend = FakeBackend({
+          'getDataUser': profile,
+          'renewToken': answer,
+        });
+        final (auth, session, store) = create(backend, token: old);
+        await auth.restore();
+        expect(store.token, old);
+        expect(backend.api.token, old);
+        expect(session().isLoggedIn, isTrue);
+      }
+    });
+
+    test('does not undo a logout that came in between', () async {
+      late AuthRepository auth;
+      final backend = FakeBackend({
+        'getDataUser': profile,
+        'logout': (_) => json({'status': true}),
+        'renewToken': (request) async {
+          await auth.logout();
+          return renew(request);
+        },
+      });
+      final (repository, session, store) = create(backend, token: old);
+      auth = repository;
+      await auth.restore();
+      expect(store.token, isNull);
+      expect(backend.api.token, isNull);
+      expect(session().isLoggedIn, isFalse);
+    });
+
+    test('is not tried after the server refused the token', () async {
+      final backend = FakeBackend({
+        'getDataUser': (_) => json({'status': false}, status: 401),
+        'renewToken': renew,
+      });
+      final (auth, session, _) = create(backend, token: old);
+      await auth.restore();
+      expect(backend.calls('renewToken'), 0);
+      expect(session().expired, isTrue);
+    });
+  });
+
   group('logout', () {
     Future<(AuthRepository, Session Function(), FakeBackend)> loggedIn(
       Handler logout,

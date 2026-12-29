@@ -17,6 +17,8 @@ A rebuild from the inside. The screens look the same.
   saved by the last visit.
 - The app continues with the last queue after a restart.
 - Change name, change password, delete the account.
+- People who open the app every few days stay logged in: it renews the
+  login token at the start.
 - English next to Vietnamese.
 - Loading, empty and error states with a retry on every screen that loads data,
   and pull to refresh.

@@ -67,13 +67,18 @@ Map<String, dynamic> bodyOf(RequestOptions request) =>
 
 /// An unsigned token shaped like the backend's; the app never checks the
 /// signature.
-String fakeToken(String email, {Duration validFor = const Duration(hours: 1)}) {
+String fakeToken(
+  String email, {
+  Duration validFor = const Duration(hours: 1),
+  Duration age = Duration.zero,
+}) {
   String part(Object value) =>
       base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
   final expiry = DateTime.now().add(validFor).millisecondsSinceEpoch ~/ 1000;
+  final issued = DateTime.now().subtract(age).millisecondsSinceEpoch ~/ 1000;
   return [
     part({'alg': 'none'}),
-    part({'email': email, 'exp': expiry}),
+    part({'email': email, 'iat': issued, 'exp': expiry}),
     'signature',
   ].join('.');
 }

@@ -52,8 +52,13 @@ class SecureSessionStore implements SessionStore {
   final SharedPreferences _preferences;
   final FlutterSecureStorage _secure;
 
+  /// Ends when the operations asked for so far have ended.
+  Future<void> _previous = Future.value();
+
   @override
-  Future<String?> readToken() async {
+  Future<String?> readToken() => _inTurn(_read);
+
+  Future<String?> _read() async {
     if (_isSet(_loggedOutKey)) {
       await _purge();
       return null;
@@ -62,7 +67,7 @@ class SecureSessionStore implements SessionStore {
     // Older versions kept the token in plain text in the preferences: move it.
     final legacy = _preferences.getString(_tokenKey);
     if (legacy != null) {
-      await writeToken(legacy);
+      await _write(legacy);
       return legacy;
     }
 
@@ -80,7 +85,9 @@ class SecureSessionStore implements SessionStore {
   }
 
   @override
-  Future<void> writeToken(String token) async {
+  Future<void> writeToken(String token) => _inTurn(() => _write(token));
+
+  Future<void> _write(String token) async {
     // Marked first and unmarked last: if anything fails in between, the next
     // start asks for a login instead of using the previous token.
     await _attempt(() => _preferences.setBool(_loggedOutKey, true));
@@ -94,9 +101,20 @@ class SecureSessionStore implements SessionStore {
   }
 
   @override
-  Future<void> clear() async {
+  Future<void> clear() => _inTurn(_clear);
+
+  Future<void> _clear() async {
     await _attempt(() => _preferences.setBool(_loggedOutKey, true));
     await _purge();
+  }
+
+  /// One operation at a time, in the order they were asked for. Each has
+  /// several steps: a logout that ran in the middle of a write would be undone
+  /// by the rest of that write.
+  Future<T> _inTurn<T>(Future<T> Function() action) {
+    final result = _previous.then((_) => action());
+    _previous = result.then<void>((_) {}, onError: (_) {});
+    return result;
   }
 
   bool _isSet(String key) => _preferences.getBool(key) ?? false;
