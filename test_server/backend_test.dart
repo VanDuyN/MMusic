@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
@@ -67,6 +68,15 @@ void main() {
     final ids = [all.songs.last.id, song.id];
     final byIds = await catalog().songsByIds(ids);
     expect([for (final song in byIds) song.id], ids);
+  });
+
+  test('counts a play for the albums that have the song', () async {
+    final album = (await catalog().albums()).last;
+    await catalog().countPlay(album.songIds.first);
+    await catalog().refresh();
+    final after = await catalog().albums();
+    expect(after.last.plays, album.plays + 1);
+    expect(after.mostPlayedFirst.first.id, album.id);
   });
 
   test('serves the sound and pictures it names, and parts of them', () async {

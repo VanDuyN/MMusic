@@ -88,6 +88,11 @@ class CatalogRepository {
     );
   }
 
+  /// Not sent again when it fails: the server would count twice if only its
+  /// answer got lost.
+  Future<void> countPlay(String songId) =>
+      _api.post('countPlay', {'id': songId});
+
   Future<List<Song>> songsByArtist(String artistId) => _ask(
     'getSongByIdArtist',
     {'id': artistId},

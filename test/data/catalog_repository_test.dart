@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/models/album.dart';
+import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 
@@ -58,6 +60,24 @@ void main() {
     ).songs();
     expect(songs.map((s) => s.artistName), ['An, Bình', 'An', '']);
     expect(backend.calls('getAllArist'), 1);
+  });
+
+  test('puts the most played albums first, the others keep their order', () {
+    Album album(String id, Object? plays) =>
+        Album.fromJson({'_id': id, 'name': id, 'plays': plays});
+    final albums = [
+      album('a', 0),
+      // What an older backend, or an older saved copy, leaves out.
+      album('b', null),
+      album('c', 7),
+      album('d', 'many'),
+      album('e', 7),
+      album('f', 9),
+    ];
+    expect(
+      [for (final album in albums.mostPlayedFirst) album.id],
+      ['f', 'c', 'e', 'a', 'b', 'd'],
+    );
   });
 
   test('shares and keeps a list', () async {

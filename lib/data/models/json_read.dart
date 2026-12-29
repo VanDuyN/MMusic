@@ -3,6 +3,9 @@
 /// of a list.
 String readString(Object? value) => value == null ? '' : '$value';
 
+int readCount(Object? value) =>
+    value is num && value.isFinite ? value.toInt() : 0;
+
 /// Reads a list of ids. A single value is accepted as a one-element list.
 List<String> readStringList(Object? value) => switch (value) {
   null || '' => const [],

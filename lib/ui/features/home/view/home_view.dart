@@ -136,7 +136,7 @@ class _Sections extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final albums = catalogue.albums.take(6).toList();
+    final albums = catalogue.albums.mostPlayedFirst.take(6).toList();
     final songs = catalogue.songs.take(20).toList();
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

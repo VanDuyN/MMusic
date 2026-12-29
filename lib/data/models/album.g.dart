@@ -15,4 +15,5 @@ _Album _$AlbumFromJson(Map<String, dynamic> json) => _Album(
   songIds: json['song'] == null
       ? const <String>[]
       : readStringList(json['song']),
+  plays: json['plays'] == null ? 0 : readCount(json['plays']),
 );
