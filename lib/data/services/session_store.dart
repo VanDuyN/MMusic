@@ -1,8 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:logging/logging.dart';
 import 'package:mmusic/data/services/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+final _log = Logger('session_store');
 
 final sessionStoreProvider = Provider<SessionStore>(
   (ref) => SecureSessionStore(ref.watch(sharedPreferencesProvider)),
@@ -112,7 +114,7 @@ class SecureSessionStore implements SessionStore {
       // The preferences report a failed write by returning false.
       return await action() != false;
     } on Exception catch (error) {
-      debugPrint('Session storage failed: ${error.runtimeType}');
+      _log.warning('Session storage failed: ${error.runtimeType}');
       return false;
     }
   }

@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
@@ -7,6 +7,8 @@ import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/services/api_client.dart';
+
+final _log = Logger('catalog');
 
 final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => CatalogRepository(ref.watch(apiClientProvider)),
@@ -121,7 +123,7 @@ class CatalogRepository {
 
   static Future<T> _keepUnlessFailed<T>(
     Future<T> request,
-    VoidCallback forget,
+    void Function() forget,
   ) async {
     try {
       return await request;
@@ -145,7 +147,7 @@ class CatalogRepository {
       try {
         result.add(fromJson(item));
       } on FormatException catch (error) {
-        debugPrint('Skipped a $T from the API: $error');
+        _log.warning('Skipped a $T from the API', error);
       }
     }
     return List.unmodifiable(result);

@@ -5,24 +5,47 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:mmusic/app.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
-import 'package:mmusic/config/configuration_error_app.dart';
+import 'package:mmusic/config/logging.dart';
+import 'package:mmusic/config/startup_error_app.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+final _log = Logger('main');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureLogging();
+  installErrorHandler();
   try {
     AppConfig.apiBaseUrl;
+    await _start();
   } on ConfigurationException catch (error) {
-    debugPrint('$error');
-    runApp(ConfigurationErrorApp(message: error.message));
-    return;
+    _log.severe('Unusable configuration', error);
+    runApp(
+      StartupErrorApp(
+        title: 'Ứng dụng chưa được cấu hình đúng',
+        message: error.message,
+      ),
+    );
+  } catch (error, stack) {
+    _log.severe('Start failed', error, stack);
+    // Better than staying on an empty screen.
+    runApp(
+      const StartupErrorApp(
+        title: 'Không khởi động được ứng dụng',
+        message: 'Hãy đóng hẳn ứng dụng rồi mở lại.',
+      ),
+    );
   }
+}
+
+Future<void> _start() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   final songHandler = await AudioService.init(
@@ -65,6 +88,6 @@ Future<void> _configureAudioSession() async {
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.music());
   } catch (error) {
-    debugPrint('Audio session not configured: $error');
+    _log.warning('Audio session not configured', error);
   }
 }

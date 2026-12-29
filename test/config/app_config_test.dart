@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/config/app_config.dart';
-import 'package:mmusic/config/configuration_error_app.dart';
+import 'package:mmusic/config/startup_error_app.dart';
 
 void main() {
   group('resolveBaseUrl', () {
@@ -68,8 +68,10 @@ void main() {
   });
 
   testWidgets('a bad configuration is explained on screen', (tester) async {
-    await tester.pumpWidget(const ConfigurationErrorApp(message: 'why'));
-    expect(find.text('Ứng dụng chưa được cấu hình đúng'), findsOneWidget);
+    await tester.pumpWidget(
+      const StartupErrorApp(title: 'Title', message: 'why'),
+    );
+    expect(find.text('Title'), findsOneWidget);
     expect(find.text('why'), findsOneWidget);
   });
 

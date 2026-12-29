@@ -1,13 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:logging/logging.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/session.dart';
 import 'package:mmusic/data/models/user_profile.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/session_store.dart';
+
+final _log = Logger('auth');
 
 final authRepositoryProvider = NotifierProvider<AuthRepository, Session>(
   AuthRepository.new,
@@ -87,7 +89,7 @@ class AuthRepository extends Notifier<Session> {
       if (state.user?.email != email) return;
       state = Session(user: UserProfile.fromJson(data));
     } on ApiException catch (error) {
-      debugPrint('Profile not loaded: $error');
+      _log.warning('Profile not loaded', error);
     }
   }
 
