@@ -19,7 +19,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 |---|---|---|
 | Riverpod thay GetX, Provider | Một cách quản lý trạng thái và cấp phụ thuộc | chưa làm |
 | go_router | Một bảng đường dẫn, một chỗ chặn chưa đăng nhập | chưa làm |
-| dio có interceptor | Token, 401, thử lại, log ở một chỗ | chưa làm |
+| dio có interceptor | Token, 401, thử lại, log ở một chỗ | xong, `refactor/dio-client` |
 | freezed + json_serializable | Model bất biến, so sánh được | xong, `refactor/generated-models` |
 | cached_network_image | Ảnh bìa không tải lại mỗi lần mở app | chưa làm |
 | Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | chưa làm |

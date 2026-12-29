@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 
 import '../support/fake_backend.dart';
 
-http.Response list(List<Object?> items) =>
+ResponseBody list(List<Object?> items) =>
     json({'status': true, 'success': items});
 
-final artists = list([
+ResponseBody artists(_) => list([
   {'_id': 'a1', 'name': 'An'},
   {'_id': 'a2', 'name': 'Bình'},
 ]);
@@ -24,7 +24,7 @@ Map<String, Object?> song(String id, [List<String> artists = const ['a1']]) => {
 void main() {
   test('fills in the names of all artists with one artist request', () async {
     final backend = FakeBackend({
-      'getAllArist': (_) => artists,
+      'getAllArist': artists,
       'getAllSong': (_) => list([
         song('1', ['a1', 'a2']),
         song('2'),
@@ -37,7 +37,7 @@ void main() {
   });
 
   test('shares and keeps a list until it is invalidated', () async {
-    final backend = FakeBackend({'getAllArist': (_) => artists});
+    final backend = FakeBackend({'getAllArist': artists});
     final catalog = CatalogRepository(backend.api);
     await Future.wait([catalog.artists(), catalog.artists()]);
     await catalog.artists();
@@ -51,7 +51,7 @@ void main() {
     final backend = FakeBackend({'getAllArist': (_) => json({}, status: 500)});
     final catalog = CatalogRepository(backend.api);
     await expectLater(catalog.artists(), throwsA(isA<ApiException>()));
-    backend.handlers['getAllArist'] = (_) => artists;
+    backend.handlers['getAllArist'] = artists;
     expect(await catalog.artists(), hasLength(2));
   });
 
@@ -81,7 +81,7 @@ void main() {
     'songsByIds keeps the requested order and skips the empty call',
     () async {
       final backend = FakeBackend({
-        'getAllArist': (_) => artists,
+        'getAllArist': artists,
         'getSongByIds': (_) => list([song('1'), song('2')]),
       });
       final catalog = CatalogRepository(backend.api);

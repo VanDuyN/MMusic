@@ -39,7 +39,9 @@ class FavouritesRepository extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final body = await _api.post('getAllFavourite', {'email': email});
+      final body = await _api.post('getAllFavourite', {
+        'email': email,
+      }, idempotent: true);
       final ids = body['success'];
       if (ids is! List) throw const ApiException(ApiErrorKind.badResponse);
       if (_email != email) return;

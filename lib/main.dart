@@ -4,7 +4,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:mmusic/app.dart';
 import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
@@ -39,7 +38,7 @@ Future<void> main() async {
     ),
   );
 
-  final api = ApiClient(client: http.Client(), baseUrl: baseUrl);
+  final api = ApiClient(baseUrl: baseUrl);
   final preferences = await SharedPreferences.getInstance();
   final auth = AuthRepository(api, SecureSessionStore(preferences));
   final favourites = FavouritesRepository(api, auth);

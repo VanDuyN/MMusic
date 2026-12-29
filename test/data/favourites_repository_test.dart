@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
@@ -33,7 +33,9 @@ void main() {
 
   Future<void> logIn() async {
     await auth.restore();
-    await pumpEventQueue();
+    do {
+      await pumpEventQueue();
+    } while (favourites.isLoading);
   }
 
   test('loads after login and empties after logout', () async {
@@ -65,7 +67,7 @@ void main() {
 
   test('ignores a second tap while the first is on its way', () async {
     await logIn();
-    final answer = Completer<http.Response>();
+    final answer = Completer<ResponseBody>();
     backend.handlers['addFavourite'] = (_) => answer.future;
     final first = favourites.toggle('3');
     await favourites.toggle('3');

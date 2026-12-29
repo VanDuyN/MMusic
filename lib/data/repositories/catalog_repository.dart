@@ -67,11 +67,13 @@ class CatalogRepository {
     );
   }
 
-  Future<List<Song>> songsByArtist(String artistId) =>
-      _api.post('getSongByIdArtist', {'id': artistId}).then(_parseSongs);
+  Future<List<Song>> songsByArtist(String artistId) => _api
+      .post('getSongByIdArtist', {'id': artistId}, idempotent: true)
+      .then(_parseSongs);
 
-  Future<List<Song>> songsByCategory(String categoryId) =>
-      _api.post('getSongByIdCategory', {'id': categoryId}).then(_parseSongs);
+  Future<List<Song>> songsByCategory(String categoryId) => _api
+      .post('getSongByIdCategory', {'id': categoryId}, idempotent: true)
+      .then(_parseSongs);
 
   /// Songs in the order of [ids]. Ids the server does not know are left out.
   Future<List<Song>> songsByIds(List<String> ids) async {
