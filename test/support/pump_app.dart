@@ -95,7 +95,12 @@ Future<void> pumpTall(WidgetTester tester, Widget app) async {
 /// Taps something that asks the server, and waits for the answer to show.
 Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
-  // Settles between the parts of an answer, so give those time first.
+  await settleAnswers(tester);
+}
+
+/// Waits for the fake server and then for the screen. `pumpAndSettle` alone
+/// can stop between the parts of an answer, when nothing moves on screen.
+Future<void> settleAnswers(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 10));
   }

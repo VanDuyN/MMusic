@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/auth/view/register_view.dart';
+import 'package:mmusic/ui/features/playlists/view/playlist_view.dart';
 import 'package:mmusic/ui/features/profile/view/profile_view.dart';
 import 'package:mmusic/ui/features/songs/view/favourite_songs_view.dart';
 import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
@@ -23,6 +24,7 @@ Map<String, Handler> handlers() => {
   }),
   for (final path in [
     'getAllFavourite',
+    'getAllPlaylist',
     'getAllSong',
     'getAllAlbum',
     'getAllArist',
@@ -56,6 +58,17 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('what is below a private screen is private too', (tester) async {
+    await start(tester);
+    home.go(Routes.playlist('p1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginView), findsOneWidget);
+
+    await logIn(tester);
+    expect(find.byType(PlaylistView), findsOneWidget);
+    expect(find.text('Danh sách phát này không còn nữa'), findsOneWidget);
+  });
 
   testWidgets('a private screen asks to log in, then opens', (tester) async {
     await start(tester);

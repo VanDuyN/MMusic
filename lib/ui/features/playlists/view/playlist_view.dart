@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mmusic/data/api_exception.dart';
+import 'package:mmusic/data/models/playlist.dart';
+import 'package:mmusic/ui/core/l10n/l10n.dart';
+import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/utils/messages.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
+import 'package:mmusic/ui/core/view_models/playlists_view_model.dart';
+import 'package:mmusic/ui/core/widgets/add_to_playlist.dart';
+import 'package:mmusic/ui/core/widgets/loader_view.dart';
+import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
+import 'package:mmusic/ui/features/playlists/view_model/playlist_songs_view_model.dart';
+
+/// The songs of one playlist, in the order they were added.
+class PlaylistView extends ConsumerWidget {
+  const PlaylistView({super.key, required this.id});
+
+  final String id;
+
+  Future<void> _rename(
+    BuildContext context,
+    WidgetRef ref,
+    Playlist playlist,
+  ) => showDialog<bool>(
+    context: context,
+    builder: (context) => PlaylistNameDialog(
+      title: context.l10n.renamePlaylist,
+      initialName: playlist.name,
+      onSave: (name) =>
+          ref.read(playlistsViewModelProvider.notifier).rename(playlist, name),
+    ),
+  );
+
+  Future<void> _delete(
+    BuildContext context,
+    WidgetRef ref,
+    Playlist playlist,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
+        title: Text(context.l10n.deletePlaylistQuestion),
+        content: Text(context.l10n.deletePlaylistBody(playlist.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref.read(playlistsViewModelProvider.notifier).delete(playlist);
+      if (context.mounted) context.pop();
+    } on ApiException catch (error) {
+      if (context.mounted) showNotice(context, describeError(context, error));
+    }
+  }
+
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    Playlist playlist,
+    String songId,
+  ) async {
+    try {
+      await ref
+          .read(playlistsViewModelProvider.notifier)
+          .removeSong(playlist, songId);
+    } on ApiException catch (error) {
+      if (context.mounted) showNotice(context, describeError(context, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playlist = ref.watch(playlistProvider(id));
+    final reload = ref.watch(reloadPlaylistProvider);
+    return PageScaffold(
+      title: playlist?.name ?? context.l10n.playlists,
+      actions: [
+        if (playlist != null) ...[
+          IconButton(
+            tooltip: context.l10n.renamePlaylist,
+            onPressed: () => _rename(context, ref, playlist),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+          IconButton(
+            tooltip: context.l10n.deletePlaylist,
+            onPressed: () => _delete(context, ref, playlist),
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
+      ],
+      body: LoaderView(
+        value: ref.watch(playlistSongsProvider(id)),
+        onRetry: () => reload().ignore(),
+        emptyText: playlist == null
+            ? context.l10n.playlistGone
+            : context.l10n.emptyPlaylist,
+        builder: (context, songs) => RefreshIndicator(
+          onRefresh: () => refreshWithNotice(context, reload),
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),
+            itemCount: songs.length,
+            itemBuilder: (context, index) => Row(
+              children: [
+                Expanded(
+                  child: SongTile(
+                    song: songs[index],
+                    onTap: () => ref
+                        .read(playbackViewModelProvider.notifier)
+                        .playSongs(songs, index: index),
+                  ),
+                ),
+                if (playlist != null)
+                  IconButton(
+                    tooltip: context.l10n.removeFromPlaylist,
+                    onPressed: () =>
+                        _remove(context, ref, playlist, songs[index].id),
+                    icon: const Icon(
+                      Icons.remove_circle_outline,
+                      color: AppColors.text60,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

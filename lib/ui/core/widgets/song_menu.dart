@@ -5,6 +5,7 @@ import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
+import 'package:mmusic/ui/core/widgets/add_to_playlist.dart';
 
 /// The three dots of a song, and what can be done with it.
 class SongMenuButton extends ConsumerWidget {
@@ -20,18 +21,14 @@ class SongMenuButton extends ConsumerWidget {
       backgroundColor: AppColors.darkGray,
       builder: (_) => _SongMenu(song: song),
     );
-    if (action == null) return;
+    if (action == null || !context.mounted) return;
+    if (action == _SongAction.addToPlaylist) {
+      return addToPlaylist(context, ref, song);
+    }
     // A song that cannot be played is reported by the player.
-    final (isDone, notice) = switch (action) {
-      _SongAction.playNext => (
-        await playback.playNext(song),
-        l10n.willPlayNext,
-      ),
-      _SongAction.addToQueue => (
-        await playback.addToQueue(song),
-        l10n.addedToQueue,
-      ),
-    };
+    final (isDone, notice) = action == _SongAction.playNext
+        ? (await playback.playNext(song), l10n.willPlayNext)
+        : (await playback.addToQueue(song), l10n.addedToQueue);
     if (isDone && context.mounted) showNotice(context, notice);
   }
 
@@ -45,7 +42,7 @@ class SongMenuButton extends ConsumerWidget {
   }
 }
 
-enum _SongAction { playNext, addToQueue }
+enum _SongAction { playNext, addToQueue, addToPlaylist }
 
 class _SongMenu extends StatelessWidget {
   const _SongMenu({required this.song});
@@ -82,6 +79,11 @@ class _SongMenu extends StatelessWidget {
             for (final (action, icon, label) in [
               (_SongAction.playNext, Icons.playlist_play, l10n.playNext),
               (_SongAction.addToQueue, Icons.queue_music, l10n.addToQueue),
+              (
+                _SongAction.addToPlaylist,
+                Icons.playlist_add,
+                l10n.addToPlaylist,
+              ),
             ])
               ListTile(
                 leading: Icon(icon, color: AppColors.accent),
