@@ -130,7 +130,8 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     } on PlayerException {
       _errors.add(null);
       // The player moves on to the next song by itself.
-      return start + 1 < songs.length;
+      return start + 1 < songs.length ||
+          (_player.loopMode == LoopMode.all && songs.length > 1);
     } finally {
       // Unless a newer playlist is being loaded by now.
       if (identical(_starting, starting)) {

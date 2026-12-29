@@ -167,5 +167,13 @@
       }
     }
   },
-  "savedCatalogue": "Không kết nối được máy chủ. Đang hiện danh mục đã lưu."
+  "savedCatalogue": "Không kết nối được máy chủ. Đang hiện danh mục đã lưu.",
+  "passwordTooLong": "Mật khẩu dài nhất {count} ký tự",
+  "@passwordTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

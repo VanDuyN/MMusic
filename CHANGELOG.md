@@ -25,6 +25,8 @@ A rebuild from the inside. The screens look the same.
 - Crashes on a missing token and on missing values in the server's answers.
 - Shuffle, repeat and the heart in the player, which did nothing.
 - Search now ignores Vietnamese accents.
+- The status bar comes back on iOS after the splash screen.
+- A repeated list goes on when its last song cannot be loaded.
 - A heart tapped while the favourites are still loading stays as tapped, and the
   favourites screen reports a failed load instead of showing a partial list.
 

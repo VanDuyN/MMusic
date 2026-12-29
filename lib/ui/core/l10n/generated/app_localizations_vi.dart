@@ -421,4 +421,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get savedCatalogue =>
       'Không kết nối được máy chủ. Đang hiện danh mục đã lưu.';
+
+  @override
+  String passwordTooLong(int count) {
+    return 'Mật khẩu dài nhất $count ký tự';
+  }
 }
