@@ -26,4 +26,6 @@ class PlaylistsViewModel extends Notifier<AsyncValue<List<Playlist>>> {
       _playlists.addSong(playlist.id, songId);
   Future<void> removeSong(Playlist playlist, String songId) =>
       _playlists.removeSong(playlist.id, songId);
+  Future<void> moveSong(Playlist playlist, String songId, {String? before}) =>
+      _playlists.moveSong(playlist.id, songId, before: before);
 }

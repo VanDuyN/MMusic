@@ -130,7 +130,8 @@ void main() {
   });
 
   test('keeps a playlist on the server', () async {
-    final songId = (await catalog().songs()).first.id;
+    final songs = await catalog().songs();
+    final songId = songs.first.id;
     await app.read(playlistsRepositoryProvider.future);
     final playlists = app.read(playlistsRepositoryProvider.notifier);
     final created = await playlists.create('Evening');
@@ -140,6 +141,13 @@ void main() {
     final saved = (await app.read(playlistsRepositoryProvider.future)).single;
     expect(saved.name, 'Night');
     expect(saved.songIds, [songId]);
+
+    final otherId = songs.last.id;
+    await playlists.addSong(created.id, otherId);
+    await playlists.moveSong(created.id, otherId, before: songId);
+    await playlists.reload();
+    final moved = (await app.read(playlistsRepositoryProvider.future)).single;
+    expect(moved.songIds, [otherId, songId]);
 
     await playlists.removeSong(created.id, songId);
     await playlists.delete(created.id);

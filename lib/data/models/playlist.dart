@@ -11,7 +11,7 @@ abstract class Playlist with _$Playlist {
     @JsonKey(name: '_id', fromJson: readId) required String id,
     @JsonKey(fromJson: readString) required String name,
 
-    /// In the order they were added.
+    /// In the order they are played.
     @JsonKey(name: 'songs', fromJson: readStringList)
     @Default(<String>[])
     List<String> songIds,

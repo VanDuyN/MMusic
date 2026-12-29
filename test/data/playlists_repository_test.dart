@@ -132,6 +132,64 @@ void main() {
     });
   });
 
+  group('moving a song', () {
+    List<String> order() => playlists().value!.first.songIds;
+
+    setUp(() async {
+      backend.handlers['getAllPlaylist'] = (_) => json({
+        'status': true,
+        'success': [
+          _playlist('p2', 'Tối', ['1', '2', '3', '4']),
+        ],
+      });
+      await logIn();
+    });
+
+    test('shows at once and names the new place', () async {
+      final slow = Completer<ResponseBody>();
+      backend.handlers['moveSongInPlaylist'] = (_) => slow.future;
+      final moving = repository.moveSong('p2', '1', before: '4');
+      expect(order(), ['2', '3', '1', '4']);
+      await pumpEventQueue();
+      expect(bodyOf(backend.requests.last), {
+        'email': 'a@b.c',
+        'id': 'p2',
+        'songId': '1',
+        'to': 2,
+      });
+      // Added on another device in the meantime.
+      slow.complete(
+        json({
+          'status': true,
+          'success': _playlist('p2', 'Tối', ['2', '3', '1', '4', '5']),
+        }),
+      );
+      await moving;
+      expect(order(), ['2', '3', '1', '4', '5']);
+    });
+
+    test('goes back to what the server has when that refuses', () async {
+      final answers = [Completer<ResponseBody>(), Completer<ResponseBody>()];
+      var asked = 0;
+      backend.handlers['moveSongInPlaylist'] = (_) => answers[asked++].future;
+      final moves = [
+        repository.moveSong('p2', '1'),
+        repository.moveSong('p2', '2'),
+      ];
+      expect(order(), ['3', '4', '1', '2']);
+      final failures = [
+        for (final move in moves)
+          expectLater(move, throwsKind(ApiErrorKind.rejected)),
+      ];
+      await pumpEventQueue();
+      for (final answer in answers) {
+        answer.complete(json({'status': false, 'success': 'no'}, status: 400));
+      }
+      await Future.wait(failures);
+      expect(order(), ['1', '2', '3', '4']);
+    });
+  });
+
   test('a deleted playlist disappears', () async {
     await logIn();
     backend.handlers['deletePlaylist'] = (_) => json({'status': true});

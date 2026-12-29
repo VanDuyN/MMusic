@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/playlist.dart';
+import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
@@ -14,7 +15,7 @@ import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/playlists/view_model/playlist_songs_view_model.dart';
 
-/// The songs of one playlist, in the order they were added.
+/// The songs of one playlist. A long press on a row lets it be moved.
 class PlaylistView extends ConsumerWidget {
   const PlaylistView({super.key, required this.id});
 
@@ -80,6 +81,30 @@ class PlaylistView extends ConsumerWidget {
     }
   }
 
+  Future<void> _move(
+    BuildContext context,
+    WidgetRef ref,
+    Playlist playlist,
+    List<Song> songs,
+    int from,
+    int to,
+  ) async {
+    final others = [...songs]..removeAt(from);
+    try {
+      await ref
+          .read(playlistsViewModelProvider.notifier)
+          .moveSong(
+            playlist,
+            songs[from].id,
+            // Named by its neighbour: the playlist can have songs that are not
+            // on screen, because they left the catalogue.
+            before: others.elementAtOrNull(to)?.id,
+          );
+    } on ApiException catch (error) {
+      if (context.mounted) showNotice(context, describeError(context, error));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playlist = ref.watch(playlistProvider(id));
@@ -108,11 +133,16 @@ class PlaylistView extends ConsumerWidget {
             : context.l10n.emptyPlaylist,
         builder: (context, songs) => RefreshIndicator(
           onRefresh: () => refreshWithNotice(context, reload),
-          child: ListView.builder(
+          child: ReorderableListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),
             itemCount: songs.length,
+            onReorderItem: (from, to) {
+              if (playlist == null) return;
+              _move(context, ref, playlist, songs, from, to);
+            },
             itemBuilder: (context, index) => Row(
+              key: ValueKey(songs[index].id),
               children: [
                 Expanded(
                   child: SongTile(

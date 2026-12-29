@@ -45,6 +45,10 @@ class _Playlists {
       request.data,
       (p, body) => (p['songs'] as List).remove(body['songId']),
     ),
+    'moveSongInPlaylist': (request) => _change(request.data, (p, body) {
+      final songs = p['songs'] as List..remove(body['songId']);
+      songs.insert(body['to'] as int, body['songId']);
+    }),
     'deletePlaylist': (request) {
       items.removeWhere((p) => p['_id'] == bodyOf(request)['id']);
       return json({'status': true});
@@ -133,6 +137,24 @@ void main() {
     await tapAndSettle(tester, find.text('Có Chàng Trai'));
     expect(app.player.ids, ['s3', 's1']);
     expect(app.songHandler.mediaItem.value?.id, 's1');
+  });
+
+  testWidgets('a long press moves a song', (tester) async {
+    final app = await openPlaylist(tester);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Mưa Rào')),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(const Offset(0, 12));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await settleAnswers(tester);
+
+    await tapAndSettle(tester, find.text('Có Chàng Trai'));
+    expect(app.player.ids, ['s1', 's3']);
   });
 
   testWidgets('a song is taken out', (tester) async {
