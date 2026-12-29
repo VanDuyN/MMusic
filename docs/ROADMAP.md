@@ -42,6 +42,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
+| Máy chủ trả dữ liệu méo | Màn hình chỉ xử lý `ApiException`; lỗi loại khác làm màn hình đứng | xong, `test/odd-answers`: mọi lời gọi với 11 kiểu dữ liệu sai, 3 mã trạng thái |
 | Test lớp dữ liệu | | xong, `refactor/data-layer` |
 | Test trình phát, test màn hình | Giữ các lỗi văng không quay lại | xong, `refactor/playback-and-screens` |
 | Test từng view model | | xong, `refactor/riverpod` |
