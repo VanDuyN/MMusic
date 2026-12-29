@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 
-/// Shown instead of the app when the build configuration is unusable.
-class ConfigurationErrorApp extends StatelessWidget {
-  const ConfigurationErrorApp({super.key, required this.message});
+/// Shown instead of the app when it cannot start.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({
+    super.key,
+    required this.title,
+    required this.message,
+  });
 
+  final String title;
   final String message;
 
   @override
@@ -21,7 +26,7 @@ class ConfigurationErrorApp extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Ứng dụng chưa được cấu hình đúng',
+                    title,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: TColor.primaryText,

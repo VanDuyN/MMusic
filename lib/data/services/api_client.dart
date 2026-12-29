@@ -27,6 +27,7 @@ class ApiClient {
        ) {
     if (adapter != null) _dio.httpClientAdapter = adapter;
     _dio.interceptors.addAll([
+      RequestLogInterceptor(),
       SessionInterceptor(
         token: () => token,
         onTokenRejected: () => onTokenRejected?.call(),

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logging/logging.dart';
+import 'package:mmusic/config/logging.dart';
 import 'package:mmusic/data/api_exception.dart';
 
 import '../support/fake_backend.dart';
@@ -140,5 +142,30 @@ void main() {
       await expectLater(backend.api.get('x'), throwsA(anything));
       expect(rejected, 1);
     });
+  });
+
+  test('logs the path and status, but no token, password or email', () async {
+    final backend = FakeBackend({
+      'login': (_) => json({'success': 'wrong secret'}, status: 401),
+      'x': (_) => json({'status': true}),
+    });
+    backend.api.token = 'secret-token';
+    final lines = <String>[];
+    final previous = Logger.root.level;
+    Logger.root.level = Level.ALL;
+    final subscription = Logger.root.onRecord.listen(
+      (record) => lines.add(formatRecord(record)),
+    );
+    addTearDown(() {
+      Logger.root.level = previous;
+      return subscription.cancel();
+    });
+
+    await backend.api.get('x');
+    await expectLater(
+      backend.api.post('login', {'email': 'secret@a.b', 'password': 'secret'}),
+      throwsApi(ApiErrorKind.unauthorized),
+    );
+    expect(lines, ['[FINE] api: GET x 200', '[INFO] api: POST login 401']);
   });
 }

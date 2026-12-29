@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:logging/logging.dart';
 
 /// Adds the bearer token and reports a 401 that rejects it.
 class SessionInterceptor extends Interceptor {
@@ -74,4 +75,29 @@ class RetryInterceptor extends Interceptor {
       error.type == DioExceptionType.connectionError ||
       error.error is IOException ||
       const {502, 503, 504}.contains(error.response?.statusCode);
+}
+
+/// One line per attempt. Never the headers or the body: they hold the token,
+/// the password and the email.
+class RequestLogInterceptor extends Interceptor {
+  static final _log = Logger('api');
+
+  @override
+  void onResponse(
+    Response<Object?> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    _log.fine('${_describe(response.requestOptions)} ${response.statusCode}');
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final outcome = err.response?.statusCode ?? err.type.name;
+    _log.info('${_describe(err.requestOptions)} $outcome');
+    handler.next(err);
+  }
+
+  static String _describe(RequestOptions options) =>
+      '${options.method} ${options.path}';
 }

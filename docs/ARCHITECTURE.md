@@ -46,7 +46,7 @@ State management:
 | Small local data | `shared_preferences` | a list of ids and one cached JSON document do not need a database |
 | Images | `cached_network_image` | covers survive restarts and scroll smoothly |
 | Text | `flutter_localizations`, ARB files | Vietnamese and English |
-| Logs | `logging` | levels, and silence in release builds |
+| Logs | `logging` | levels; a release build keeps only unhandled failures |
 | Tests | `flutter_test`, `mocktail`, `ProviderContainer.test` | |
 
 Riverpod's code generator is not used: the providers are short, and generated

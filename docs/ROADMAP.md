@@ -23,7 +23,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | freezed + json_serializable | Model bất biến, so sánh được | xong, `refactor/generated-models` |
 | cached_network_image | Ảnh bìa không tải lại mỗi lần mở app | xong, `feat/image-cache` |
 | Đa ngôn ngữ Việt, Anh (ARB) | Chữ đang viết cứng trong widget | chưa làm |
-| Logger, bộ bắt lỗi toàn cục | Lỗi không ai thấy | chưa làm |
+| Logger, bộ bắt lỗi toàn cục | Lỗi không ai thấy | xong, `feat/logging` |
 | Hồ sơ dev, prod | Địa chỉ API phải gõ tay | chưa làm |
 | Luật lint chặt hơn | Bắt lỗi trước khi chạy | xong, `chore/strict-lints-and-import-rules` |
 
