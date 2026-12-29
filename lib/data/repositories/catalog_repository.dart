@@ -6,6 +6,13 @@ import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/api_exception.dart';
 
+typedef Catalogue = ({
+  List<Artist> artists,
+  List<MusicCategory> categories,
+  List<Album> albums,
+  List<Song> songs,
+});
+
 /// Artists, categories, albums and songs.
 ///
 /// The four full lists are fetched once and kept in memory; concurrent callers
@@ -47,6 +54,18 @@ class CatalogRepository {
     _api.get('getAllSong').then(_parseSongs),
     () => _songs = null,
   );
+
+  /// Everything at once, for screens that show or search all of it.
+  Future<Catalogue> all() async {
+    // Started together; the first failure is the one reported.
+    await Future.wait<Object>([artists(), categories(), albums(), songs()]);
+    return (
+      artists: await artists(),
+      categories: await categories(),
+      albums: await albums(),
+      songs: await songs(),
+    );
+  }
 
   Future<List<Song>> songsByArtist(String artistId) =>
       _api.post('getSongByIdArtist', {'id': artistId}).then(_parseSongs);

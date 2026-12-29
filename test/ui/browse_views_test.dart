@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/common/color_extension.dart';
+import 'package:mmusic/ui/features/home/home_view.dart';
+import 'package:mmusic/ui/features/library/library_view.dart';
+import 'package:mmusic/ui/features/player/player_deck.dart';
+import 'package:mmusic/ui/features/player/player_view.dart';
+import 'package:mmusic/ui/features/search/search_view.dart';
+import 'package:mmusic/ui/features/settings/settings_view.dart';
+
+import '../support/fake_backend.dart';
+import '../support/pump_app.dart';
+import '../support/sample_catalogue.dart';
+
+void main() {
+  Future<TestApp> open(
+    WidgetTester tester,
+    Widget view, {
+    Map<String, Handler> overrides = const {},
+  }) async {
+    final app = TestApp(FakeBackend({...catalogueHandlers(), ...overrides}));
+    await app.open(tester, view);
+    await tester.pumpAndSettle();
+    return app;
+  }
+
+  group('home', () {
+    testWidgets('shows every section', (tester) async {
+      await open(tester, const HomeView());
+
+      for (final text in [
+        'Album Mùa Hè',
+        'Nhạc Trẻ',
+        'Có Chàng Trai',
+        'Bích Phương',
+      ]) {
+        expect(find.text(text), findsWidgets, reason: text);
+      }
+    });
+
+    testWidgets('a song starts playing and opens the player', (tester) async {
+      final app = await open(tester, const HomeView());
+      await tester.tap(find.text('Đêm Trăng'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerView), findsOneWidget);
+      expect(app.player.ids, ['s1', 's2', 's3']);
+      expect(app.songHandler.mediaItem.value?.id, 's2');
+    });
+
+    testWidgets('an album lists its songs and plays them', (tester) async {
+      final app = await open(tester, const HomeView());
+      await tester.tap(find.text('Album Mùa Hè'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tuyển tập'), findsOneWidget);
+
+      await tester.tap(find.text('Mưa Rào').last);
+      await tester.pumpAndSettle();
+      expect(app.player.ids, ['s1', 's3']);
+      expect(app.songHandler.mediaItem.value?.id, 's3');
+      final title = tester
+          .widgetList<Text>(find.text('Mưa Rào'))
+          .where((text) => text.style?.color == TColor.primary);
+      expect(title, hasLength(1));
+    });
+
+    testWidgets('an error can be retried', (tester) async {
+      var isDown = true;
+      final songs = catalogueHandlers()['getAllSong']!;
+      await open(
+        tester,
+        const HomeView(),
+        overrides: {
+          'getAllSong': (request) =>
+              isDown ? json({'status': false}, status: 500) : songs(request),
+        },
+      );
+      expect(find.text('Có Chàng Trai'), findsNothing);
+
+      isDown = false;
+      await tester.tap(find.text('Thử lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Có Chàng Trai'), findsOneWidget);
+    });
+
+    testWidgets('pulling down asks the server again', (tester) async {
+      final app = await open(tester, const HomeView());
+      await tester.fling(
+        find.text('Album nghe nhiều'),
+        const Offset(0, 600),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(app.backend.calls('getAllSong'), 2);
+    });
+
+    testWidgets('an empty catalogue says so', (tester) async {
+      await open(
+        tester,
+        const HomeView(),
+        overrides: {
+          for (final path in [
+            'getAllArist',
+            'getAllCategory',
+            'getAllAlbum',
+            'getAllSong',
+          ])
+            path: (_) => json({'status': true, 'success': <Object>[]}),
+        },
+      );
+      expect(find.text('Chưa có bài hát nào'), findsOneWidget);
+    });
+  });
+
+  group('search', () {
+    Future<void> type(WidgetTester tester, String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('finds songs without accents', (tester) async {
+      await open(tester, const SearchView());
+      expect(find.text('Nhạc Trẻ'), findsOneWidget);
+
+      await type(tester, 'co chang');
+      expect(find.text('Có Chàng Trai'), findsOneWidget);
+      expect(find.text('Đêm Trăng'), findsNothing);
+      expect(find.text('Nhạc Trẻ'), findsNothing);
+    });
+
+    testWidgets('finds songs by their artist', (tester) async {
+      await open(tester, const SearchView());
+      await type(tester, 'hoang dung');
+
+      expect(find.text('Có Chàng Trai'), findsOneWidget);
+      expect(find.text('Mưa Rào'), findsOneWidget);
+      expect(find.text('Album Mùa Hè'), findsOneWidget);
+      expect(find.text('Đêm Trăng'), findsNothing);
+    });
+
+    testWidgets('says when nothing matches', (tester) async {
+      await open(tester, const SearchView());
+      await type(tester, 'zzz');
+      expect(find.text('Không tìm thấy kết quả nào'), findsOneWidget);
+    });
+  });
+
+  group('library', () {
+    testWidgets('lists what was played, and settings clear it', (tester) async {
+      final app = await open(tester, const LibraryView());
+      expect(find.text('Bài hát bạn nghe sẽ hiện ở đây'), findsOneWidget);
+
+      app.history
+        ..add('s1')
+        ..add('unknown')
+        ..add('s2');
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('Đêm Trăng')).dy,
+        lessThan(tester.getTopLeft(find.text('Có Chàng Trai')).dy),
+      );
+
+      await tester.pumpWidget(app.wrap(const SettingsView()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xoá lịch sử nghe'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xoá'));
+      await tester.pumpAndSettle();
+      expect(app.history.ids, isEmpty);
+    });
+
+    testWidgets('has all artists and albums', (tester) async {
+      await open(tester, const LibraryView());
+      await tester.tap(find.text('Nghệ sĩ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hoàng Dũng'), findsOneWidget);
+
+      await tester.tap(find.text('Albums'));
+      await tester.pumpAndSettle();
+      expect(find.text('Album Mùa Hè'), findsOneWidget);
+      expect(find.text('2 bài hát'), findsOneWidget);
+    });
+  });
+
+  group('player', () {
+    Future<TestApp> play(WidgetTester tester, Widget view) async {
+      final app = await open(tester, view);
+      final songs = await tester.runAsync(app.catalog.songs);
+      await app.songHandler.playSongs(songs!);
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    testWidgets('the deck is hidden until something plays', (tester) async {
+      await open(tester, const Scaffold(body: PlayerDeck()));
+      expect(find.byType(ListTile), findsNothing);
+    });
+
+    testWidgets('follows the queue', (tester) async {
+      await play(tester, const PlayerView());
+      expect(find.text('Lời của bài một'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Bài tiếp theo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đêm Trăng'), findsWidgets);
+      expect(find.text('Bài hát này chưa có lời'), findsOneWidget);
+    });
+
+    testWidgets('pauses, repeats and shuffles', (tester) async {
+      final app = await play(tester, const PlayerView());
+
+      await tester.tap(find.byTooltip('Tạm dừng'));
+      await tester.pumpAndSettle();
+      expect(app.player.playing, isFalse);
+
+      await tester.tap(find.byTooltip('Lặp lại: tắt'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Lặp lại: tất cả'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Phát ngẫu nhiên: tắt'));
+      await tester.pumpAndSettle();
+      expect(app.player.shuffleModeEnabled, isTrue);
+    });
+
+    testWidgets('says when a song cannot be played', (tester) async {
+      final app = await open(tester, const Scaffold());
+      final songs = await tester.runAsync(app.catalog.songs);
+      await app.songHandler.playSongs([songs!.first]);
+      app.player.emitError();
+      await tester.pumpAndSettle();
+      expect(find.text('Không phát được bài hát này.'), findsOneWidget);
+    });
+  });
+
+  testWidgets('fit a small phone with large text', (tester) async {
+    final app = await open(tester, const Scaffold());
+    final songs = await tester.runAsync(app.catalog.songs);
+    await app.songHandler.playSongs(songs!);
+    // Loaded outside the test's clock, so the screens have to ask again.
+    app.catalog.invalidate();
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    for (final view in const [
+      HomeView(),
+      SearchView(),
+      LibraryView(),
+      PlayerView(),
+      SettingsView(),
+    ]) {
+      // An overflow fails the test.
+      await tester.pumpWidget(app.wrap(view));
+      await tester.pumpAndSettle();
+    }
+  });
+}

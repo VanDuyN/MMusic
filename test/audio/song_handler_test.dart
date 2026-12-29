@@ -1,0 +1,163 @@
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mmusic/audio/song_handler.dart';
+import 'package:mmusic/data/models/song.dart';
+
+import '../support/fake_audio_player.dart';
+
+Song song(String id, {String audio = 'audio/x.mp3'}) => Song.fromJson({
+  '_id': id,
+  'name': 'Bài $id',
+  'song': audio,
+  'image': 'images/$id.png',
+  'lirics': 'lời $id',
+});
+
+void main() {
+  late FakeAudioPlayer player;
+  late SongHandler handler;
+  late int errors;
+
+  final songs = [song('1'), song('2'), song('3')];
+
+  setUp(() {
+    player = FakeAudioPlayer();
+    handler = SongHandler(player: player);
+    errors = 0;
+    handler.errors.listen((_) => errors++);
+  });
+
+  test('plays a list from the chosen song', () async {
+    await handler.playSongs(songs, index: 1);
+
+    expect(player.ids, ['1', '2', '3']);
+    expect(player.playing, isTrue);
+    expect(handler.mediaItem.value?.title, 'Bài 2');
+    expect(handler.mediaItem.value?.lyrics, 'lời 2');
+    expect(handler.playbackState.value.playing, isTrue);
+  });
+
+  test('choosing a song of the same list does not load it again', () async {
+    await handler.playSongs(songs);
+    await handler.playSongs(songs, index: 2);
+
+    expect(player.loads, 1);
+    expect(handler.mediaItem.value?.id, '3');
+  });
+
+  test('choosing the current song keeps its position', () async {
+    await handler.playSongs(songs);
+    await player.seek(const Duration(seconds: 40));
+    await handler.playSongs(songs);
+
+    expect(player.position, const Duration(seconds: 40));
+  });
+
+  test('another list with the same first song replaces the queue', () async {
+    await handler.playSongs(songs);
+    await handler.playSongs([songs[0], songs[2]]);
+
+    expect(player.ids, ['1', '3']);
+  });
+
+  test('songs without audio are left out of the queue', () async {
+    await handler.playSongs([
+      songs[0],
+      song('x', audio: ''),
+      songs[1],
+    ], index: 2);
+
+    expect(player.ids, ['1', '2']);
+    expect(handler.mediaItem.value?.id, '2');
+    expect(errors, 0);
+  });
+
+  test('a song without audio reports an error and changes nothing', () async {
+    await handler.playSongs(songs);
+    await handler.playSongs([song('x', audio: '')]);
+    await pumpEventQueue();
+
+    expect(errors, 1);
+    expect(player.ids, ['1', '2', '3']);
+  });
+
+  test('an empty list does nothing', () async {
+    await handler.playSongs([]);
+    expect(player.loads, 0);
+  });
+
+  test('a load that fails is reported and can be tried again', () async {
+    player.failWith = PlayerException(0, 'gone', 0);
+    await handler.playSongs([songs[0]]);
+    await pumpEventQueue();
+    expect(errors, 1);
+    expect(player.playing, isFalse);
+
+    await handler.playSongs([songs[0]]);
+    expect(player.loads, 2);
+    expect(player.playing, isTrue);
+  });
+
+  test('a load replaced by a newer one is not an error', () async {
+    player.failWith = PlayerInterruptedException('newer');
+    await handler.playSongs(songs);
+    await pumpEventQueue();
+
+    expect(errors, 0);
+    expect(player.playing, isFalse);
+  });
+
+  test('previous restarts the song after three seconds', () async {
+    await handler.playSongs(songs, index: 1);
+    await player.seek(const Duration(seconds: 10));
+
+    await handler.skipToPrevious();
+    expect(handler.mediaItem.value?.id, '2');
+    expect(player.position, Duration.zero);
+
+    await handler.skipToPrevious();
+    expect(handler.mediaItem.value?.id, '1');
+  });
+
+  test('repeat goes through off, all and one', () async {
+    AudioServiceRepeatMode mode() => handler.playbackState.value.repeatMode;
+
+    expect(mode(), AudioServiceRepeatMode.none);
+    await handler.cycleRepeatMode();
+    expect(mode(), AudioServiceRepeatMode.all);
+    await handler.cycleRepeatMode();
+    expect(mode(), AudioServiceRepeatMode.one);
+    await handler.cycleRepeatMode();
+    expect(mode(), AudioServiceRepeatMode.none);
+  });
+
+  test('shuffle changes the play order but not the queue', () async {
+    await handler.playSongs(songs);
+    await handler.toggleShuffle();
+
+    expect(
+      handler.playbackState.value.shuffleMode,
+      AudioServiceShuffleMode.all,
+    );
+    expect(handler.playOrder.map((item) => item.id), ['3', '2', '1']);
+    expect(handler.queue.value.map((item) => item.id), ['1', '2', '3']);
+  });
+
+  test('stops at the first song when the queue has ended', () async {
+    await handler.playSongs(songs, index: 2);
+    player.setProcessingState(ProcessingState.completed);
+    await pumpEventQueue();
+
+    expect(player.playing, isFalse);
+    expect(handler.mediaItem.value?.id, '1');
+  });
+
+  test('stop empties the queue', () async {
+    await handler.playSongs(songs);
+    await handler.stop();
+
+    expect(handler.mediaItem.value, isNull);
+    expect(handler.queue.value, isEmpty);
+  });
+}

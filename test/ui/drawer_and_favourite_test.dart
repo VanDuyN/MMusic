@@ -36,7 +36,7 @@ void main() {
       token: token,
     );
     await tester.runAsync(app.auth.restore);
-    await pumpTall(tester, app.wrap(child));
+    await app.open(tester, child);
     await tester.pumpAndSettle();
     return app;
   }

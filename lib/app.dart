@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/common/color_extension.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
-import 'package:mmusic/services/song_handler.dart';
-import 'package:mmusic/view/main_tabview/splash_view.dart';
+import 'package:mmusic/data/repositories/history_repository.dart';
+import 'package:mmusic/ui/features/home/splash_view.dart';
+import 'package:mmusic/ui/features/player/playback_error_notice.dart';
 import 'package:provider/provider.dart';
 
 class MMusicApp extends StatelessWidget {
@@ -14,12 +15,14 @@ class MMusicApp extends StatelessWidget {
     required this.auth,
     required this.catalog,
     required this.favourites,
+    required this.history,
     required this.songHandler,
   });
 
   final AuthRepository auth;
   final CatalogRepository catalog;
   final FavouritesRepository favourites;
+  final HistoryRepository history;
   final SongHandler songHandler;
 
   @override
@@ -28,9 +31,11 @@ class MMusicApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider.value(value: favourites),
+        ChangeNotifierProvider.value(value: history),
         Provider.value(value: catalog),
+        Provider.value(value: songHandler),
       ],
-      child: GetMaterialApp(
+      child: MaterialApp(
         title: 'Music MFA',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
@@ -43,7 +48,8 @@ class MMusicApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: TColor.primary),
           useMaterial3: false,
         ),
-        home: SplashView(songHandler: songHandler),
+        builder: (_, child) => PlaybackErrorNotice(child: child!),
+        home: const SplashView(),
       ),
     );
   }

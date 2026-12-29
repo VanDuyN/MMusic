@@ -28,7 +28,7 @@ Widget launcher() => Builder(
 void main() {
   Future<TestApp> openLogin(WidgetTester tester, FakeBackend backend) async {
     final app = TestApp(backend);
-    await pumpTall(tester, app.wrap(launcher()));
+    await app.open(tester, launcher());
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     return app;

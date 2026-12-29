@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
+import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
+import 'package:mmusic/data/repositories/history_repository.dart';
+import 'package:mmusic/ui/features/player/playback_error_notice.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_audio_player.dart';
 import 'fake_backend.dart';
 import 'memory_session_store.dart';
 
@@ -18,18 +23,35 @@ class TestApp {
   }
 
   final FakeBackend backend;
+  final player = FakeAudioPlayer();
+  late final songHandler = SongHandler(player: player);
+
+  /// Set by [open].
+  late final HistoryRepository history;
   final MemorySessionStore store;
   final CatalogRepository catalog;
   late final AuthRepository auth;
   late final FavouritesRepository favourites;
 
+  /// Shows [home] on a tall phone, with an empty history.
+  Future<void> open(WidgetTester tester, Widget home) async {
+    SharedPreferences.setMockInitialValues({});
+    history = HistoryRepository(await SharedPreferences.getInstance());
+    await pumpTall(tester, wrap(home));
+  }
+
   Widget wrap(Widget home) => MultiProvider(
     providers: [
       ChangeNotifierProvider.value(value: auth),
       ChangeNotifierProvider.value(value: favourites),
+      ChangeNotifierProvider.value(value: history),
       Provider.value(value: catalog),
+      Provider.value(value: songHandler),
     ],
-    child: MaterialApp(home: home),
+    child: MaterialApp(
+      builder: (_, child) => PlaybackErrorNotice(child: child!),
+      home: home,
+    ),
   );
 }
 
