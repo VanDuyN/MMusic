@@ -61,7 +61,7 @@ Future<void> _start() async {
     builder: SongHandler.new,
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'huflit.edu.vn.mmusic',
-      androidNotificationChannelName: 'Music MFA',
+      androidNotificationChannelName: 'MMusic',
       androidNotificationOngoing: true,
       androidShowNotificationBadge: true,
     ),

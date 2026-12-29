@@ -33,7 +33,7 @@ class SettingsView extends ConsumerWidget {
             ),
             title: Text(context.l10n.openSourceLicences),
             onTap: () =>
-                showLicensePage(context: context, applicationName: 'Music MFA'),
+                showLicensePage(context: context, applicationName: 'MMusic'),
           ),
         ],
       ),

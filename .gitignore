@@ -45,3 +45,6 @@ app.*.map.json
 # Your own addresses; the examples are kept
 /env/*.json
 !/env/*.example.json
+
+# flutter test --coverage
+/coverage/
