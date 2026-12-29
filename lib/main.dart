@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:mmusic/app.dart';
+import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/config/configuration_error_app.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
@@ -14,7 +15,6 @@ import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/session_store.dart';
-import 'package:mmusic/audio/song_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {

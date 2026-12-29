@@ -9,8 +9,8 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 |---|---|---|
 | Tài liệu kiến trúc, bảng so sánh | Có luật chung trước khi mã phình ra | xong, `docs/architecture` |
 | Lớp dữ liệu tách khỏi widget | JSON và HTTP từng nằm trong widget | xong, `refactor/data-layer` |
-| Bỏ hẳn `api`, `view`, `view_model`, `common_widget`, `components`, `services` cũ | Hai cấu trúc song song | đang làm |
-| Thư mục `view / view_model / widgets` cho từng tính năng | Biết ngay để mã ở đâu | chưa làm, ngay sau mục trên |
+| Bỏ hẳn `api`, `view`, `view_model`, `common_widget`, `components`, `services` cũ | Hai cấu trúc song song | xong, `refactor/playback-and-screens` |
+| Thư mục `view / view_model / widgets` cho từng tính năng | Biết ngay để mã ở đâu | xong, `refactor/feature-folders` |
 | Kiểm thử chặn import sai tầng | Luật không ai kiểm thì sẽ hỏng dần | chưa làm |
 
 ## Thư viện nền
@@ -41,7 +41,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
 | Test lớp dữ liệu | | xong, `refactor/data-layer` |
-| Test trình phát, test màn hình | Giữ các lỗi văng không quay lại | đang làm |
+| Test trình phát, test màn hình | Giữ các lỗi văng không quay lại | xong, `refactor/playback-and-screens` |
 | Test từng view model | | chưa làm |
 | Test tích hợp trên máy ảo | Luồng thật từ đăng nhập tới phát nhạc | chưa làm, cần máy ảo |
 
@@ -49,16 +49,16 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
-| Danh sách dựng dần, ảnh giải mã đúng cỡ | Cuộn mượt khi nhiều bài | đang làm |
+| Danh sách dựng dần, ảnh giải mã đúng cỡ | Cuộn mượt khi nhiều bài | xong, `refactor/playback-and-screens` |
 | Tải danh mục theo trang | Cần khi có hàng nghìn bài | chưa làm |
 
 ## Trải nghiệm
 
 | Thiếu gì | Vì sao cần | Trạng thái |
 |---|---|---|
-| Trạng thái đang tải, rỗng, lỗi, thử lại | Trước đó màn hình trắng | đang làm |
-| Lặp, trộn bài, yêu thích trong trình phát | Nút có mà không chạy | đang làm |
-| Thư viện, tìm kiếm dùng dữ liệu thật | Trước là số giả | đang làm |
+| Trạng thái đang tải, rỗng, lỗi, thử lại | Trước đó màn hình trắng | xong, `refactor/playback-and-screens` |
+| Lặp, trộn bài, yêu thích trong trình phát | Nút có mà không chạy | xong, `refactor/playback-and-screens` |
+| Thư viện, tìm kiếm dùng dữ liệu thật | Trước là số giả | xong, `refactor/playback-and-screens` |
 | Xem hàng đợi, menu của bài hát | | chưa làm |
 | Danh sách phát của người dùng | Nút có mà không chạy | chưa làm |
 | Nghe tiếp sau khi mở lại app | | chưa làm |

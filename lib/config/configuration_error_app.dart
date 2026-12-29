@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mmusic/common/color_extension.dart';
+import 'package:mmusic/ui/core/theme/app_colors.dart';
 
 /// Shown instead of the app when the build configuration is unusable.
 class ConfigurationErrorApp extends StatelessWidget {

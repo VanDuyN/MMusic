@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
-import 'package:mmusic/audio/song_handler.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
-import 'package:mmusic/ui/features/player/playback_error_notice.dart';
+import 'package:mmusic/ui/features/player/widgets/playback_error_notice.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

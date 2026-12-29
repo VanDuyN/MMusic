@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:mmusic/data/services/api_exception.dart';
+import 'package:mmusic/data/api_exception.dart';
 
 /// JSON over HTTP. Every failure leaves this class as an [ApiException].
 class ApiClient {

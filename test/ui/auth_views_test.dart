@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mmusic/ui/features/auth/login_view.dart';
+import 'package:mmusic/ui/features/auth/view/login_view.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';

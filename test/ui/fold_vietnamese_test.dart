@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mmusic/ui/core/fold_vietnamese.dart';
+import 'package:mmusic/ui/core/utils/fold_vietnamese.dart';
 
 void main() {
   test('removes every Vietnamese accent', () {
