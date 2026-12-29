@@ -447,4 +447,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String playbackTime(String position, String total) {
     return '$position of $total';
   }
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String afterMinutes(int minutes) {
+    return 'After $minutes minutes';
+  }
+
+  @override
+  String musicStopsAt(String time) {
+    return 'Music stops at $time';
+  }
+
+  @override
+  String get turnOffSleepTimer => 'Turn off the timer';
 }

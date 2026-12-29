@@ -187,5 +187,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sleepTimer": "Hẹn giờ tắt nhạc",
+  "afterMinutes": "Sau {minutes} phút",
+  "@afterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStopsAt": "Nhạc dừng lúc {time}",
+  "@musicStopsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "turnOffSleepTimer": "Bỏ hẹn giờ"
 }

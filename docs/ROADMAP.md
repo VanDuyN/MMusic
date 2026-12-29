@@ -67,6 +67,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Đổi tên, đổi mật khẩu | | xong, `feat/account-settings` |
 | Xem danh mục khi mất mạng | | xong, `feat/offline-catalogue` |
 | Chữ cỡ lớn và trình đọc màn hình | Người mắt kém không dùng được trang chủ và thanh phát | xong, `fix/large-text-and-screen-readers` |
+| Hẹn giờ tắt nhạc | Người nghe trước khi ngủ | xong, `feat/sleep-timer` |
 | Tải bài về máy | | chưa làm, cần quyết về bản quyền và dung lượng |
 | Thông báo đẩy | | chưa làm, cần dự án Firebase |
 

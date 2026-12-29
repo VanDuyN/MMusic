@@ -434,4 +434,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String playbackTime(String position, String total) {
     return '$position trên $total';
   }
+
+  @override
+  String get sleepTimer => 'Hẹn giờ tắt nhạc';
+
+  @override
+  String afterMinutes(int minutes) {
+    return 'Sau $minutes phút';
+  }
+
+  @override
+  String musicStopsAt(String time) {
+    return 'Nhạc dừng lúc $time';
+  }
+
+  @override
+  String get turnOffSleepTimer => 'Bỏ hẹn giờ';
 }

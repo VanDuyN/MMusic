@@ -9,6 +9,7 @@ A rebuild from the inside. The screens look the same.
 - A backend of its own, [mmusic-backend](https://github.com/VanDuyN/mmusic-backend),
   and a configurable address for it.
 - Playlists, a queue that can be reordered, "play next", "add to queue".
+- A sleep timer in the player.
 - Browsing and searching the catalogue without a connection, from the copy
   saved by the last visit.
 - The app continues with the last queue after a restart.
