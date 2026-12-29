@@ -10,6 +10,7 @@ import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/song_progress.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
+import 'package:mmusic/ui/features/player/widgets/queue_sheet.dart';
 
 /// The full player. Follows the queue: everything on it belongs to the song
 /// that is playing now.
@@ -37,6 +38,13 @@ class PlayerView extends ConsumerWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.queue,
+            onPressed: () => showQueue(context),
+            icon: const Icon(Icons.queue_music),
+          ),
+        ],
       ),
       body: song == null
           ? EmptyText(context.l10n.nothingPlaying)

@@ -63,6 +63,10 @@ class PlaybackViewModel extends Notifier<Playback> {
   Future<void> playSongs(List<Song> songs, {int index = 0}) =>
       _handler.playSongs(songs, index: index);
 
+  /// Both answer false when [song] has nothing to play.
+  Future<bool> playNext(Song song) => _handler.playNext(song);
+  Future<bool> addToQueue(Song song) => _handler.addToQueue(song);
+
   Future<void> togglePlaying() =>
       state.isPlaying ? _handler.pause() : _handler.play();
 

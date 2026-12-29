@@ -335,4 +335,28 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get passwordChanged =>
       'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.';
+
+  @override
+  String get songMenu => 'Tùy chọn';
+
+  @override
+  String get playNext => 'Phát tiếp theo';
+
+  @override
+  String get addToQueue => 'Thêm vào hàng đợi';
+
+  @override
+  String get willPlayNext => 'Bài hát sẽ được phát tiếp theo';
+
+  @override
+  String get addedToQueue => 'Đã thêm vào hàng đợi';
+
+  @override
+  String get queue => 'Hàng đợi';
+
+  @override
+  String get removeFromQueue => 'Bỏ khỏi hàng đợi';
+
+  @override
+  String get moveInQueue => 'Kéo để đổi thứ tự';
 }

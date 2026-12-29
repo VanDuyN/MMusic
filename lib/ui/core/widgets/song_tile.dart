@@ -4,6 +4,7 @@ import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
+import 'package:mmusic/ui/core/widgets/song_menu.dart';
 
 /// One row of a song list. The song that is playing has a coloured name.
 class SongTile extends ConsumerWidget {
@@ -63,6 +64,7 @@ class SongTile extends ConsumerWidget {
                 ],
               ),
             ),
+            SongMenuButton(song: song),
           ],
         ),
       ),
