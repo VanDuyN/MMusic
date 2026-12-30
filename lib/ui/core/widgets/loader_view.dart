@@ -14,12 +14,16 @@ class LoaderView<T extends Object> extends StatelessWidget {
     required this.onRetry,
     required this.builder,
     this.emptyText,
+    this.emptyHint,
   });
 
   final AsyncValue<T> value;
   final VoidCallback onRetry;
   final Widget Function(BuildContext context, T data) builder;
   final String? emptyText;
+
+  /// What the user can do about an empty list.
+  final String? emptyHint;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class LoaderView<T extends Object> extends StatelessWidget {
           : ErrorRetry(error: value.error, onRetry: onRetry);
     }
     if (data is Iterable && data.isEmpty) {
-      return EmptyText(emptyText ?? context.l10n.noData);
+      return EmptyText(emptyText ?? context.l10n.noData, hint: emptyHint);
     }
     return builder(context, data);
   }
@@ -69,15 +73,36 @@ class ErrorRetry extends StatelessWidget {
 }
 
 class EmptyText extends StatelessWidget {
-  const EmptyText(this.text, {super.key});
+  const EmptyText(this.text, {super.key, this.hint});
 
   final String text;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(20),
-      child: Center(child: Text(text, textAlign: TextAlign.center)),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
+            if (hint case final hint?)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

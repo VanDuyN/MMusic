@@ -12,6 +12,7 @@ import 'package:mmusic/ui/core/view_models/playlists_view_model.dart';
 import 'package:mmusic/ui/core/widgets/add_to_playlist.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/core/widgets/play_all_button.dart';
 import 'package:mmusic/ui/core/widgets/share.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/playlists/view_model/playlist_songs_view_model.dart';
@@ -53,7 +54,8 @@ class PlaylistView extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.l10n.delete),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: Text(context.l10n.deleteForGood),
           ),
         ],
       ),
@@ -71,14 +73,36 @@ class PlaylistView extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     Playlist playlist,
-    String songId,
+    Song song,
   ) async {
+    // Outlives this screen: the user can undo from the next one.
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.songRemoved(song.name);
     try {
-      await ref
+      final putBack = await ref
           .read(playlistsViewModelProvider.notifier)
-          .removeSong(playlist, songId);
+          .removeSong(playlist, song.id);
+      if (!messenger.mounted) return;
+      showNoticeOn(
+        messenger,
+        message,
+        onUndo: () => _putBack(messenger, putBack),
+      );
     } on ApiException catch (error) {
       if (context.mounted) showNotice(context, describeError(context, error));
+    }
+  }
+
+  static Future<void> _putBack(
+    ScaffoldMessengerState messenger,
+    Future<void> Function() putBack,
+  ) async {
+    try {
+      await putBack();
+    } on ApiException catch (error) {
+      if (messenger.mounted) {
+        showNoticeOn(messenger, describeError(messenger.context, error));
+      }
     }
   }
 
@@ -133,11 +157,16 @@ class PlaylistView extends ConsumerWidget {
         emptyText: playlist == null
             ? context.l10n.playlistGone
             : context.l10n.emptyPlaylist,
+        emptyHint: playlist == null ? null : context.l10n.emptyPlaylistHint,
         builder: (context, songs) => RefreshIndicator(
           onRefresh: () => refreshWithNotice(context, reload),
           child: ReorderableListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),
+            header: Padding(
+              padding: const EdgeInsets.only(right: 20, bottom: 8),
+              child: Center(child: PlayAllButton(songs)),
+            ),
             itemCount: songs.length,
             onReorderItem: (from, to) {
               if (playlist == null) return;
@@ -158,7 +187,7 @@ class PlaylistView extends ConsumerWidget {
                   IconButton(
                     tooltip: context.l10n.removeFromPlaylist,
                     onPressed: () =>
-                        _remove(context, ref, playlist, songs[index].id),
+                        _remove(context, ref, playlist, songs[index]),
                     icon: const Icon(
                       Icons.remove_circle_outline,
                       color: AppColors.textSecondary,

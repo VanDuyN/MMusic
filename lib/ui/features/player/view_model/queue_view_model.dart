@@ -41,13 +41,15 @@ class QueueViewModel extends Notifier<List<QueueEntry>> {
 
   Future<void> play(QueueEntry entry) => _handler.skipToQueueItem(entry.index);
 
-  Future<void> remove(QueueEntry entry) async {
+  /// Answers what puts the song back, or null when the queue is empty now.
+  Future<Future<void> Function()?> remove(QueueEntry entry) async {
     // Read first: the sheet, and this with it, goes away with the last song.
     final handler = _handler;
     final lastQueue = ref.read(lastQueueRepositoryProvider);
-    await handler.removeQueueItemAt(entry.index);
+    final removed = await handler.take(entry.index);
     // Emptied on purpose, so there is nothing to continue with next time.
     if (handler.queue.value.isEmpty) lastQueue.clear();
+    return removed == null ? null : () => handler.putBack(removed);
   }
 
   /// Only while not shuffling, when the queue is in play order.

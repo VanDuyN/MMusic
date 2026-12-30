@@ -10,6 +10,7 @@ class NameDialog extends StatefulWidget {
   const NameDialog({
     super.key,
     required this.title,
+    required this.label,
     required this.emptyMessage,
     required this.maxLength,
     required this.onSave,
@@ -19,6 +20,9 @@ class NameDialog extends StatefulWidget {
   });
 
   final String title;
+
+  /// Names the field.
+  final String label;
   final String initialName;
 
   /// Shown when the name is left blank.
@@ -92,6 +96,7 @@ class _NameDialogState extends State<NameDialog> {
               : null,
           onFieldSubmitted: (_) => _save(),
           decoration: InputDecoration(
+            labelText: widget.label,
             errorMaxLines: 3,
             errorText: _describeError(),
           ),

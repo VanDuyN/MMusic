@@ -280,6 +280,34 @@ void main() {
     expect(errors, 1);
   });
 
+  test('a song that was taken out goes back to its place', () async {
+    await handler.playSongs(songs);
+    for (final index in [0, 1, 2]) {
+      final removed = await handler.take(index);
+      expect(player.ids, hasLength(songs.length - 1));
+      await handler.putBack(removed!);
+      expect(player.ids, songs.map((song) => song.id));
+    }
+  });
+
+  test('a song goes back to its turn while shuffling', () async {
+    await handler.playSongs(songs);
+    await handler.toggleShuffle();
+    // The order the fake player plays in.
+    player.shuffleOrder!.indices.setAll(0, [2, 1, 0]);
+    for (final index in [0, 1, 2]) {
+      await handler.putBack((await handler.take(index))!);
+      expect(player.ids, songs.map((song) => song.id));
+      expect(player.shuffleOrder!.indices, [2, 1, 0]);
+    }
+  });
+
+  test('the only song cannot be put back', () async {
+    await handler.playSongs([songs.first]);
+    expect(await handler.take(0), isNull);
+    expect(handler.queue.value, isEmpty);
+  });
+
   test('stops at the first song when the queue has ended', () async {
     await handler.playSongs(songs, index: 2);
     player.setProcessingState(ProcessingState.completed);

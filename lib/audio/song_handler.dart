@@ -14,6 +14,10 @@ final songHandlerProvider = Provider<SongHandler>(
   (ref) => throw UnimplementedError('Override songHandlerProvider'),
 );
 
+/// A song that was taken out of the queue, and where it was: its [index] there,
+/// and the index of the song it was played [after].
+typedef RemovedSong = ({Song song, int index, int after});
+
 /// Plays songs and publishes the state to the UI and the system controls.
 ///
 /// The playlist of the [AudioPlayer] is the only source of truth: [queue] and
@@ -83,6 +87,10 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
 
   /// Whether to play once the playlist being loaded is ready.
   bool _playWhenLoaded = false;
+
+  /// Whether a song was chosen that starts as soon as it has loaded.
+  bool get isStarting =>
+      _playWhenLoaded && _player.processingState == ProcessingState.loading;
 
   /// Plays [songs] starting at [index]. When these songs are the queue already,
   /// it moves to [index], and leaves the current song alone if it is that one.
@@ -209,6 +217,40 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     if (index < 0 || index >= queue.value.length) return;
     if (queue.value.length == 1) return stop();
     await _player.removeAudioSourceAt(index);
+  }
+
+  /// Removes like [removeQueueItemAt], and answers what [putBack] needs to undo
+  /// that. Null for the only song: without it there is no queue to go back to.
+  Future<RemovedSong?> take(int index) async {
+    if (index < 0 || index >= queue.value.length) return null;
+    if (queue.value.length == 1) {
+      await stop();
+      return null;
+    }
+    final song = _songOf(_player.sequenceState.sequence[index]);
+    final order = playOrder;
+    final place = order.indexOf(index);
+    final before = place <= 0 ? null : order[place - 1];
+    await _player.removeAudioSourceAt(index);
+    return (
+      song: song,
+      index: index,
+      after: before == null
+          ? QueueShuffleOrder.atStart
+          // The songs behind the removed one have moved up.
+          : (before > index ? before - 1 : before),
+    );
+  }
+
+  /// Does not start the song, not even when it was playing before.
+  Future<void> putBack(RemovedSong removed) async {
+    final length = queue.value.length;
+    if (length == 0) return;
+    _shuffleOrder.insertAfter = removed.after < length ? removed.after : null;
+    await _player.insertAudioSource(
+      removed.index.clamp(0, length),
+      _sourceOf(removed.song),
+    );
   }
 
   /// Moves within [queue]; the order is another one while shuffling.

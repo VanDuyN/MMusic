@@ -29,6 +29,7 @@ class PlaylistsView extends ConsumerWidget {
         value: ref.watch(playlistsViewModelProvider),
         onRetry: () => playlists.reload().ignore(),
         emptyText: context.l10n.noPlaylists,
+        emptyHint: context.l10n.noPlaylistsHint,
         builder: (context, all) => RefreshIndicator(
           onRefresh: () => refreshWithNotice(context, playlists.reload),
           child: ListView.builder(

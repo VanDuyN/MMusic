@@ -15,6 +15,13 @@ void main() {
     expect(order.indices, [2, 0, 3, 1, 4]);
   });
 
+  test('adds before everything else', () {
+    order
+      ..insertAfter = QueueShuffleOrder.atStart
+      ..insert(1, 1);
+    expect(order.indices, [1, 3, 0, 4, 2]);
+  });
+
   test('adds after the chosen song and renumbers the others', () {
     order
       ..insertAfter = 0

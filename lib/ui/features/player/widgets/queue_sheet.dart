@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/features/player/view_model/queue_view_model.dart';
@@ -15,10 +16,34 @@ Future<void> showQueue(BuildContext context) => showModalBottomSheet<void>(
       const FractionallySizedBox(heightFactor: 0.7, child: QueueSheet()),
 );
 
+/// The songs that will be played. Has its own messenger: a notice on the screen
+/// below would be hidden behind the sheet.
+class QueueSheet extends StatelessWidget {
+  const QueueSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) => const ScaffoldMessenger(
+    child: Scaffold(backgroundColor: Colors.transparent, body: _Queue()),
+  );
+}
+
 /// The songs that will be played. While shuffling they keep their order: it is
 /// the player's, not the user's.
-class QueueSheet extends ConsumerWidget {
-  const QueueSheet({super.key});
+class _Queue extends ConsumerWidget {
+  const _Queue();
+
+  Future<void> _remove(
+    BuildContext context,
+    QueueViewModel queue,
+    QueueEntry entry,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.songRemoved(entry.song.title);
+    final putBack = await queue.remove(entry);
+    if (!messenger.mounted) return;
+    if (putBack == null) return messenger.hideCurrentSnackBar();
+    showNoticeOn(messenger, message, onUndo: () => putBack().ignore());
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,12 +56,15 @@ class QueueSheet extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.all(15),
-          child: Text(
-            context.l10n.queue,
-            style: const TextStyle(
-              color: AppColors.text80,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+          child: Semantics(
+            header: true,
+            child: Text(
+              context.l10n.queue,
+              style: const TextStyle(
+                color: AppColors.text80,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -46,7 +74,12 @@ class QueueSheet extends ConsumerWidget {
               : ReorderableListView.builder(
                   buildDefaultDragHandles: false,
                   itemCount: entries.length,
-                  onReorderItem: queue.move,
+                  onReorderItem: (from, to) {
+                    // The place to put a song back is only right as long as
+                    // the others stay where they are.
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    queue.move(from, to).ignore();
+                  },
                   itemBuilder: (context, position) {
                     final entry = entries[position];
                     return _QueueRow(
@@ -55,7 +88,7 @@ class QueueSheet extends ConsumerWidget {
                       entry: entry,
                       dragPosition: isShuffled ? null : position,
                       onTap: () => queue.play(entry),
-                      onRemove: () => queue.remove(entry),
+                      onRemove: () => _remove(context, queue, entry),
                     );
                   },
                 ),
