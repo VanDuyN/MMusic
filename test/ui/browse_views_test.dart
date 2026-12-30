@@ -67,7 +67,11 @@ void main() {
         overrides: loggedInHandlers(),
         token: fakeToken('a@b.c'),
       );
-      await tester.runAsync(app.auth.restore);
+      // Logging in also starts to share the history, in real time.
+      await tester.runAsync(() async {
+        await app.auth.restore();
+        await pumpEventQueue();
+      });
       await settleAnswers(tester);
       await tester.tap(find.text('Mưa Rào'));
       await tester.pumpAndSettle();
