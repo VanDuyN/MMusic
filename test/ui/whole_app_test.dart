@@ -103,6 +103,10 @@ void main() {
         .map((tile) => tile.song.id)
         .toList();
     expect(songs(), ['s2', 's1']);
+    expect(
+      tester.getCenter(find.byIcon(Icons.more_vert).first).dy,
+      tester.getCenter(find.byTooltip('Bỏ yêu thích').first).dy,
+    );
     final top = tester.getTopLeft(find.byType(SongTile).first).dy;
     final below = tester.getTopLeft(find.byType(SongTile).last).dy;
 

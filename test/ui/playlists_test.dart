@@ -212,6 +212,14 @@ void main() {
     expect(find.text('Danh sách phát chưa có bài hát nào'), findsOneWidget);
   });
 
+  testWidgets('the buttons of a row are on one axis', (tester) async {
+    await openPlaylist(tester);
+    expect(
+      tester.getCenter(find.byIcon(Icons.more_vert).first).dy,
+      tester.getCenter(find.byIcon(Icons.remove_circle_outline).first).dy,
+    );
+  });
+
   testWidgets('the place of a song that was taken out closes gradually', (
     tester,
   ) async {
