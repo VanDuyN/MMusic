@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/motion.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/removable_list.dart';
+import 'package:mmusic/ui/features/player/view/player_view.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';
@@ -54,6 +56,13 @@ void main() {
       expect(find.text('Bài 1'), findsNothing);
     });
 
+    testWidgets('shows a square cover', (tester) async {
+      final app = TestApp(FakeBackend({}));
+      await app.songHandler.playSongs(songs);
+      await app.open(tester, view);
+      expect(tester.getSize(find.byType(Artwork)), const Size.square(56));
+    });
+
     testWidgets('does not move when a screen with it is opened', (
       tester,
     ) async {
@@ -78,6 +87,73 @@ void main() {
       expect(find.text('Bài 2'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(cover), first);
+    });
+  });
+
+  group('the cover', () {
+    // One deck on the screen and one on a tab behind it.
+    const view = Scaffold(
+      body: Column(children: [PlayerDeck(), Spacer(), PlayerDeck()]),
+    );
+
+    final onItsWay = allOf(greaterThan(56), lessThan(330));
+    List<double> coverSizes(WidgetTester tester) => [
+      for (final cover in find.byType(Artwork).evaluate()) cover.size!.width,
+    ];
+
+    testWidgets('goes to the player and back, twice', (tester) async {
+      final app = TestApp(FakeBackend({}));
+      await app.songHandler.playSongs(songs);
+      await app.open(tester, view);
+      final decks = find.byType(ListTile);
+      final start = tester.getRect(
+        find.descendant(of: decks.last, matching: find.byType(Artwork)),
+      );
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(decks.last);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(coverSizes(tester), contains(onItsWay));
+        await tester.pumpAndSettle();
+        expect(find.byType(PlayerView), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Quay lại'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(coverSizes(tester), contains(onItsWay));
+        await tester.pumpAndSettle();
+        expect(find.byType(PlayerView), findsNothing);
+        expect(
+          tester.getRect(
+            find.descendant(of: decks.last, matching: find.byType(Artwork)),
+          ),
+          start,
+        );
+        expect(
+          tester
+              .widgetList<HeroMode>(find.byType(HeroMode))
+              .map((it) => it.enabled),
+          everyElement(isFalse),
+        );
+      }
+    });
+
+    testWidgets('stays when animations are off', (tester) async {
+      turnAnimationsOff(tester);
+      final app = TestApp(FakeBackend({}));
+      await app.songHandler.playSongs(songs);
+      await app.open(tester, view);
+      await tester.tap(find.byType(ListTile).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        tester
+            .widgetList<HeroMode>(find.byType(HeroMode, skipOffstage: false))
+            .map((it) => it.enabled),
+        everyElement(isFalse),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerView), findsOneWidget);
     });
   });
 
