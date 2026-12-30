@@ -134,13 +134,24 @@ class _Line extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppMotion.isOff(context)
+              ? Duration.zero
+              : AppMotion.highlight,
           constraints: const BoxConstraints(minHeight: 48),
+          // Neither this nor the colour moves the lines, as a larger or bolder
+          // text would.
+          decoration: BoxDecoration(
+            color: isCurrent
+                ? AppColors.primary30
+                : AppColors.primary30.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(12),
+          ),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: TweenAnimationBuilder(
             tween: ColorTween(
-              end: isCurrent ? AppColors.text : AppColors.text60,
+              end: isCurrent ? AppColors.accentLight : AppColors.text50,
             ),
             duration: AppMotion.isOff(context)
                 ? Duration.zero

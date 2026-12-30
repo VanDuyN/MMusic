@@ -140,10 +140,7 @@ void main() {
   testWidgets('what is wrong with a field reads below its box', (tester) async {
     await openLogin(tester, FakeBackend(accountHandlers()));
     final box = tester.getRect(
-      find.descendant(
-        of: field('Email'),
-        matching: find.byType(EditableText),
-      ),
+      find.descendant(of: field('Email'), matching: find.byType(EditableText)),
     );
     await tester.tap(button('Đăng nhập'));
     await tester.pumpAndSettle();

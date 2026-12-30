@@ -28,7 +28,7 @@ abstract final class AppColors {
   static const textSecondary = Color(0xffb8c6ca);
 
   /// Only for the lines of the lyrics that are not being sung.
-  static const text60 = Color.fromRGBO(255, 255, 255, 0.6);
+  static const text50 = Color.fromRGBO(255, 255, 255, 0.5);
   static const disabled = Color.fromRGBO(255, 255, 255, 0.38);
   static const error = Color(0xffffb4ab);
 
