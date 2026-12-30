@@ -419,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeBack.
   ///
   /// In vi, this message translates to:
-  /// **'Chào mừng quay trở lại !!!'**
+  /// **'Chào mừng quay trở lại'**
   String get welcomeBack;
 
   /// No description provided for @notifications.
@@ -481,6 +481,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đăng xuất'**
   String get logOut;
+
+  /// No description provided for @logOutQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất?'**
+  String get logOutQuestion;
+
+  /// No description provided for @logOutBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn cần đăng nhập lại để xem bài hát yêu thích và danh sách phát của mình.'**
+  String get logOutBody;
 
   /// No description provided for @register.
   ///
@@ -1057,6 +1069,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Danh sách phát này không còn được chia sẻ'**
   String get playlistNotShared;
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang phát'**
+  String get nowPlaying;
+
+  /// No description provided for @playAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát tất cả'**
+  String get playAll;
+
+  /// No description provided for @undo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get undo;
+
+  /// No description provided for @songRemoved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ “{title}”'**
+  String songRemoved(String title);
+
+  /// No description provided for @deleteForGood.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get deleteForGood;
+
+  /// No description provided for @emptyPlaylistHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở menu của một bài hát rồi chọn “Thêm vào danh sách phát”.'**
+  String get emptyPlaylistHint;
+
+  /// No description provided for @noPlaylistsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhấn dấu + ở góc trên để tạo danh sách đầu tiên.'**
+  String get noPlaylistsHint;
+
+  /// No description provided for @noFavouritesHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhấn vào trái tim khi đang nghe để lưu bài hát.'**
+  String get noFavouritesHint;
 }
 
 class _AppLocalizationsDelegate

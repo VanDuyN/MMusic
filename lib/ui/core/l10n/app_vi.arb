@@ -53,7 +53,7 @@
   "clearHistoryEverywhereBody": "Danh sách nghe gần đây sẽ trống trên mọi máy dùng tài khoản này.",
   "historyCleared": "Đã xoá lịch sử nghe",
   "openSourceLicences": "Giấy phép mã nguồn mở",
-  "welcomeBack": "Chào mừng quay trở lại !!!",
+  "welcomeBack": "Chào mừng quay trở lại",
   "notifications": "Thông báo",
   "noNotifications": "Chưa có thông báo nào",
   "openMenu": "Mở menu",
@@ -64,6 +64,8 @@
   "notLoggedIn": "Bạn chưa đăng nhập",
   "logIn": "Đăng nhập",
   "logOut": "Đăng xuất",
+  "logOutQuestion": "Đăng xuất?",
+  "logOutBody": "Bạn cần đăng nhập lại để xem bài hát yêu thích và danh sách phát của mình.",
   "register": "Đăng ký",
   "email": "Email",
   "password": "Mật khẩu",
@@ -239,5 +241,20 @@
   "sharingStopped": "Đã ngừng chia sẻ danh sách phát.",
   "linkCopied": "Đã sao chép liên kết.",
   "sharedPlaylist": "Danh sách phát được chia sẻ",
-  "playlistNotShared": "Danh sách phát này không còn được chia sẻ"
+  "playlistNotShared": "Danh sách phát này không còn được chia sẻ",
+  "nowPlaying": "Đang phát",
+  "playAll": "Phát tất cả",
+  "undo": "Hoàn tác",
+  "songRemoved": "Đã bỏ “{title}”",
+  "@songRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteForGood": "Xoá",
+  "emptyPlaylistHint": "Mở menu của một bài hát rồi chọn “Thêm vào danh sách phát”.",
+  "noPlaylistsHint": "Nhấn dấu + ở góc trên để tạo danh sách đầu tiên.",
+  "noFavouritesHint": "Nhấn vào trái tim khi đang nghe để lưu bài hát."
 }
