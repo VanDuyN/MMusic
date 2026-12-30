@@ -10,11 +10,17 @@ import 'package:mmusic/ui/features/auth/widgets/auth_validators.dart';
 import 'package:mmusic/ui/features/auth/widgets/auth_widgets.dart';
 
 /// Creates an account, logs in with it and closes itself, or goes on to [from].
+///
+/// On top of the login screen it answers `true` once logged in, or else the
+/// address to log in with, if there is one.
 class RegisterView extends ConsumerStatefulWidget {
-  const RegisterView({super.key, this.from});
+  const RegisterView({super.key, this.from, this.isAboveLogin = false});
 
   /// The screen the user was sent away from to log in.
   final String? from;
+
+  /// The login screen opened this one and is still below it.
+  final bool isAboveLogin;
 
   @override
   ConsumerState<RegisterView> createState() => _RegisterViewState();
@@ -36,6 +42,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
   }
 
   void _openLogin({String email = ''}) {
+    if (widget.isAboveLogin) return context.pop<Object>(email);
     context.pushReplacement(
       Routes.withReturn(Routes.login, widget.from),
       extra: email,
@@ -56,7 +63,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           );
       if (!mounted) return;
       if (isLoggedIn) {
-        leaveAuth(context, widget.from);
+        if (widget.isAboveLogin && widget.from == null) {
+          context.pop<Object>(true);
+        } else {
+          leaveAuth(context, widget.from);
+        }
       } else {
         showNotice(context, context.l10n.accountCreated);
         _openLogin(email: _email.text);
