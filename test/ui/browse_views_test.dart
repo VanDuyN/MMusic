@@ -40,6 +40,23 @@ void main() {
   }
 
   group('home', () {
+    testWidgets('greets by name only who is logged in', (tester) async {
+      await open(tester, const HomeView());
+      expect(find.text('MMusic'), findsOneWidget);
+      expect(find.text('Chào mừng quay trở lại'), findsNothing);
+
+      final app = TestApp(
+        FakeBackend({...catalogueHandlers(), ...loggedInHandlers()}),
+        token: fakeToken('a@b.c'),
+      );
+      await tester.runAsync(app.auth.restore);
+      await tester.pumpWidget(const SizedBox());
+      await app.open(tester, const HomeView());
+      await settleAnswers(tester);
+      expect(find.text('Chào mừng quay trở lại'), findsOneWidget);
+      expect(find.text('Người Dùng'), findsOneWidget);
+    });
+
     testWidgets('the albums come where their places were', (tester) async {
       final answer = Completer<void>();
       final handlers = catalogueHandlers();

@@ -23,7 +23,7 @@ class HomeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       drawer: const AppDrawer(),
-      appBar: _appBar(context),
+      appBar: _appBar(context, ref),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -58,7 +58,10 @@ class HomeView extends ConsumerWidget {
     );
   }
 
-  AppBar _appBar(BuildContext context) {
+  AppBar _appBar(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(
+      sessionViewModelProvider.select((session) => session.user?.name ?? ''),
+    );
     return AppBar(
       titleSpacing: 0,
       leadingWidth: 70,
@@ -69,16 +72,18 @@ class HomeView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.l10n.welcomeBack,
+            name.isEmpty ? 'MMusic' : context.l10n.welcomeBack,
             style: const TextStyle(
               color: AppColors.text,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const Text(
-            'mmusic',
-            style: TextStyle(
+          Text(
+            name.isEmpty ? context.l10n.guestGreeting : name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,

@@ -428,6 +428,12 @@ abstract class AppLocalizations {
   /// **'Chào mừng quay trở lại'**
   String get welcomeBack;
 
+  /// No description provided for @guestGreeting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn muốn nghe gì hôm nay?'**
+  String get guestGreeting;
+
   /// No description provided for @notifications.
   ///
   /// In vi, this message translates to:
