@@ -6,11 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
-import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/motion.dart';
+import 'package:mmusic/ui/core/widgets/player_cover.dart';
 import 'package:mmusic/ui/core/widgets/song_progress.dart';
 import 'package:mmusic/ui/features/player/view_model/lyrics_view_model.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
@@ -83,17 +84,12 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final size = math.min(constraints.maxWidth, 330.0);
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Crossfade(
-          child: Artwork(
-            song.artUri?.toString() ?? '',
-            key: ValueKey(song.id),
-            width: size,
-            height: size,
-          ),
-        ),
+      final size = math.min(constraints.maxWidth, PlayerCover.largeSize);
+      return PlayerCover(
+        song,
+        size: size,
+        radius: 12,
+        canFly: !AppMotion.isOff(context),
       );
     },
   );
