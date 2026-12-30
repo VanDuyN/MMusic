@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/theme/cover_color.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
@@ -114,13 +117,49 @@ class SongCard extends ConsumerStatefulWidget {
 }
 
 class _SongCardState extends ConsumerState<SongCard> with PlayerOpener {
-  /// Whether the player has had this song since it was opened here.
-  bool _hasPlayed = false;
+  /// From a tap until the player is on its way.
+  bool _isOpening = false;
 
-  void _open() {
-    _hasPlayed = false;
+  Future<void> _open() async {
+    if (_isOpening) return;
+    _isOpening = true;
     widget.play();
-    openPlayer();
+    // Changing the song keeps the phone busy for some frames. The cover would
+    // skip them, which is most of its way.
+    if (!_isCurrent && !AppMotion.isOff(context)) {
+      await _becomesCurrent();
+    }
+    // The user may have gone elsewhere.
+    if (mounted && ModalRoute.of(context)?.isCurrent != false) {
+      unawaited(openPlayer());
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    _isOpening = false;
+  }
+
+  /// Until the player covers this screen.
+  bool get _isUncovered =>
+      switch (ModalRoute.of(context)?.secondaryAnimation?.status) {
+        AnimationStatus.dismissed || AnimationStatus.forward => true,
+        _ => false,
+      };
+
+  bool get _isCurrent =>
+      ref.read(playbackViewModelProvider).song?.id == widget.song.id;
+
+  /// No longer than a tap may go without an answer: the song can fail.
+  Future<void> _becomesCurrent() async {
+    final isCurrent = Completer<void>();
+    final subscription = ref.listenManual(
+      playbackViewModelProvider.select((it) => it.song?.id),
+      (_, id) {
+        if (id == widget.song.id && !isCurrent.isCompleted) {
+          isCurrent.complete();
+        }
+      },
+    );
+    await isCurrent.future.timeout(AppMotion.patience, onTimeout: () {});
+    subscription.close();
   }
 
   @override
@@ -129,7 +168,6 @@ class _SongCardState extends ConsumerState<SongCard> with PlayerOpener {
     final isCurrent = ref.watch(
       playbackViewModelProvider.select((it) => it.song?.id == song.id),
     );
-    _hasPlayed |= isCurrent;
     return Container(
       width: PlayerCover.cardSize,
       margin: const EdgeInsets.only(right: 12),
@@ -143,8 +181,9 @@ class _SongCardState extends ConsumerState<SongCard> with PlayerOpener {
               image: song.image,
               size: PlayerCover.cardSize,
               radius: 8,
-              // Not back from the cover of another song.
-              canFly: isOpen && (isCurrent || !_hasPlayed),
+              // Always there, whatever the player says while it changes the
+              // song, but not back from the cover of another song.
+              canFly: isOpen && (isCurrent || _isUncovered),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 8),
