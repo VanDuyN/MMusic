@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
@@ -19,6 +21,7 @@ import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 
 import '../support/fake_backend.dart';
+import '../support/no_pictures.dart';
 import '../support/pump_app.dart';
 import '../support/sample_catalogue.dart';
 
@@ -330,6 +333,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PlayerView), findsOneWidget);
     });
+  });
+
+  testWidgets('the large cover is never blank while it loads', (tester) async {
+    final before = CachedNetworkImageProvider.defaultCacheManager;
+    CachedNetworkImageProvider.defaultCacheManager = SlowPictures();
+    addTearDown(() => CachedNetworkImageProvider.defaultCacheManager = before);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: PlayerCover(
+            id: 's',
+            image: 'images/slow.png',
+            size: 300,
+            radius: 12,
+            canFly: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(
+      tester
+          .widgetList<Artwork>(find.byType(Artwork))
+          .map((it) => it.decodeWidth),
+      [PlayerCover.largeSize, PlayerCover.cardSize, PlayerCover.smallSize],
+    );
+    final plain = find.byWidgetPredicate(
+      (it) => it is ColoredBox && it.color == AppColors.skeleton,
+    );
+    expect(tester.getSize(plain), const Size.square(300));
   });
 
   group('the cover', () {

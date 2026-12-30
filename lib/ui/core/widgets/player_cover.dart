@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/motion.dart';
 
@@ -70,6 +71,9 @@ class _PlayerCoverState extends State<PlayerCover> {
           width: size,
           height: size,
           decodeWidth: widget._decodeWidth,
+          whileLoading: size > PlayerCover.cardSize
+              ? _Smaller(image, size: size)
+              : null,
         ),
       ),
     );
@@ -81,6 +85,33 @@ class _PlayerCoverState extends State<PlayerCover> {
       child: cover,
     );
   }
+}
+
+/// Until the large cover is there: the one of a card or of the deck, which
+/// has often been shown already, or else a plain square.
+class _Smaller extends StatelessWidget {
+  const _Smaller(this.image, {required this.size});
+
+  final String image;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Artwork(
+    image,
+    width: size,
+    height: size,
+    decodeWidth: PlayerCover.cardSize,
+    whileLoading: Artwork(
+      image,
+      width: size,
+      height: size,
+      decodeWidth: PlayerCover.smallSize,
+      whileLoading: SizedBox.square(
+        dimension: size,
+        child: const ColoredBox(color: AppColors.skeleton),
+      ),
+    ),
+  );
 }
 
 /// Fills whatever size it has on its way.
@@ -97,6 +128,7 @@ class _InFlight extends StatelessWidget {
     child: Stack(
       fit: StackFit.expand,
       children: [
+        const ColoredBox(color: AppColors.skeleton),
         // Already decoded, for until the large one is.
         Artwork(small.image, decodeWidth: small._decodeWidth),
         Artwork(small.image, decodeWidth: PlayerCover.largeSize),
