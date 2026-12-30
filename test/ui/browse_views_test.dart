@@ -61,13 +61,13 @@ void main() {
     testWidgets('plays the songs suggested to who is logged in', (
       tester,
     ) async {
-      final app = await open(
-        tester,
-        const HomeView(),
-        overrides: loggedInHandlers(),
+      final app = TestApp(
+        FakeBackend(loggedInHandlers()),
         token: fakeToken('a@b.c'),
       );
+      // Before the screen opens, so that all it asks for runs in test time.
       await tester.runAsync(app.auth.restore);
+      await app.open(tester, const HomeView());
       await settleAnswers(tester);
       await tester.tap(find.text('Mưa Rào'));
       await tester.pumpAndSettle();
