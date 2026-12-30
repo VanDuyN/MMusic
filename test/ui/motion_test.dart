@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/motion.dart';
@@ -52,6 +53,13 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('Bài 1')), findsNothing);
       await tester.pumpAndSettle();
       expect(find.text('Bài 1'), findsNothing);
+    });
+
+    testWidgets('shows a square cover', (tester) async {
+      final app = TestApp(FakeBackend({}));
+      await app.songHandler.playSongs(songs);
+      await app.open(tester, view);
+      expect(tester.getSize(find.byType(Artwork)), const Size.square(56));
     });
 
     testWidgets('does not move when a screen with it is opened', (

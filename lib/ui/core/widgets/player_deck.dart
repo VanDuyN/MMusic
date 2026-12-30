@@ -71,8 +71,8 @@ class _PlayerDeckState extends ConsumerState<PlayerDeck>
                     child: Artwork(
                       image,
                       key: ValueKey(song.id),
-                      width: 60,
-                      height: 60,
+                      width: 56,
+                      height: 56,
                     ),
                   ),
                 ),
