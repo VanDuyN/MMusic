@@ -58,6 +58,22 @@ void main() {
       expect(app.songHandler.mediaItem.value?.id, 's2');
     });
 
+    testWidgets('plays the songs suggested to who is logged in', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        const HomeView(),
+        overrides: loggedInHandlers(),
+        token: fakeToken('a@b.c'),
+      );
+      await tester.runAsync(app.auth.restore);
+      await settleAnswers(tester);
+      await tester.tap(find.text('Mưa Rào'));
+      await tester.pumpAndSettle();
+      expect(app.player.ids, ['s3', 's2']);
+    });
+
     testWidgets('an album lists its songs and plays them', (tester) async {
       final app = await open(tester, const HomeView());
       await tester.tap(find.text('Album Mùa Hè'));
