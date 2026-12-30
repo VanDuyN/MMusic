@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:mmusic/ui/core/theme/app_motion.dart';
 
-/// A list whose rows can be reordered. When one has been removed, its place
-/// closes gradually.
+/// A list whose rows can be reordered, given [onReorder]. When one has been
+/// removed, its place closes gradually.
 class RemovableList<T> extends StatefulWidget {
   const RemovableList({
     super.key,
     required this.items,
     required this.keyOf,
     required this.itemBuilder,
-    required this.onReorder,
+    this.onReorder,
     this.header,
     this.physics,
     this.padding,
@@ -21,7 +21,7 @@ class RemovableList<T> extends StatefulWidget {
   /// Tells the rows apart.
   final Key Function(T item) keyOf;
   final Widget Function(BuildContext context, int index) itemBuilder;
-  final ReorderCallback onReorder;
+  final ReorderCallback? onReorder;
   final Widget? header;
   final ScrollPhysics? physics;
   final EdgeInsets? padding;
@@ -103,6 +103,21 @@ class _RemovableListState<T> extends State<RemovableList<T>>
 
   @override
   Widget build(BuildContext context) {
+    final onReorder = widget.onReorder;
+    if (onReorder == null) {
+      final count = widget.items.length;
+      return ListView.builder(
+        physics: widget.physics,
+        padding: widget.padding,
+        // The header and the footer are there as in a reorderable list.
+        itemCount: count + 2,
+        itemBuilder: (context, index) => switch (index) {
+          0 => widget.header ?? const SizedBox.shrink(),
+          _ when index <= count => _row(context, index - 1),
+          _ => _gapAt(count) ?? const SizedBox.shrink(),
+        },
+      );
+    }
     return ReorderableListView.builder(
       buildDefaultDragHandles: widget.hasDragHandles,
       physics: widget.physics,
@@ -110,18 +125,20 @@ class _RemovableListState<T> extends State<RemovableList<T>>
       header: widget.header,
       footer: _gapAt(widget.items.length),
       itemCount: widget.items.length,
-      onReorderItem: widget.onReorder,
-      itemBuilder: (context, index) => Column(
-        key: widget.keyOf(widget.items[index]),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?_gapAt(index),
-          KeyedSubtree(
-            key: const ValueKey('row'),
-            child: widget.itemBuilder(context, index),
-          ),
-        ],
-      ),
+      onReorderItem: onReorder,
+      itemBuilder: _row,
     );
   }
+
+  Widget _row(BuildContext context, int index) => Column(
+    key: widget.keyOf(widget.items[index]),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ?_gapAt(index),
+      KeyedSubtree(
+        key: const ValueKey('row'),
+        child: widget.itemBuilder(context, index),
+      ),
+    ],
+  );
 }

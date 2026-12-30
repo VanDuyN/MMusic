@@ -12,10 +12,19 @@ import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 
 /// Marks a song as favourite. Logged out, it leads to the login screen.
 class FavouriteButton extends ConsumerStatefulWidget {
-  const FavouriteButton({super.key, required this.songId, this.size = 30});
+  const FavouriteButton({
+    super.key,
+    required this.songId,
+    this.size = 30,
+    this.onRemoved,
+  });
 
   final String songId;
   final double size;
+
+  /// The song is no longer a favourite. By then this button may be gone, as in
+  /// a list of favourites.
+  final VoidCallback? onRemoved;
 
   @override
   ConsumerState<FavouriteButton> createState() => _FavouriteButtonState();
@@ -45,9 +54,14 @@ class _FavouriteButtonState extends ConsumerState<FavouriteButton>
       await context.push<void>(Routes.login);
       return;
     }
+    // In a list of favourites, the button goes with the song.
+    final messenger = ScaffoldMessenger.of(context);
+    final onRemoved = widget.onRemoved;
+    final songId = widget.songId;
+    final isRemoving = ref.read(favouriteViewModelProvider(songId));
     try {
-      final songId = widget.songId;
       await ref.read(favouriteViewModelProvider(songId).notifier).toggle();
+      if (isRemoving) onRemoved?.call();
       // Only now is it saved. Another song may be shown by then.
       if (!mounted || songId != widget.songId || AppMotion.isOff(context)) {
         return;
@@ -56,7 +70,9 @@ class _FavouriteButtonState extends ConsumerState<FavouriteButton>
         _pop.forward(from: 0).ignore();
       }
     } on ApiException catch (error) {
-      if (mounted) showNotice(context, describeError(context, error));
+      if (messenger.mounted) {
+        showNoticeOn(messenger, describeError(messenger.context, error));
+      }
     }
   }
 

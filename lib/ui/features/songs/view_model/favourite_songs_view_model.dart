@@ -30,6 +30,21 @@ final favouriteSongsProvider = Provider.autoDispose<AsyncValue<List<Song>>?>((
   });
 });
 
+/// Prepares marking a song again after it was removed. What it returns can also
+/// be called once the screen is gone, and does nothing for another account.
+final undoFavouriteRemovalProvider =
+    Provider<Future<void> Function() Function(String songId)>(
+      (ref) => (songId) {
+        String? email() => ref.read(authRepositoryProvider).user?.email;
+        final before = email();
+        return () async {
+          if (before == null || email() != before) return;
+          if (ref.read(favouritesRepositoryProvider).contains(songId)) return;
+          await ref.read(favouritesRepositoryProvider.notifier).toggle(songId);
+        };
+      },
+    );
+
 /// Asks for whatever is missing again: the marked ids, the catalogue, or both.
 final reloadFavouriteSongsProvider = Provider<Future<void> Function()>(
   (ref) => () async {
