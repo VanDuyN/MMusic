@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/features/player/view_model/lyrics_view_model.dart';
 
@@ -21,7 +22,9 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
   static const _pause = Duration(seconds: 4);
 
   final _scroll = ScrollController();
-  final _currentKey = GlobalKey();
+
+  /// By line. Each keeps its own, so that its colour can change gradually.
+  final _keys = <int, GlobalKey>{};
   Timer? _paused;
 
   @override
@@ -42,7 +45,8 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
 
   void _follow() {
     if (!mounted || _paused != null || !_scroll.hasClients) return;
-    final line = _currentKey.currentContext?.findRenderObject();
+    final line = _keys[ref.read(currentLyricLineProvider)]?.currentContext
+        ?.findRenderObject();
     final still = MediaQuery.disableAnimationsOf(context);
     final duration = still ? Duration.zero : const Duration(milliseconds: 300);
     if (line == null) {
@@ -94,7 +98,7 @@ class _SyncedLyricsState extends ConsumerState<SyncedLyrics> {
                 for (final (index, line) in lines.indexed)
                   _Line(
                     line.words,
-                    key: index == current ? _currentKey : null,
+                    key: _keys.putIfAbsent(index, GlobalKey.new),
                     isCurrent: index == current,
                     onTap: () {
                       seek(line.time);
@@ -124,7 +128,6 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isCurrent ? AppColors.text : AppColors.text60;
     return Semantics(
       button: true,
       selected: isCurrent,
@@ -135,21 +138,29 @@ class _Line extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: words.isEmpty
-              ? Icon(
-                  Icons.music_note,
-                  size: 20,
-                  color: color,
-                  semanticLabel: context.l10n.instrumental,
-                )
-              : Text(
-                  words,
-                  style: TextStyle(
+          child: TweenAnimationBuilder(
+            tween: ColorTween(
+              end: isCurrent ? AppColors.text : AppColors.text60,
+            ),
+            duration: AppMotion.isOff(context)
+                ? Duration.zero
+                : AppMotion.highlight,
+            builder: (context, color, _) => words.isEmpty
+                ? Icon(
+                    Icons.music_note,
+                    size: 20,
                     color: color,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18,
+                    semanticLabel: context.l10n.instrumental,
+                  )
+                : Text(
+                    words,
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );
