@@ -130,6 +130,50 @@ void main() {
     expect(songs(), ['s2', 's1']);
   });
 
+  testWidgets('the last favourite is seen closing before the empty screen', (
+    tester,
+  ) async {
+    final app = await start(
+      tester,
+      handlers: {
+        'getAllFavourite': (_) => json({
+          'status': true,
+          'success': ['s1'],
+        }),
+        'deleteFavourite': (_) => json({'status': true}),
+      },
+    );
+    await openFavourites(tester, app);
+    final gap = find
+        .ancestor(
+          of: find.byType(SongTile),
+          matching: find.byType(SizeTransition),
+        )
+        .first;
+    final full = tester.getSize(find.byType(SongTile)).height;
+    await tester.tap(find.byTooltip('Bỏ yêu thích'));
+    var seen = 0;
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.byType(SongTile).evaluate().isEmpty) break;
+      if (gap.evaluate().isEmpty) continue;
+      final height = tester.getSize(gap).height;
+      final opacity = tester
+          .widget<FadeTransition>(
+            find
+                .descendant(of: gap, matching: find.byType(FadeTransition))
+                .first,
+          )
+          .opacity
+          .value;
+      if (height < full * 0.6 && opacity > 0.5) seen++;
+    }
+    expect(seen, greaterThan(2));
+    expect(find.byType(SongTile), findsNothing);
+    await settleAnswers(tester);
+    expect(find.text('Hoàn tác'), findsOneWidget);
+  });
+
   testWidgets('all favourites play in their order', (tester) async {
     final app = await start(
       tester,
