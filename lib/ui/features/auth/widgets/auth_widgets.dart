@@ -96,7 +96,6 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final faded = AppColors.lightGray.withValues(alpha: 0.5);
     final onSubmitted = widget.onSubmitted;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -121,10 +120,17 @@ class _AuthTextFieldState extends State<AuthTextField> {
         decoration: InputDecoration(
           border: InputBorder.none,
           labelText: widget.label,
-          labelStyle: const TextStyle(color: AppColors.unfocused),
+          labelStyle: const TextStyle(color: AppColors.textSecondary),
+          floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+            (states) => TextStyle(
+              color: states.contains(WidgetState.focused)
+                  ? AppColors.accentLight
+                  : AppColors.textSecondary,
+            ),
+          ),
           errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
           errorMaxLines: 2,
-          icon: Icon(widget.icon, color: faded),
+          icon: Icon(widget.icon, color: AppColors.textSecondary),
           suffixIcon: widget.isPassword
               ? IconButton(
                   tooltip: _isObscured
@@ -132,8 +138,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
                       : context.l10n.hidePassword,
                   icon: Icon(
                     _isObscured ? Icons.visibility : Icons.visibility_off,
-                    color: faded,
-                    size: 17,
+                    color: AppColors.textSecondary,
+                    size: 20,
                   ),
                   onPressed: () => setState(() => _isObscured = !_isObscured),
                 )
@@ -158,41 +164,30 @@ class AuthSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(0, 20, 0, 5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(50),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.8),
-            spreadRadius: 1,
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 5),
       child: ElevatedButton(
         onPressed: isBusy ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          disabledBackgroundColor: AppColors.primary,
+          backgroundColor: AppColors.primaryStrong,
+          disabledBackgroundColor: AppColors.primaryStrong,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(50),
           ),
-          elevation: 5,
-          fixedSize: const Size(200, 50),
+          elevation: 0,
+          minimumSize: const Size(200, 50),
         ),
         child: isBusy
             ? const SizedBox.square(
                 dimension: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AppColors.text,
                 ),
               )
             : Text(
                 label,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
+                style: const TextStyle(color: AppColors.text, fontSize: 16),
               ),
       ),
     );
@@ -220,10 +215,7 @@ class AuthSwitchLink extends StatelessWidget {
       children: [
         Text(
           question,
-          style: TextStyle(
-            fontSize: 12,
-            color: AppColors.lightGray.withValues(alpha: 0.7),
-          ),
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         TextButton(
           onPressed: onTap,

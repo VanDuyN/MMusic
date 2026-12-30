@@ -89,13 +89,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
           onChanged: (value) => setState(() => _remember = value ?? false),
           title: Text(
             context.l10n.rememberMe,
-            style: TextStyle(
-              color: AppColors.lightGray.withValues(alpha: 0.7),
-              fontWeight: FontWeight.w500,
-              fontSize: 12,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
             ),
           ),
-          activeColor: AppColors.primary,
+          activeColor: AppColors.primaryStrong,
           side: const BorderSide(color: AppColors.lightGray),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
