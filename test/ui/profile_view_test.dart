@@ -105,10 +105,11 @@ void main() {
 
     testWidgets('ends the session and leaves the screen', (tester) async {
       final app = await delete(tester, (_) => json({'status': true}));
-      expect(bodyOf(app.backend.requests.last), {
-        'email': _email,
-        'password': 'my password',
-      });
+      final request = app.backend.requests.singleWhere(
+        (request) => request.uri.path == '/deleteAccount',
+      );
+      expect(bodyOf(request), {'email': _email, 'password': 'my password'});
+      expect(app.preferences.getKeys(), isNot(contains('history:$_email')));
       expect(app.session.isLoggedIn, isFalse);
       expect(find.text('Đã xóa tài khoản.'), findsOneWidget);
       expect(find.byType(TextFormField), findsNothing);

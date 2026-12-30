@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
+import 'package:mmusic/data/repositories/history_repository.dart';
 
 final authFormViewModelProvider =
     NotifierProvider.autoDispose<AuthFormViewModel, bool>(
@@ -51,7 +52,12 @@ class AuthFormViewModel extends Notifier<bool> {
 
   /// Throws an [ApiException] when the account is still there.
   Future<void> deleteAccount({required String password}) =>
-      _whileBusy(() => _auth.deleteAccount(password: password));
+      _whileBusy(() async {
+        final email = ref.read(authRepositoryProvider).user?.email;
+        final history = ref.read(historyRepositoryProvider.notifier);
+        await _auth.deleteAccount(password: password);
+        if (email != null) history.forget(email);
+      });
 
   static bool isWrongPassword(ApiException error) => error.statusCode == 403;
 

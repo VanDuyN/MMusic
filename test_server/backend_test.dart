@@ -9,12 +9,16 @@ import 'package:mmusic/data/models/catalogue.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
+import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/repositories/playlists_repository.dart';
 import 'package:mmusic/data/search/name_index.dart';
 import 'package:mmusic/data/services/api_client.dart';
+import 'package:mmusic/data/services/preferences.dart';
 import 'package:mmusic/data/services/response_cache.dart';
 import 'package:mmusic/data/services/session_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/memory_preferences.dart';
 import '../test/support/memory_response_cache.dart';
 import '../test/support/memory_session_store.dart';
 
@@ -26,19 +30,22 @@ void main() {
   final email = 'app-${DateTime.now().microsecondsSinceEpoch}@example.com';
   late ProviderContainer app;
   late MemorySessionStore store;
+  late SharedPreferences preferences;
 
-  setUpAll(() {
+  setUpAll(() async {
     // It creates an account, which must never happen on a real server.
     final host = Uri.parse(AppConfig.apiBaseUrl).host;
     if (host != 'localhost' && host != '127.0.0.1') {
       fail('Run this only against a backend on this computer, not $host');
     }
     store = MemorySessionStore();
+    preferences = await memoryPreferences();
     app = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
         responseCacheProvider.overrideWithValue(MemoryResponseCache()),
         sessionStoreProvider.overrideWithValue(store),
+        sharedPreferencesProvider.overrideWithValue(preferences),
       ],
     );
   });
@@ -158,6 +165,30 @@ void main() {
     await favourites.toggle(songId);
     await favourites.load();
     expect(app.read(favouritesRepositoryProvider).ids, isEmpty);
+  });
+
+  test('brings the listening history to another device', () async {
+    final songs = await catalog().songs();
+    final history = app.read(historyRepositoryProvider.notifier)
+      ..add(songs.first.id)
+      ..add(songs.last.id);
+    await history.sync();
+    final played = [songs.last.id, songs.first.id];
+    expect(app.read(historyRepositoryProvider), played);
+
+    // What a device that has just been set up starts with.
+    await preferences.clear();
+    app.invalidate(historyRepositoryProvider);
+    expect(app.read(historyRepositoryProvider), isEmpty);
+    await app.read(historyRepositoryProvider.notifier).sync();
+    expect(app.read(historyRepositoryProvider), played);
+
+    history.clear();
+    await history.sync();
+    await preferences.clear();
+    app.invalidate(historyRepositoryProvider);
+    await app.read(historyRepositoryProvider.notifier).sync();
+    expect(app.read(historyRepositoryProvider), isEmpty);
   });
 
   test('keeps a playlist on the server', () async {

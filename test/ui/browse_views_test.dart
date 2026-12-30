@@ -14,6 +14,7 @@ import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
 
 import '../support/fake_backend.dart';
+import '../support/logged_in_backend.dart';
 import '../support/pump_app.dart';
 import '../support/sample_catalogue.dart';
 
@@ -22,8 +23,12 @@ void main() {
     WidgetTester tester,
     Widget view, {
     Map<String, Handler> overrides = const {},
+    String? token,
   }) async {
-    final app = TestApp(FakeBackend({...catalogueHandlers(), ...overrides}));
+    final app = TestApp(
+      FakeBackend({...catalogueHandlers(), ...overrides}),
+      token: token,
+    );
     await app.open(tester, view);
     await tester.pumpAndSettle();
     return app;
@@ -319,6 +324,26 @@ void main() {
       await tester.tap(find.text('Xoá'));
       await tester.pumpAndSettle();
       expect(app.historyIds, isEmpty);
+    });
+
+    testWidgets('settings tell whose history is cleared', (tester) async {
+      final app = await open(
+        tester,
+        const SettingsView(),
+        overrides: loggedInHandlers(),
+        token: fakeToken('a@b.c'),
+      );
+      expect(find.textContaining('chỉ lưu trên máy này'), findsOneWidget);
+      await tester.runAsync(app.auth.restore);
+      app.history.add('s1');
+      await settleAnswers(tester);
+      expect(
+        find.text('1 bài hát, dùng chung trên các máy của bạn'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Xoá lịch sử nghe'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('mọi máy dùng tài khoản'), findsOneWidget);
     });
 
     testWidgets('has all artists and albums', (tester) async {

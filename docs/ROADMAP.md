@@ -74,6 +74,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Xem hàng đợi, menu của bài hát | | xong, `feat/queue-and-song-menu` |
 | Danh sách phát của người dùng | Nút có mà không chạy | xong, `feat/playlists` |
 | Nghe tiếp sau khi mở lại app | | xong, `feat/resume-last-queue` |
+| Đồng bộ lịch sử nghe giữa các máy | Trước chỉ nằm trên một máy | xong, `feature/history-sync`: chưa đăng nhập hay mất mạng vẫn ghi trên máy |
 | Đổi tên, đổi mật khẩu | | xong, `feat/account-settings` |
 | Xóa tài khoản | Hai kho ứng dụng bắt buộc | xong, `feat/delete-account` |
 | Biểu tượng iPhone vẫn là của Flutter, màn mở app chớp trắng | Nhìn vào là biết app chưa hoàn thiện | xong, `fix/launch-screen-and-icons` |

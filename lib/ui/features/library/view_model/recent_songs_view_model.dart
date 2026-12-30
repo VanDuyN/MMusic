@@ -3,7 +3,7 @@ import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 
-/// Songs played on this device, most recent first. Songs the catalogue no
+/// Songs played, most recent first. Songs the catalogue no
 /// longer has are left out.
 final recentSongsProvider = Provider.autoDispose<AsyncValue<List<Song>>>((ref) {
   final ids = ref.watch(historyRepositoryProvider);

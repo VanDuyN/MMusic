@@ -17,6 +17,8 @@ A rebuild from the inside. The screens look the same.
   saved by the last visit.
 - Songs are searched by the server, 30 at a time, with more loaded on scrolling.
   The phone searches its saved list when the server cannot be reached.
+- The listening history follows the account to other devices. It is still kept on
+  the phone, so it works without a connection or an account.
 - The app continues with the last queue after a restart.
 - Change name, change password, delete the account.
 - People who open the app every few days stay logged in: it renews the
