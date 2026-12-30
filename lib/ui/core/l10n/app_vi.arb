@@ -29,6 +29,7 @@
   "play": "Phát",
   "pause": "Tạm dừng",
   "previousSong": "Bài trước",
+  "restartSong": "Phát lại từ đầu",
   "nextSong": "Bài tiếp theo",
   "shuffleOn": "Phát ngẫu nhiên: bật",
   "shuffleOff": "Phát ngẫu nhiên: tắt",

@@ -39,7 +39,7 @@ void showNoticeOn(ScaffoldMessengerState messenger, String message) {
         ),
         duration: const Duration(seconds: 3),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryStrong,
         margin: const EdgeInsets.all(20),
       ),
     );

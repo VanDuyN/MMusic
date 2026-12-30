@@ -24,34 +24,34 @@ class AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-      clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(
-        color: AppColors.tile20,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: InkWell(
-        onTap: () => context.push<void>(Routes.album(album.id)),
-        child: Row(
-          children: [
-            Artwork(album.image, width: 65, height: 67),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 10, right: 5),
-                child: Text(
-                  album.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.hardEdge,
+        child: InkWell(
+          onTap: () => context.push<void>(Routes.album(album.id)),
+          child: Row(
+            children: [
+              Artwork(album.image, width: 65, height: 67),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10, right: 5),
+                  child: Text(
+                    album.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -125,8 +125,8 @@ class SongCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.text80,
-                  fontSize: 13,
+                  color: AppColors.text,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -138,8 +138,8 @@ class SongCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.text35,
-                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),

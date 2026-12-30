@@ -53,7 +53,10 @@ class PlaylistsView extends ConsumerWidget {
               ),
               subtitle: Text(
                 context.l10n.songCount(all[index].songIds.length),
-                style: const TextStyle(color: AppColors.text60, fontSize: 12),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               ),
               onTap: () => context.go(Routes.playlist(all[index].id)),
             ),

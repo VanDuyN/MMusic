@@ -103,7 +103,10 @@ class _QueueRow extends StatelessWidget {
               artist,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.text60, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -111,7 +114,7 @@ class _QueueRow extends StatelessWidget {
           IconButton(
             tooltip: context.l10n.removeFromQueue,
             onPressed: onRemove,
-            icon: const Icon(Icons.close, color: AppColors.text60),
+            icon: const Icon(Icons.close, color: AppColors.textSecondary),
           ),
           if (dragPosition case final position?)
             ReorderableDragStartListener(
@@ -120,7 +123,10 @@ class _QueueRow extends StatelessWidget {
                 message: context.l10n.moveInQueue,
                 child: const Padding(
                   padding: EdgeInsets.all(12),
-                  child: Icon(Icons.drag_handle, color: AppColors.text60),
+                  child: Icon(
+                    Icons.drag_handle,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ),

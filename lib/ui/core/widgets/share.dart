@@ -70,7 +70,7 @@ class _ShareMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const subtitleStyle = TextStyle(color: AppColors.text60);
+    const subtitleStyle = TextStyle(color: AppColors.textSecondary);
     return SafeArea(
       child: SingleChildScrollView(
         child: Column(

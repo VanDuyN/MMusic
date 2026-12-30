@@ -161,7 +161,7 @@ class PlaylistView extends ConsumerWidget {
                         _remove(context, ref, playlist, songs[index].id),
                     icon: const Icon(
                       Icons.remove_circle_outline,
-                      color: AppColors.text60,
+                      color: AppColors.textSecondary,
                     ),
                   ),
               ],

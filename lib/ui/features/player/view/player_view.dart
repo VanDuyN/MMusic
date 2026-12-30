@@ -104,7 +104,7 @@ class _Title extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: AppColors.text60,
+              color: AppColors.textSecondary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -135,7 +135,7 @@ class _Lyrics extends ConsumerWidget {
               child: Text(
                 context.l10n.lyrics,
                 style: const TextStyle(
-                  color: AppColors.text60,
+                  color: AppColors.textSecondary,
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                 ),
@@ -155,11 +155,11 @@ class _Lyrics extends ConsumerWidget {
           decoration: BoxDecoration(
             // The other lines are dimmed, which can only be read on a dark
             // colour.
-            color: isSynced ? AppColors.tile20 : null,
+            color: isSynced ? AppColors.surface : null,
             gradient: isSynced
                 ? null
                 : const LinearGradient(
-                    colors: [AppColors.accent, AppColors.primary],
+                    colors: [AppColors.primaryStrong, AppColors.primaryDeep],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),

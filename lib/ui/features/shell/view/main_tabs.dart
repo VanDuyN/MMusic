@@ -57,12 +57,14 @@ class _MainTabsState extends ConsumerState<MainTabs>
             listenable: _controller,
             builder: (_, _) => TabBar(
               controller: _controller,
-              indicatorColor: Colors.transparent,
-              indicatorWeight: 1,
-              labelColor: AppColors.primary,
-              labelStyle: const TextStyle(fontSize: 10),
-              unselectedLabelColor: AppColors.text28,
-              unselectedLabelStyle: const TextStyle(fontSize: 10),
+              indicator: const _TabMark(),
+              labelColor: AppColors.accent,
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+              unselectedLabelColor: AppColors.textSecondary,
+              unselectedLabelStyle: const TextStyle(fontSize: 12),
               tabs: [
                 _tab(0, context.l10n.home, 'home_tab'),
                 _tab(1, context.l10n.search, 'search_tab'),
@@ -76,11 +78,45 @@ class _MainTabsState extends ConsumerState<MainTabs>
   }
 
   Widget _tab(int index, String label, String image) {
-    // The coloured images are the ones with the suffix.
-    final suffix = _controller.index == index ? '_un' : '';
     return Tab(
       text: label,
-      icon: Image.asset('assets/img/$image$suffix.png', width: 20, height: 20),
+      icon: Image.asset(
+        'assets/img/$image.png',
+        width: 20,
+        height: 20,
+        color: _controller.index == index
+            ? AppColors.accent
+            : AppColors.textSecondary,
+      ),
+    );
+  }
+}
+
+/// A short line under the open tab, so that it is not told by colour alone.
+class _TabMark extends Decoration {
+  const _TabMark();
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _TabMarkPainter();
+}
+
+class _TabMarkPainter extends BoxPainter {
+  static const _size = Size(20, 3);
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final tab = offset & (configuration.size ?? Size.zero);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          tab.center.dx - _size.width / 2,
+          tab.bottom - _size.height,
+          _size.width,
+          _size.height,
+        ),
+        const Radius.circular(2),
+      ),
+      Paint()..color = AppColors.accent,
     );
   }
 }

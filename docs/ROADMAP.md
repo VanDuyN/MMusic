@@ -79,7 +79,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Xóa tài khoản | Hai kho ứng dụng bắt buộc | xong, `feat/delete-account` |
 | Biểu tượng iPhone vẫn là của Flutter, màn mở app chớp trắng | Nhìn vào là biết app chưa hoàn thiện | xong, `fix/launch-screen-and-icons` |
 | Chữ và biểu tượng chìm vào nền đen | Dòng tắt trong Cài đặt, biểu tượng hẹn giờ, viền hộp thoại không nhìn thấy | xong, `fix/dark-theme` |
-| Tương phản của nút chính và thanh lời bài hát | Chữ trắng trên màu thương hiệu mới đạt 3,1 và 2,4 trên 1, chuẩn là 4,5 và 3 | chưa làm: phải đổi màu, chủ dự án quyết |
+| Tương phản của nút chính và thanh lời bài hát | Chữ trắng trên màu thương hiệu mới đạt 3,1 và 2,4 trên 1, chuẩn là 4,5 và 3 | xong: nền sau chữ trắng đổi sang `primaryStrong` (5,4 trên 1), có kiểm thử đo |
 | Xem danh mục khi mất mạng | | xong, `feat/offline-catalogue` |
 | Chữ cỡ lớn và trình đọc màn hình | Người mắt kém không dùng được trang chủ và thanh phát | xong, `fix/large-text-and-screen-readers` |
 | Hẹn giờ tắt nhạc | Người nghe trước khi ngủ | xong, `feat/sleep-timer` |

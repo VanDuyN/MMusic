@@ -52,7 +52,7 @@ class _SleepTimerMenu extends ConsumerWidget {
                       l10n.musicStopsAt(
                         TimeOfDay.fromDateTime(endsAt).format(context),
                       ),
-                      style: const TextStyle(color: AppColors.text60),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
             ),
             for (final delay in SleepTimerViewModel.choices)

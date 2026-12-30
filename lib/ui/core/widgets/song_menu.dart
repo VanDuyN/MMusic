@@ -39,7 +39,7 @@ class SongMenuButton extends ConsumerWidget {
     return IconButton(
       tooltip: context.l10n.songMenu,
       onPressed: () => _open(context, ref),
-      icon: const Icon(Icons.more_vert, color: AppColors.text60),
+      icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
     );
   }
 }
@@ -75,7 +75,7 @@ class _SongMenu extends StatelessWidget {
                       song.artistName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.text60),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
             ),
             for (final (action, icon, label) in [

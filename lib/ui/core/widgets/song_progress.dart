@@ -27,7 +27,7 @@ class SongProgress extends ConsumerWidget {
             ? (position.inMilliseconds / total.inMilliseconds).clamp(0, 1)
             : 0,
         color: AppColors.primary,
-        backgroundColor: AppColors.text28,
+        backgroundColor: AppColors.track,
       );
     }
     final progress = position > total ? total : position;

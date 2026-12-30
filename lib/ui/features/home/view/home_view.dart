@@ -80,7 +80,7 @@ class HomeView extends ConsumerWidget {
           const Text(
             'mmusic',
             style: TextStyle(
-              color: AppColors.text60,
+              color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -141,7 +141,7 @@ class _Sections extends ConsumerWidget {
     final albums = catalogue.albums.mostPlayedFirst.take(6).toList();
     final forYou = ref.watch(forYouProvider);
     final songs = forYou.value ?? const <Song>[];
-    final songsHeight = heightWithText(context, 250, 23);
+    final songsHeight = heightWithText(context, 250, 26);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: 25),

@@ -100,6 +100,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previousSong => 'Previous song';
 
   @override
+  String get restartSong => 'Restart song';
+
+  @override
   String get nextSong => 'Next song';
 
   @override
