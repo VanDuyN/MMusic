@@ -17,6 +17,7 @@
   "retry": "Try again",
   "back": "Back",
   "cancel": "Cancel",
+  "loading": "Loading",
   "delete": "Clear",
   "noData": "Nothing here yet",
   "noAlbums": "No albums yet",

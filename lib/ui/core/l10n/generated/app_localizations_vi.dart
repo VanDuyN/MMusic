@@ -63,6 +63,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cancel => 'Huỷ';
 
   @override
+  String get loading => 'Đang tải';
+
+  @override
   String get delete => 'Xoá';
 
   @override

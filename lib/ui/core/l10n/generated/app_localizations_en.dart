@@ -64,6 +64,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get loading => 'Loading';
+
+  @override
   String get delete => 'Clear';
 
   @override
