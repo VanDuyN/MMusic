@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
@@ -7,7 +8,10 @@ import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/cover_color.dart';
+import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
+import 'package:mmusic/ui/core/widgets/player_cover.dart';
+import 'package:mmusic/ui/core/widgets/player_opener.dart';
 
 /// What [height] has to be when the phone's text size is larger than normal, for
 /// a card whose lines of text have [fontSize] in total.
@@ -98,25 +102,49 @@ class CategoryCover extends StatelessWidget {
   }
 }
 
-class SongCard extends StatelessWidget {
-  const SongCard({super.key, required this.song, required this.onTap});
+/// Opens the player, which its cover flies to.
+class SongCard extends ConsumerStatefulWidget {
+  const SongCard({super.key, required this.song, required this.play});
 
   final Song song;
-  final VoidCallback onTap;
+  final VoidCallback play;
+
+  @override
+  ConsumerState<SongCard> createState() => _SongCardState();
+}
+
+class _SongCardState extends ConsumerState<SongCard> with PlayerOpener {
+  /// Whether the player has had this song since it was opened here.
+  bool _hasPlayed = false;
+
+  void _open() {
+    _hasPlayed = false;
+    widget.play();
+    openPlayer();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final song = widget.song;
+    final isCurrent = ref.watch(
+      playbackViewModelProvider.select((it) => it.song?.id == song.id),
+    );
+    _hasPlayed |= isCurrent;
     return Container(
-      width: 182,
+      width: PlayerCover.cardSize,
       margin: const EdgeInsets.only(right: 12),
       child: InkWell(
-        onTap: onTap,
+        onTap: _open,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Artwork(song.image, width: 182, height: 182),
+            PlayerCover(
+              id: song.id,
+              image: song.image,
+              size: PlayerCover.cardSize,
+              radius: 8,
+              // Not back from the cover of another song.
+              canFly: isOpen && (isCurrent || !_hasPlayed),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 8),

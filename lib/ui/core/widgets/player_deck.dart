@@ -1,14 +1,13 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/motion.dart';
 import 'package:mmusic/ui/core/widgets/play_pause_button.dart';
 import 'package:mmusic/ui/core/widgets/player_cover.dart';
+import 'package:mmusic/ui/core/widgets/player_opener.dart';
 import 'package:mmusic/ui/core/widgets/song_progress.dart';
 
 /// The current song at the bottom of a screen. Takes no room when nothing has
@@ -28,7 +27,7 @@ class PlayerDeck extends ConsumerStatefulWidget {
 }
 
 class _PlayerDeckState extends ConsumerState<PlayerDeck>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, PlayerOpener {
   late final _controller = AnimationController(
     vsync: this,
     duration: AppMotion.slide,
@@ -39,42 +38,11 @@ class _PlayerDeckState extends ConsumerState<PlayerDeck>
     end: Offset.zero,
   ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.curve));
 
-  /// From opening the player here until it is closed. Several screens have a
-  /// deck: only the cover of this one may fly to the player and back.
-  bool _isOpen = false;
-  Animation<double>? _covering;
-
   /// Keeps what is inside while the [Hero] around it comes and goes.
   final _inside = GlobalKey();
 
-  Future<void> _open() async {
-    if (AppMotion.isOff(context)) {
-      await context.push<void>(Routes.player);
-      return;
-    }
-    setState(() => _isOpen = true);
-    await context.push<void>(Routes.player);
-    if (!mounted) return;
-    // The player has only started to leave.
-    final covering = ModalRoute.of(context)?.secondaryAnimation;
-    if (covering == null || covering.isDismissed) {
-      setState(() => _isOpen = false);
-      return;
-    }
-    _covering?.removeStatusListener(_onCovering);
-    _covering = covering..addStatusListener(_onCovering);
-  }
-
-  void _onCovering(AnimationStatus status) {
-    if (!status.isDismissed) return;
-    _covering?.removeStatusListener(_onCovering);
-    _covering = null;
-    setState(() => _isOpen = false);
-  }
-
   @override
   void dispose() {
-    _covering?.removeStatusListener(_onCovering);
     _controller.dispose();
     super.dispose();
   }
@@ -97,12 +65,12 @@ class _PlayerDeckState extends ConsumerState<PlayerDeck>
       key: _inside,
       child: SlideTransition(
         position: _position,
-        child: _Deck(song, onTap: _open, coverCanFly: _isOpen),
+        child: _Deck(song, onTap: openPlayer, coverCanFly: isOpen),
       ),
     );
     // On the way to the player only the cover flies, and a Hero cannot be in
     // another.
-    if (!widget.isShared || _isOpen || AppMotion.isOff(context)) return deck;
+    if (!widget.isShared || isOpen || AppMotion.isOff(context)) return deck;
     return Hero(
       tag: PlayerDeck.tag,
       // Going back by a swipe too.
@@ -142,7 +110,8 @@ class _Deck extends StatelessWidget {
           minTileHeight: 78,
           onTap: onTap,
           leading: PlayerCover(
-            song,
+            id: song.id,
+            image: song.artUri?.toString() ?? '',
             size: PlayerCover.smallSize,
             radius: 8,
             canFly: coverCanFly,

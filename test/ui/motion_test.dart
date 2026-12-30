@@ -12,6 +12,7 @@ import 'package:mmusic/ui/core/widgets/player_cover.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/removable_list.dart';
 import 'package:mmusic/ui/core/widgets/song_progress.dart';
+import 'package:mmusic/ui/features/home/widgets/home_cards.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 
@@ -175,6 +176,86 @@ void main() {
       await openPlayerAndBack();
       expect(find.byType(PageScaffold), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('a card on the home screen', () {
+    /// What is between the card and the player.
+    Finder flying(WidgetTester tester) => find.byWidgetPredicate(
+      (it) =>
+          it is Artwork &&
+          it.width == null &&
+          it.decodeWidth == PlayerCover.largeSize,
+    );
+
+    Future<TestApp> openHome(WidgetTester tester) async {
+      final app = TestApp(FakeBackend(catalogueHandlers()));
+      await app.open(tester, const MainTabs());
+      await settleAnswers(tester);
+      return app;
+    }
+
+    Future<double> widthOnTheWay(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      return tester.getSize(flying(tester)).width;
+    }
+
+    final onItsWay = allOf(greaterThan(182), lessThan(330));
+
+    testWidgets('sends its cover to the player and back', (tester) async {
+      final app = await openHome(tester);
+      // The deck has the same song, and so may other cards.
+      final song = tester.widget<SongCard>(find.byType(SongCard).first).song;
+      await app.songHandler.playSongs([song]);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byType(SongCard).first);
+        expect(await widthOnTheWay(tester), onItsWay);
+        await tester.pumpAndSettle();
+        expect(flying(tester), findsNothing);
+
+        await tester.tap(find.byTooltip('Quay lại'));
+        expect(await widthOnTheWay(tester), onItsWay);
+        await tester.pumpAndSettle();
+        expect(find.byType(PlayerView), findsNothing);
+      }
+      // The deck takes over from the card.
+      await tester.tap(find.byType(ListTile));
+      expect(
+        await widthOnTheWay(tester),
+        allOf(greaterThan(56), lessThan(330)),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('does not take back the cover of another song', (tester) async {
+      final app = await openHome(tester);
+      await tester.tap(find.byType(SongCard).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerView), findsOneWidget);
+      final first = app.songHandler.mediaItem.value?.id;
+      await app.songHandler.skipToNext();
+      await tester.pumpAndSettle();
+      expect(app.songHandler.mediaItem.value?.id, isNot(first));
+      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(flying(tester), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(MainTabs), findsOneWidget);
+    });
+
+    testWidgets('stays when animations are off', (tester) async {
+      turnAnimationsOff(tester);
+      await openHome(tester);
+      await tester.tap(find.byType(SongCard).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(flying(tester), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerView), findsOneWidget);
     });
   });
 

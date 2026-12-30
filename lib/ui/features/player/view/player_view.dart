@@ -91,7 +91,8 @@ class _Cover extends StatelessWidget {
     builder: (context, constraints) {
       final size = math.min(constraints.maxWidth, PlayerCover.largeSize);
       return PlayerCover(
-        song,
+        id: song.id,
+        image: song.artUri?.toString() ?? '',
         size: size,
         radius: 12,
         canFly: !AppMotion.isOff(context),
