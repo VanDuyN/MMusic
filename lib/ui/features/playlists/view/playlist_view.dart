@@ -13,6 +13,7 @@ import 'package:mmusic/ui/core/widgets/add_to_playlist.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/core/widgets/play_all_button.dart';
+import 'package:mmusic/ui/core/widgets/removable_list.dart';
 import 'package:mmusic/ui/core/widgets/share.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/playlists/view_model/playlist_songs_view_model.dart';
@@ -160,20 +161,20 @@ class PlaylistView extends ConsumerWidget {
         emptyHint: playlist == null ? null : context.l10n.emptyPlaylistHint,
         builder: (context, songs) => RefreshIndicator(
           onRefresh: () => refreshWithNotice(context, reload),
-          child: ReorderableListView.builder(
+          child: RemovableList(
+            items: songs,
+            keyOf: (song) => ValueKey(song.id),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),
             header: Padding(
               padding: const EdgeInsets.only(right: 20, bottom: 8),
               child: Center(child: PlayAllButton(songs)),
             ),
-            itemCount: songs.length,
-            onReorderItem: (from, to) {
+            onReorder: (from, to) {
               if (playlist == null) return;
               _move(context, ref, playlist, songs, from, to);
             },
             itemBuilder: (context, index) => Row(
-              key: ValueKey(songs[index].id),
               children: [
                 Expanded(
                   child: SongTile(
