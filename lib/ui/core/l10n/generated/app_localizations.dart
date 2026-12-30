@@ -272,6 +272,12 @@ abstract class AppLocalizations {
   /// **'Bài trước'**
   String get previousSong;
 
+  /// No description provided for @restartSong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát lại từ đầu'**
+  String get restartSong;
+
   /// No description provided for @nextSong.
   ///
   /// In vi, this message translates to:

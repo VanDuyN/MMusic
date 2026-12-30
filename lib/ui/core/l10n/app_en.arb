@@ -29,6 +29,7 @@
   "play": "Play",
   "pause": "Pause",
   "previousSong": "Previous song",
+  "restartSong": "Restart song",
   "nextSong": "Next song",
   "shuffleOn": "Shuffle: on",
   "shuffleOff": "Shuffle: off",

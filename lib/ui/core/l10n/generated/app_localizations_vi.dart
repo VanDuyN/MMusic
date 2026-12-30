@@ -99,6 +99,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get previousSong => 'Bài trước';
 
   @override
+  String get restartSong => 'Phát lại từ đầu';
+
+  @override
   String get nextSong => 'Bài tiếp theo';
 
   @override

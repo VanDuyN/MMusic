@@ -37,13 +37,13 @@ class PlayPauseButton extends ConsumerWidget {
                 dimension: size * 0.8,
                 child: const CircularProgressIndicator(
                   strokeWidth: 3,
-                  color: AppColors.text,
+                  color: AppColors.onAccent,
                 ),
               )
             : Icon(
-                isPlaying ? Icons.pause_rounded : Icons.play_arrow_outlined,
+                isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 size: size,
-                color: AppColors.text,
+                color: AppColors.onAccent,
               ),
       ),
     );
