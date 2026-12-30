@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,7 +68,8 @@ class TestApp {
   Widget wrap(Widget home) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
-      theme: appTheme,
+      // The theme is made once, for the platform of the first test in a file.
+      theme: appTheme.copyWith(platform: defaultTargetPlatform),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
