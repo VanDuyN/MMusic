@@ -86,6 +86,28 @@ void main() {
     expect(button('Đăng nhập'), findsOneWidget);
   });
 
+  testWidgets('why a login was refused stays until something is edited', (
+    tester,
+  ) async {
+    final backend = FakeBackend({
+      ...accountHandlers(),
+      'login': (_) => json({'status': false}, status: 401),
+    });
+    await openLogin(tester, backend);
+    await logIn(tester);
+    final problem = find.descendant(
+      of: find.byType(Form),
+      matching: find.text('Email hoặc mật khẩu không đúng.'),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    expect(problem, findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.enterText(field('Mật khẩu'), 'another');
+    await tester.pump();
+    expect(problem, findsNothing);
+  });
+
   Future<void> fillRegistration(
     WidgetTester tester, {
     required String confirmation,
