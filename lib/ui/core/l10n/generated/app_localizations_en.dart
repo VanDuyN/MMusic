@@ -496,4 +496,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wrongPassword => 'The password is wrong.';
+
+  @override
+  String get song => 'Song';
+
+  @override
+  String get shareSong => 'Share song';
+
+  @override
+  String get sharePlaylist => 'Share playlist';
+
+  @override
+  String get sharePlaylistHint =>
+      'Anyone with the link can see the name and the songs of this playlist.';
+
+  @override
+  String get sendLink => 'Send link';
+
+  @override
+  String get stopSharing => 'Stop sharing';
+
+  @override
+  String get stopSharingHint => 'Links you have sent will no longer open.';
+
+  @override
+  String get sharingStopped => 'The playlist is no longer shared.';
+
+  @override
+  String get linkCopied => 'Link copied.';
+
+  @override
+  String get sharedPlaylist => 'Shared playlist';
+
+  @override
+  String get playlistNotShared => 'This playlist is no longer shared';
 }

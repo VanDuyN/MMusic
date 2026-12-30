@@ -146,5 +146,16 @@
   "deleteAccount": "Delete account",
   "deleteAccountWarning": "Your account, favourites and playlists will be deleted for good. This cannot be undone.",
   "accountDeleted": "Your account was deleted.",
-  "wrongPassword": "The password is wrong."
+  "wrongPassword": "The password is wrong.",
+  "song": "Song",
+  "shareSong": "Share song",
+  "sharePlaylist": "Share playlist",
+  "sharePlaylistHint": "Anyone with the link can see the name and the songs of this playlist.",
+  "sendLink": "Send link",
+  "stopSharing": "Stop sharing",
+  "stopSharingHint": "Links you have sent will no longer open.",
+  "sharingStopped": "The playlist is no longer shared.",
+  "linkCopied": "Link copied.",
+  "sharedPlaylist": "Shared playlist",
+  "playlistNotShared": "This playlist is no longer shared"
 }

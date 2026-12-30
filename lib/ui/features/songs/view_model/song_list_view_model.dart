@@ -4,9 +4,10 @@ import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 
-enum SongListKind { album, artist, category }
+enum SongListKind { song, album, artist, category }
 
-/// Which list: the album, artist or category with this id.
+/// Which list: the album, artist or category with this id. A song is a list of
+/// one, which is what a shared link opens.
 typedef SongListKey = ({SongListKind kind, String id});
 
 /// What stands above the songs.
@@ -15,7 +16,7 @@ typedef SongListHeader = ({String name, String description, String image});
 final songListViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<SongListViewModel, List<Song>, SongListKey>(SongListViewModel.new);
 
-/// The songs of one album, artist or category.
+/// The songs of one album, artist or category, or a single song.
 class SongListViewModel extends AsyncNotifier<List<Song>> {
   SongListViewModel(this._key);
 
@@ -25,10 +26,17 @@ class SongListViewModel extends AsyncNotifier<List<Song>> {
   Future<List<Song>> build() {
     final catalog = ref.watch(catalogRepositoryProvider);
     return switch (_key.kind) {
+      SongListKind.song => _song(catalog),
       SongListKind.album => _songsOfAlbum(catalog),
       SongListKind.artist => catalog.songsByArtist(_key.id),
       SongListKind.category => catalog.songsByCategory(_key.id),
     };
+  }
+
+  Future<List<Song>> _song(CatalogRepository catalog) async {
+    final songs = await catalog.songsByIds([_key.id]);
+    if (songs.isEmpty) throw const ApiException(ApiErrorKind.notFound);
+    return songs;
   }
 
   Future<List<Song>> _songsOfAlbum(CatalogRepository catalog) async {
@@ -48,12 +56,24 @@ class SongListViewModel extends AsyncNotifier<List<Song>> {
   }
 }
 
-/// Null while the catalogue is loading, or when it has no such entry.
+/// Null while it is loading, or when there is no such entry.
 final songListHeaderProvider = Provider.autoDispose
     .family<SongListHeader?, SongListKey>((ref, key) {
+      if (key.kind == SongListKind.song) {
+        // Not from the catalogue, which can be older than the song.
+        final song = ref.watch(songListViewModelProvider(key)).value?.first;
+        return song == null
+            ? null
+            : (
+                name: song.name,
+                description: song.artistName,
+                image: song.image,
+              );
+      }
       final catalogue = ref.watch(catalogueViewModelProvider).value;
       if (catalogue == null) return null;
       return switch (key.kind) {
+        SongListKind.song => const <SongListHeader>[],
         SongListKind.album => [
           for (final album in catalogue.albums)
             if (album.id == key.id)

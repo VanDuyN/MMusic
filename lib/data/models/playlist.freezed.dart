@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$Playlist {
 
 @JsonKey(name: '_id', fromJson: readId) String get id;@JsonKey(fromJson: readString) String get name;/// In the order they are played.
-@JsonKey(name: 'songs', fromJson: readStringList) List<String> get songIds;
+@JsonKey(name: 'songs', fromJson: readStringList) List<String> get songIds;/// What a link to it holds; null while it is private.
+@JsonKey(fromJson: readOptionalString) String? get shareCode;
 /// Create a copy of Playlist
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +30,20 @@ $PlaylistCopyWith<Playlist> get copyWith => _$PlaylistCopyWithImpl<Playlist>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Playlist;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Playlist&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.songIds, _this.songIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Playlist&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.songIds, _this.songIds)&&(identical(other.shareCode, _this.shareCode) || other.shareCode == _this.shareCode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Playlist;
-  return Object.hash(runtimeType,_this.id,_this.name,const DeepCollectionEquality().hash(_this.songIds));
+  return Object.hash(runtimeType,_this.id,_this.name,const DeepCollectionEquality().hash(_this.songIds),_this.shareCode);
 }
 
 @override
 String toString() {
   final _this = this as Playlist;
-  return 'Playlist(id: ${_this.id}, name: ${_this.name}, songIds: ${_this.songIds})';
+  return 'Playlist(id: ${_this.id}, name: ${_this.name}, songIds: ${_this.songIds}, shareCode: ${_this.shareCode})';
 }
 
 
@@ -53,7 +54,7 @@ abstract mixin class $PlaylistCopyWith<$Res>  {
   factory $PlaylistCopyWith(Playlist value, $Res Function(Playlist) _then) = _$PlaylistCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'songs', fromJson: readStringList) List<String> songIds
+@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'songs', fromJson: readStringList) List<String> songIds,@JsonKey(fromJson: readOptionalString) String? shareCode
 });
 
 
@@ -70,12 +71,13 @@ class _$PlaylistCopyWithImpl<$Res>
 
 /// Create a copy of Playlist
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? songIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? songIds = null,Object? shareCode = freezed,}) {
   return _then(Playlist(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,songIds: null == songIds ? _self.songIds : songIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,shareCode: freezed == shareCode ? _self.shareCode : shareCode // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds, @JsonKey(fromJson: readOptionalString)  String? shareCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Playlist() when $default != null:
-return $default(_that.id,_that.name,_that.songIds);case _:
+return $default(_that.id,_that.name,_that.songIds,_that.shareCode);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.id,_that.name,_that.songIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds, @JsonKey(fromJson: readOptionalString)  String? shareCode)  $default,) {final _that = this;
 switch (_that) {
 case _Playlist():
-return $default(_that.id,_that.name,_that.songIds);case _:
+return $default(_that.id,_that.name,_that.songIds,_that.shareCode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.id,_that.name,_that.songIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds, @JsonKey(fromJson: readOptionalString)  String? shareCode)?  $default,) {final _that = this;
 switch (_that) {
 case _Playlist() when $default != null:
-return $default(_that.id,_that.name,_that.songIds);case _:
+return $default(_that.id,_that.name,_that.songIds,_that.shareCode);case _:
   return null;
 
 }
@@ -216,7 +218,7 @@ return $default(_that.id,_that.name,_that.songIds);case _:
 @JsonSerializable(createToJson: false)
 
 class _Playlist implements Playlist {
-  const _Playlist({@JsonKey(name: '_id', fromJson: readId) required this.id, @JsonKey(fromJson: readString) required this.name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds = const <String>[]}): _songIds = songIds;
+  const _Playlist({@JsonKey(name: '_id', fromJson: readId) required this.id, @JsonKey(fromJson: readString) required this.name, @JsonKey(name: 'songs', fromJson: readStringList)  List<String> songIds = const <String>[], @JsonKey(fromJson: readOptionalString) this.shareCode}): _songIds = songIds;
   factory _Playlist.fromJson(Map<String, dynamic> json) => _$PlaylistFromJson(json);
 
 @override@JsonKey(name: '_id', fromJson: readId) final  String id;
@@ -230,6 +232,8 @@ class _Playlist implements Playlist {
   return EqualUnmodifiableListView(_songIds);
 }
 
+/// What a link to it holds; null while it is private.
+@override@JsonKey(fromJson: readOptionalString) final  String? shareCode;
 
 /// Create a copy of Playlist
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ _$PlaylistCopyWith<_Playlist> get copyWith => __$PlaylistCopyWithImpl<_Playlist>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Playlist&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.songIds, _songIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Playlist&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.songIds, _songIds)&&(identical(other.shareCode, shareCode) || other.shareCode == shareCode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_songIds));
+    return Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_songIds),shareCode);
 }
 
 @override
 String toString() {
-    return 'Playlist(id: $id, name: $name, songIds: $songIds)';
+    return 'Playlist(id: $id, name: $name, songIds: $songIds, shareCode: $shareCode)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$PlaylistCopyWith<$Res> implements $PlaylistCopyWith<$Res>
   factory _$PlaylistCopyWith(_Playlist value, $Res Function(_Playlist) _then) = __$PlaylistCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'songs', fromJson: readStringList) List<String> songIds
+@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'songs', fromJson: readStringList) List<String> songIds,@JsonKey(fromJson: readOptionalString) String? shareCode
 });
 
 
@@ -280,12 +284,13 @@ class __$PlaylistCopyWithImpl<$Res>
 
 /// Create a copy of Playlist
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? songIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? songIds = null,Object? shareCode = freezed,}) {
   return _then(_Playlist(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,songIds: null == songIds ? _self._songIds : songIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,shareCode: freezed == shareCode ? _self.shareCode : shareCode // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

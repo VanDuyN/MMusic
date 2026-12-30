@@ -128,6 +128,24 @@ whatever was played meanwhile. It happens at login, after a new song, after
 clearing and when the user comes back to the app. A failed one needs no repair,
 because the next sends everything again.
 
+## Sharing
+
+A link is a page of the backend, `<API_BASE_URL>s/songs/<id>` or
+`s/playlists/<code>`, because chat apps only make web addresses clickable. The page
+has a button to `mmusic://open/songs/<id>` or `mmusic://open/shared/<code>`, which
+go_router shows like any address of the app. Neither needs an account, and nothing
+plays before a tap.
+
+A playlist is private until its owner sends a link; the menu says what that gives
+away and can close the links again. When the system has no share sheet, the link is
+copied and a notice says so. `share_plus` opens the share sheet, which Flutter
+cannot do itself.
+
+Limits: the link holds the address this build talks to, so the receiver must be able
+to reach it: `10.0.2.2` or an address on a home network is of no use to others.
+Opening the app without the button needs App Links and Universal Links, and those a
+domain with https. Any app can claim the `mmusic` scheme.
+
 ## Suggestions
 
 "For you" on the home screen comes from `POST /getSuggestedSongs`; the backend

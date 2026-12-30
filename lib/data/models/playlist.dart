@@ -15,6 +15,9 @@ abstract class Playlist with _$Playlist {
     @JsonKey(name: 'songs', fromJson: readStringList)
     @Default(<String>[])
     List<String> songIds,
+
+    /// What a link to it holds; null while it is private.
+    @JsonKey(fromJson: readOptionalString) String? shareCode,
   }) = _Playlist;
 
   factory Playlist.fromJson(Map<String, dynamic> json) =>

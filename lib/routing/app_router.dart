@@ -11,6 +11,7 @@ import 'package:mmusic/ui/features/notifications/view/notification_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/playlists/view/playlist_view.dart';
 import 'package:mmusic/ui/features/playlists/view/playlists_view.dart';
+import 'package:mmusic/ui/features/playlists/view/shared_playlist_view.dart';
 import 'package:mmusic/ui/features/profile/view/profile_view.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
@@ -103,6 +104,12 @@ GoRouter createRouter({
               ),
             ],
           ),
+          GoRoute(
+            path: 'shared/:code',
+            builder: (_, state) =>
+                SharedPlaylistView(code: state.pathParameters['code']!),
+          ),
+          _songList('songs', SongListKind.song),
           _songList('albums', SongListKind.album),
           _songList('artists', SongListKind.artist),
           _songList('categories', SongListKind.category),

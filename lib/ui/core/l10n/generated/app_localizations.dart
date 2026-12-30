@@ -979,6 +979,72 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mật khẩu không đúng.'**
   String get wrongPassword;
+
+  /// No description provided for @song.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài hát'**
+  String get song;
+
+  /// No description provided for @shareSong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ bài hát'**
+  String get shareSong;
+
+  /// No description provided for @sharePlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ danh sách phát'**
+  String get sharePlaylist;
+
+  /// No description provided for @sharePlaylistHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ai có liên kết đều xem được tên và các bài hát trong danh sách này.'**
+  String get sharePlaylistHint;
+
+  /// No description provided for @sendLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi liên kết'**
+  String get sendLink;
+
+  /// No description provided for @stopSharing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng chia sẻ'**
+  String get stopSharing;
+
+  /// No description provided for @stopSharingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết đã gửi sẽ không mở được nữa.'**
+  String get stopSharingHint;
+
+  /// No description provided for @sharingStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ngừng chia sẻ danh sách phát.'**
+  String get sharingStopped;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép liên kết.'**
+  String get linkCopied;
+
+  /// No description provided for @sharedPlaylist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phát được chia sẻ'**
+  String get sharedPlaylist;
+
+  /// No description provided for @playlistNotShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phát này không còn được chia sẻ'**
+  String get playlistNotShared;
 }
 
 class _AppLocalizationsDelegate

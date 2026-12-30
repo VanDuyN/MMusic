@@ -6,6 +6,7 @@ import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/add_to_playlist.dart';
+import 'package:mmusic/ui/core/widgets/share.dart';
 
 /// The three dots of a song, and what can be done with it.
 class SongMenuButton extends ConsumerWidget {
@@ -25,6 +26,7 @@ class SongMenuButton extends ConsumerWidget {
     if (action == _SongAction.addToPlaylist) {
       return addToPlaylist(context, ref, song);
     }
+    if (action == _SongAction.share) return shareSong(context, ref, song);
     // A song that cannot be played is reported by the player.
     final (isDone, notice) = action == _SongAction.playNext
         ? (await playback.playNext(song), l10n.willPlayNext)
@@ -42,7 +44,7 @@ class SongMenuButton extends ConsumerWidget {
   }
 }
 
-enum _SongAction { playNext, addToQueue, addToPlaylist }
+enum _SongAction { playNext, addToQueue, addToPlaylist, share }
 
 class _SongMenu extends StatelessWidget {
   const _SongMenu({required this.song});
@@ -84,6 +86,7 @@ class _SongMenu extends StatelessWidget {
                 Icons.playlist_add,
                 l10n.addToPlaylist,
               ),
+              (_SongAction.share, Icons.share_outlined, l10n.shareSong),
             ])
               ListTile(
                 leading: Icon(icon, color: AppColors.accent),

@@ -12,6 +12,7 @@ import 'package:mmusic/ui/core/view_models/playlists_view_model.dart';
 import 'package:mmusic/ui/core/widgets/add_to_playlist.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/core/widgets/share.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/playlists/view_model/playlist_songs_view_model.dart';
 
@@ -113,6 +114,7 @@ class PlaylistView extends ConsumerWidget {
       title: playlist?.name ?? context.l10n.playlists,
       actions: [
         if (playlist != null) ...[
+          SharePlaylistButton(playlist: playlist),
           IconButton(
             tooltip: context.l10n.renamePlaylist,
             onPressed: () => _rename(context, ref, playlist),

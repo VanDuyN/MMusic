@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,12 +12,14 @@ import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/repositories/playlists_repository.dart';
+import 'package:mmusic/data/repositories/sharing_repository.dart';
 import 'package:mmusic/data/repositories/suggestions_repository.dart';
 import 'package:mmusic/data/search/name_index.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/preferences.dart';
 import 'package:mmusic/data/services/response_cache.dart';
 import 'package:mmusic/data/services/session_store.dart';
+import 'package:mmusic/routing/routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/memory_preferences.dart';
@@ -222,6 +225,34 @@ void main() {
     final moved = (await app.read(playlistsRepositoryProvider.future)).single;
     expect(moved.songIds, [otherId, songId]);
 
+    final code = await playlists.share(created.id);
+    expect(await playlists.share(created.id), code);
+    final sharing = app.read(sharingRepositoryProvider);
+    final shared = await sharing.playlist(code);
+    expect(shared.name, 'Night');
+    expect([for (final song in shared.songs) song.id], [otherId, songId]);
+    // The pages behind the links open the addresses of the app.
+    for (final (page, address) in [
+      ('songs/$songId', Routes.song(songId)),
+      ('playlists/$code', Routes.sharedPlaylist(code)),
+    ]) {
+      expect(
+        await _read('${AppConfig.apiBaseUrl}s/$page'),
+        contains('href="mmusic://open$address"'),
+      );
+    }
+    await playlists.stopSharing(created.id);
+    await expectLater(
+      sharing.playlist(code),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.kind,
+          'kind',
+          ApiErrorKind.notFound,
+        ),
+      ),
+    );
+
     await playlists.removeSong(created.id, songId);
     await playlists.delete(created.id);
     await playlists.reload();
@@ -280,3 +311,13 @@ void main() {
 
 Matcher _fails(ApiErrorKind kind) =>
     throwsA(isA<ApiException>().having((error) => error.kind, 'kind', kind));
+
+Future<String> _read(String address) async {
+  final client = HttpClient();
+  try {
+    final response = await (await client.getUrl(Uri.parse(address))).close();
+    return await response.transform(utf8.decoder).join();
+  } finally {
+    client.close();
+  }
+}
