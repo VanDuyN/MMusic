@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$Song {
 
 @JsonKey(name: '_id', fromJson: readId) String get id;@JsonKey(fromJson: readString) String get name;/// Path or URL of the audio file.
-@JsonKey(name: 'song', fromJson: readString) String get audio;@JsonKey(fromJson: readString) String get image;@JsonKey(name: 'lirics', fromJson: readString) String get lyrics;@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> get artistIds;@JsonKey(name: 'idCastegory', fromJson: readStringList) List<String> get categoryIds;/// Display name of all artists, for example "An, Bình". Not part of the API
+@JsonKey(name: 'song', fromJson: readString) String get audio;@JsonKey(fromJson: readString) String get image;@JsonKey(name: 'lirics', fromJson: readString) String get lyrics;/// The lyrics as an LRC text, with the time of each line. Often empty.
+@JsonKey(fromJson: readString) String get syncedLyrics;@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> get artistIds;@JsonKey(name: 'idCastegory', fromJson: readStringList) List<String> get categoryIds;/// Display name of all artists, for example "An, Bình". Not part of the API
 /// response; filled in by the catalogue repository.
 @JsonKey(includeFromJson: false) String get artistName;
 /// Create a copy of Song
@@ -31,20 +32,20 @@ $SongCopyWith<Song> get copyWith => _$SongCopyWithImpl<Song>(this as Song, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Song;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Song&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.audio, _this.audio) || other.audio == _this.audio)&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.lyrics, _this.lyrics) || other.lyrics == _this.lyrics)&&const DeepCollectionEquality().equals(other.artistIds, _this.artistIds)&&const DeepCollectionEquality().equals(other.categoryIds, _this.categoryIds)&&(identical(other.artistName, _this.artistName) || other.artistName == _this.artistName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Song&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.audio, _this.audio) || other.audio == _this.audio)&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.lyrics, _this.lyrics) || other.lyrics == _this.lyrics)&&(identical(other.syncedLyrics, _this.syncedLyrics) || other.syncedLyrics == _this.syncedLyrics)&&const DeepCollectionEquality().equals(other.artistIds, _this.artistIds)&&const DeepCollectionEquality().equals(other.categoryIds, _this.categoryIds)&&(identical(other.artistName, _this.artistName) || other.artistName == _this.artistName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Song;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.audio,_this.image,_this.lyrics,const DeepCollectionEquality().hash(_this.artistIds),const DeepCollectionEquality().hash(_this.categoryIds),_this.artistName);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.audio,_this.image,_this.lyrics,_this.syncedLyrics,const DeepCollectionEquality().hash(_this.artistIds),const DeepCollectionEquality().hash(_this.categoryIds),_this.artistName);
 }
 
 @override
 String toString() {
   final _this = this as Song;
-  return 'Song(id: ${_this.id}, name: ${_this.name}, audio: ${_this.audio}, image: ${_this.image}, lyrics: ${_this.lyrics}, artistIds: ${_this.artistIds}, categoryIds: ${_this.categoryIds}, artistName: ${_this.artistName})';
+  return 'Song(id: ${_this.id}, name: ${_this.name}, audio: ${_this.audio}, image: ${_this.image}, lyrics: ${_this.lyrics}, syncedLyrics: ${_this.syncedLyrics}, artistIds: ${_this.artistIds}, categoryIds: ${_this.categoryIds}, artistName: ${_this.artistName})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $SongCopyWith<$Res>  {
   factory $SongCopyWith(Song value, $Res Function(Song) _then) = _$SongCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'song', fromJson: readString) String audio,@JsonKey(fromJson: readString) String image,@JsonKey(name: 'lirics', fromJson: readString) String lyrics,@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> artistIds,@JsonKey(name: 'idCastegory', fromJson: readStringList) List<String> categoryIds,@JsonKey(includeFromJson: false) String artistName
+@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'song', fromJson: readString) String audio,@JsonKey(fromJson: readString) String image,@JsonKey(name: 'lirics', fromJson: readString) String lyrics,@JsonKey(fromJson: readString) String syncedLyrics,@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> artistIds,@JsonKey(name: 'idCastegory', fromJson: readStringList) List<String> categoryIds,@JsonKey(includeFromJson: false) String artistName
 });
 
 
@@ -72,13 +73,14 @@ class _$SongCopyWithImpl<$Res>
 
 /// Create a copy of Song
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? audio = null,Object? image = null,Object? lyrics = null,Object? artistIds = null,Object? categoryIds = null,Object? artistName = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? audio = null,Object? image = null,Object? lyrics = null,Object? syncedLyrics = null,Object? artistIds = null,Object? categoryIds = null,Object? artistName = null,}) {
   return _then(Song(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,audio: null == audio ? _self.audio : audio // ignore: cast_nullable_to_non_nullable
 as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String,lyrics: null == lyrics ? _self.lyrics : lyrics // ignore: cast_nullable_to_non_nullable
+as String,syncedLyrics: null == syncedLyrics ? _self.syncedLyrics : syncedLyrics // ignore: cast_nullable_to_non_nullable
 as String,artistIds: null == artistIds ? _self.artistIds : artistIds // ignore: cast_nullable_to_non_nullable
 as List<String>,categoryIds: null == categoryIds ? _self.categoryIds : categoryIds // ignore: cast_nullable_to_non_nullable
 as List<String>,artistName: null == artistName ? _self.artistName : artistName // ignore: cast_nullable_to_non_nullable
@@ -167,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'song', fromJson: readString)  String audio, @JsonKey(fromJson: readString)  String image, @JsonKey(name: 'lirics', fromJson: readString)  String lyrics, @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds, @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds, @JsonKey(includeFromJson: false)  String artistName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'song', fromJson: readString)  String audio, @JsonKey(fromJson: readString)  String image, @JsonKey(name: 'lirics', fromJson: readString)  String lyrics, @JsonKey(fromJson: readString)  String syncedLyrics, @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds, @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds, @JsonKey(includeFromJson: false)  String artistName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Song() when $default != null:
-return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.artistIds,_that.categoryIds,_that.artistName);case _:
+return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.syncedLyrics,_that.artistIds,_that.categoryIds,_that.artistName);case _:
   return orElse();
 
 }
@@ -188,10 +190,10 @@ return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'song', fromJson: readString)  String audio, @JsonKey(fromJson: readString)  String image, @JsonKey(name: 'lirics', fromJson: readString)  String lyrics, @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds, @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds, @JsonKey(includeFromJson: false)  String artistName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'song', fromJson: readString)  String audio, @JsonKey(fromJson: readString)  String image, @JsonKey(name: 'lirics', fromJson: readString)  String lyrics, @JsonKey(fromJson: readString)  String syncedLyrics, @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds, @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds, @JsonKey(includeFromJson: false)  String artistName)  $default,) {final _that = this;
 switch (_that) {
 case _Song():
-return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.artistIds,_that.categoryIds,_that.artistName);case _:
+return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.syncedLyrics,_that.artistIds,_that.categoryIds,_that.artistName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +210,10 @@ return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'song', fromJson: readString)  String audio, @JsonKey(fromJson: readString)  String image, @JsonKey(name: 'lirics', fromJson: readString)  String lyrics, @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds, @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds, @JsonKey(includeFromJson: false)  String artistName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: '_id', fromJson: readId)  String id, @JsonKey(fromJson: readString)  String name, @JsonKey(name: 'song', fromJson: readString)  String audio, @JsonKey(fromJson: readString)  String image, @JsonKey(name: 'lirics', fromJson: readString)  String lyrics, @JsonKey(fromJson: readString)  String syncedLyrics, @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds, @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds, @JsonKey(includeFromJson: false)  String artistName)?  $default,) {final _that = this;
 switch (_that) {
 case _Song() when $default != null:
-return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.artistIds,_that.categoryIds,_that.artistName);case _:
+return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.syncedLyrics,_that.artistIds,_that.categoryIds,_that.artistName);case _:
   return null;
 
 }
@@ -223,7 +225,7 @@ return $default(_that.id,_that.name,_that.audio,_that.image,_that.lyrics,_that.a
 @JsonSerializable(createToJson: false)
 
 class _Song implements Song {
-  const _Song({@JsonKey(name: '_id', fromJson: readId) required this.id, @JsonKey(fromJson: readString) required this.name, @JsonKey(name: 'song', fromJson: readString) required this.audio, @JsonKey(fromJson: readString) this.image = '', @JsonKey(name: 'lirics', fromJson: readString) this.lyrics = '', @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds = const <String>[], @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds = const <String>[], @JsonKey(includeFromJson: false) this.artistName = ''}): _artistIds = artistIds,_categoryIds = categoryIds;
+  const _Song({@JsonKey(name: '_id', fromJson: readId) required this.id, @JsonKey(fromJson: readString) required this.name, @JsonKey(name: 'song', fromJson: readString) required this.audio, @JsonKey(fromJson: readString) this.image = '', @JsonKey(name: 'lirics', fromJson: readString) this.lyrics = '', @JsonKey(fromJson: readString) this.syncedLyrics = '', @JsonKey(name: 'idAtrist', fromJson: readStringList)  List<String> artistIds = const <String>[], @JsonKey(name: 'idCastegory', fromJson: readStringList)  List<String> categoryIds = const <String>[], @JsonKey(includeFromJson: false) this.artistName = ''}): _artistIds = artistIds,_categoryIds = categoryIds;
   factory _Song.fromJson(Map<String, dynamic> json) => _$SongFromJson(json);
 
 @override@JsonKey(name: '_id', fromJson: readId) final  String id;
@@ -232,6 +234,8 @@ class _Song implements Song {
 @override@JsonKey(name: 'song', fromJson: readString) final  String audio;
 @override@JsonKey(fromJson: readString) final  String image;
 @override@JsonKey(name: 'lirics', fromJson: readString) final  String lyrics;
+/// The lyrics as an LRC text, with the time of each line. Often empty.
+@override@JsonKey(fromJson: readString) final  String syncedLyrics;
  final  List<String> _artistIds;
 @override@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> get artistIds {
   if (_artistIds is EqualUnmodifiableListView) return _artistIds;
@@ -260,18 +264,18 @@ _$SongCopyWith<_Song> get copyWith => __$SongCopyWithImpl<_Song>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Song&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.audio, audio) || other.audio == audio)&&(identical(other.image, image) || other.image == image)&&(identical(other.lyrics, lyrics) || other.lyrics == lyrics)&&const DeepCollectionEquality().equals(other.artistIds, _artistIds)&&const DeepCollectionEquality().equals(other.categoryIds, _categoryIds)&&(identical(other.artistName, artistName) || other.artistName == artistName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Song&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.audio, audio) || other.audio == audio)&&(identical(other.image, image) || other.image == image)&&(identical(other.lyrics, lyrics) || other.lyrics == lyrics)&&(identical(other.syncedLyrics, syncedLyrics) || other.syncedLyrics == syncedLyrics)&&const DeepCollectionEquality().equals(other.artistIds, _artistIds)&&const DeepCollectionEquality().equals(other.categoryIds, _categoryIds)&&(identical(other.artistName, artistName) || other.artistName == artistName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,audio,image,lyrics,const DeepCollectionEquality().hash(_artistIds),const DeepCollectionEquality().hash(_categoryIds),artistName);
+    return Object.hash(runtimeType,id,name,audio,image,lyrics,syncedLyrics,const DeepCollectionEquality().hash(_artistIds),const DeepCollectionEquality().hash(_categoryIds),artistName);
 }
 
 @override
 String toString() {
-    return 'Song(id: $id, name: $name, audio: $audio, image: $image, lyrics: $lyrics, artistIds: $artistIds, categoryIds: $categoryIds, artistName: $artistName)';
+    return 'Song(id: $id, name: $name, audio: $audio, image: $image, lyrics: $lyrics, syncedLyrics: $syncedLyrics, artistIds: $artistIds, categoryIds: $categoryIds, artistName: $artistName)';
 }
 
 
@@ -282,7 +286,7 @@ abstract mixin class _$SongCopyWith<$Res> implements $SongCopyWith<$Res> {
   factory _$SongCopyWith(_Song value, $Res Function(_Song) _then) = __$SongCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'song', fromJson: readString) String audio,@JsonKey(fromJson: readString) String image,@JsonKey(name: 'lirics', fromJson: readString) String lyrics,@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> artistIds,@JsonKey(name: 'idCastegory', fromJson: readStringList) List<String> categoryIds,@JsonKey(includeFromJson: false) String artistName
+@JsonKey(name: '_id', fromJson: readId) String id,@JsonKey(fromJson: readString) String name,@JsonKey(name: 'song', fromJson: readString) String audio,@JsonKey(fromJson: readString) String image,@JsonKey(name: 'lirics', fromJson: readString) String lyrics,@JsonKey(fromJson: readString) String syncedLyrics,@JsonKey(name: 'idAtrist', fromJson: readStringList) List<String> artistIds,@JsonKey(name: 'idCastegory', fromJson: readStringList) List<String> categoryIds,@JsonKey(includeFromJson: false) String artistName
 });
 
 
@@ -299,13 +303,14 @@ class __$SongCopyWithImpl<$Res>
 
 /// Create a copy of Song
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? audio = null,Object? image = null,Object? lyrics = null,Object? artistIds = null,Object? categoryIds = null,Object? artistName = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? audio = null,Object? image = null,Object? lyrics = null,Object? syncedLyrics = null,Object? artistIds = null,Object? categoryIds = null,Object? artistName = null,}) {
   return _then(_Song(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,audio: null == audio ? _self.audio : audio // ignore: cast_nullable_to_non_nullable
 as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String,lyrics: null == lyrics ? _self.lyrics : lyrics // ignore: cast_nullable_to_non_nullable
+as String,syncedLyrics: null == syncedLyrics ? _self.syncedLyrics : syncedLyrics // ignore: cast_nullable_to_non_nullable
 as String,artistIds: null == artistIds ? _self._artistIds : artistIds // ignore: cast_nullable_to_non_nullable
 as List<String>,categoryIds: null == categoryIds ? _self._categoryIds : categoryIds // ignore: cast_nullable_to_non_nullable
 as List<String>,artistName: null == artistName ? _self.artistName : artistName // ignore: cast_nullable_to_non_nullable

@@ -16,6 +16,8 @@ A rebuild from the inside. The screens look the same.
 - Browsing and searching the catalogue without a connection, from the copy
   saved by the last visit.
 - "For you" shows songs by the artists and genres you listen to, once logged in.
+- Lyrics follow the music when a song has the time of each line. Tap a line to
+  play from there.
 - Share a song or a playlist as a link. A shared playlist can be made private
   again, which closes the links.
 - Songs are searched by the server, 30 at a time, with more loaded on scrolling.

@@ -353,7 +353,10 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
     mediaItem.add(
       _itemOf(source).copyWith(
         duration: source.duration,
-        extras: {_lyricsKey: _songOf(source).lyrics},
+        extras: {
+          _lyricsKey: _songOf(source).lyrics,
+          _syncedLyricsKey: _songOf(source).syncedLyrics,
+        },
       ),
     );
   }
@@ -418,8 +421,12 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
 }
 
 const _lyricsKey = 'lyrics';
+const _syncedLyricsKey = 'syncedLyrics';
 
 /// Only [SongHandler.mediaItem], the current song, has its lyrics.
 extension SongMediaItem on MediaItem {
   String get lyrics => extras?[_lyricsKey] as String? ?? '';
+
+  /// An LRC text, or empty.
+  String get syncedLyrics => extras?[_syncedLyricsKey] as String? ?? '';
 }

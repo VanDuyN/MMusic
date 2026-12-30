@@ -120,6 +120,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lyrics => 'Lời';
 
   @override
+  String get instrumental => 'Đoạn không lời';
+
+  @override
   String get noLyrics => 'Bài hát này chưa có lời';
 
   @override

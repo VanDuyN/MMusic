@@ -15,6 +15,9 @@ abstract class Song with _$Song {
     @JsonKey(name: 'song', fromJson: readString) required String audio,
     @JsonKey(fromJson: readString) @Default('') String image,
     @JsonKey(name: 'lirics', fromJson: readString) @Default('') String lyrics,
+
+    /// The lyrics as an LRC text, with the time of each line. Often empty.
+    @JsonKey(fromJson: readString) @Default('') String syncedLyrics,
     @JsonKey(name: 'idAtrist', fromJson: readStringList)
     @Default(<String>[])
     List<String> artistIds,

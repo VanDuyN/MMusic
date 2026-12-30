@@ -7,6 +7,7 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:mmusic/config/app_config.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/catalogue.dart';
+import 'package:mmusic/data/models/lyrics.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
@@ -81,6 +82,16 @@ void main() {
     final ids = [all.songs.last.id, song.id];
     final byIds = await catalog().songsByIds(ids);
     expect([for (final song in byIds) song.id], ids);
+  });
+
+  test('reads lyrics that follow the music', () async {
+    final songs = await catalog().songs();
+    final synced = songs.where((song) => song.syncedLyrics.isNotEmpty);
+    expect(synced, isNotEmpty);
+    for (final song in synced) {
+      expect(song.lyrics, isNotEmpty);
+      expect(parseSyncedLyrics(song.syncedLyrics), isNotEmpty);
+    }
   });
 
   test('finds songs by the page, by the rule the device has too', () async {

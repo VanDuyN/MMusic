@@ -121,6 +121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lyrics => 'Lyrics';
 
   @override
+  String get instrumental => 'No singing';
+
+  @override
   String get noLyrics => 'This song has no lyrics yet';
 
   @override

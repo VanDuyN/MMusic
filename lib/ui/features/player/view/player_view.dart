@@ -9,9 +9,11 @@ import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/song_progress.dart';
+import 'package:mmusic/ui/features/player/view_model/lyrics_view_model.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
 import 'package:mmusic/ui/features/player/widgets/queue_sheet.dart';
 import 'package:mmusic/ui/features/player/widgets/sleep_timer_button.dart';
+import 'package:mmusic/ui/features/player/widgets/synced_lyrics.dart';
 
 /// The full player. Follows the queue: everything on it belongs to the song
 /// that is playing now.
@@ -113,13 +115,16 @@ class _Title extends StatelessWidget {
   }
 }
 
-class _Lyrics extends StatelessWidget {
+class _Lyrics extends ConsumerWidget {
   const _Lyrics(this.song);
 
   final MediaItem song;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isSynced = ref.watch(
+      syncedLyricsProvider.select((lines) => lines.isNotEmpty),
+    );
     return Column(
       children: [
         Row(
@@ -146,22 +151,32 @@ class _Lyrics extends StatelessWidget {
           width: double.infinity,
           margin: const EdgeInsets.all(10),
           padding: const EdgeInsets.all(15),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.accent, AppColors.primary],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
+            // The other lines are dimmed, which can only be read on a dark
+            // colour.
+            color: isSynced ? AppColors.tile20 : null,
+            gradient: isSynced
+                ? null
+                : const LinearGradient(
+                    colors: [AppColors.accent, AppColors.primary],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
             borderRadius: BorderRadius.circular(25),
           ),
-          child: Text(
-            song.lyrics.trim().isEmpty ? context.l10n.noLyrics : song.lyrics,
-            style: const TextStyle(
-              color: AppColors.text,
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
-          ),
+          child: isSynced
+              ? SyncedLyrics(key: ValueKey(song.id))
+              : Text(
+                  song.lyrics.trim().isEmpty
+                      ? context.l10n.noLyrics
+                      : song.lyrics,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                  ),
+                ),
         ),
       ],
     );

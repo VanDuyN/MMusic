@@ -314,6 +314,12 @@ abstract class AppLocalizations {
   /// **'Lời'**
   String get lyrics;
 
+  /// No description provided for @instrumental.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn không lời'**
+  String get instrumental;
+
   /// No description provided for @noLyrics.
   ///
   /// In vi, this message translates to:
