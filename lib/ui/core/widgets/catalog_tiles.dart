@@ -59,7 +59,7 @@ class AlbumTile extends StatelessWidget {
                   Text(
                     context.l10n.songCount(album.songIds.length),
                     style: const TextStyle(
-                      color: AppColors.text60,
+                      color: AppColors.textSecondary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -99,14 +99,13 @@ class CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => context.push<void>(Routes.category(category.id)),
-      child: Container(
-        clipBehavior: Clip.hardEdge,
-        decoration: BoxDecoration(
-          color: coverColor(category.id),
-          borderRadius: BorderRadius.circular(7),
-        ),
+    // A Material, so that the ripple of a tap is drawn over the colour.
+    return Material(
+      color: coverColor(category.id),
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        onTap: () => context.push<void>(Routes.category(category.id)),
         child: Stack(
           children: [
             Positioned(
@@ -121,8 +120,8 @@ class CategoryCard extends StatelessWidget {
               ),
             ),
             Container(
-              width: 100,
-              padding: const EdgeInsets.only(top: 20, left: 20),
+              width: 112,
+              padding: const EdgeInsets.only(top: 16, left: 16),
               child: Text(
                 category.name,
                 maxLines: 3,

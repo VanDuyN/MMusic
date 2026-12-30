@@ -106,10 +106,9 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hintColor = Colors.black.withValues(alpha: 0.28);
     return Container(
-      margin: const EdgeInsets.only(top: 30, left: 35, right: 40, bottom: 20),
-      height: 50,
+      margin: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+      constraints: const BoxConstraints(minHeight: 50),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.text,
@@ -121,7 +120,7 @@ class _SearchField extends StatelessWidget {
         style: const TextStyle(color: AppColors.background),
         decoration: InputDecoration(
           border: InputBorder.none,
-          prefixIcon: Icon(Icons.search, color: hintColor),
+          prefixIcon: const Icon(Icons.search, color: AppColors.onLight),
           suffixIcon: ValueListenableBuilder(
             valueListenable: controller,
             builder: (_, value, _) => value.text.isEmpty
@@ -129,11 +128,11 @@ class _SearchField extends StatelessWidget {
                 : IconButton(
                     tooltip: context.l10n.clearSearch,
                     onPressed: controller.clear,
-                    icon: Icon(Icons.clear, color: hintColor),
+                    icon: const Icon(Icons.clear, color: AppColors.onLight),
                   ),
           ),
           hintText: context.l10n.searchHint,
-          hintStyle: TextStyle(color: hintColor, fontSize: 13),
+          hintStyle: const TextStyle(color: AppColors.onLight, fontSize: 14),
         ),
       ),
     );
