@@ -11,6 +11,7 @@ import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/repositories/playlists_repository.dart';
+import 'package:mmusic/data/repositories/suggestions_repository.dart';
 import 'package:mmusic/data/search/name_index.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/preferences.dart';
@@ -189,6 +190,16 @@ void main() {
     app.invalidate(historyRepositoryProvider);
     await app.read(historyRepositoryProvider.notifier).sync();
     expect(app.read(historyRepositoryProvider), isEmpty);
+  });
+
+  test('suggests songs that the catalogue has', () async {
+    final suggested = await app
+        .read(suggestionsRepositoryProvider)
+        .songIds(email: email, limit: 5);
+    expect(suggested, hasLength(5));
+    expect([
+      for (final song in await catalog().songs()) song.id,
+    ], containsAll(suggested));
   });
 
   test('keeps a playlist on the server', () async {

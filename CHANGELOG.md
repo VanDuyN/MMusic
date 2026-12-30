@@ -15,6 +15,7 @@ A rebuild from the inside. The screens look the same.
   30 seconds, or half their length, are counted by the backend.
 - Browsing and searching the catalogue without a connection, from the copy
   saved by the last visit.
+- "For you" shows songs by the artists and genres you listen to, once logged in.
 - Songs are searched by the server, 30 at a time, with more loaded on scrolling.
   The phone searches its saved list when the server cannot be reached.
 - The listening history follows the account to other devices. It is still kept on

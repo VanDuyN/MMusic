@@ -85,6 +85,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Hẹn giờ tắt nhạc | Người nghe trước khi ngủ | xong, `feat/sleep-timer` |
 | Tải bài về máy | | chưa làm, cần quyết về bản quyền và dung lượng |
 | Thông báo đẩy | | chưa làm, cần dự án Firebase |
+| Gợi ý bài hát theo người nghe | Mục "Dành cho bạn" chỉ là 20 bài đầu danh mục | xong, `feature/suggestions`: máy chủ chọn theo lịch sử nghe và yêu thích; khách và lúc mất mạng thấy như cũ |
 
 ## Tài liệu
 

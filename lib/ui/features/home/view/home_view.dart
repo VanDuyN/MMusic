@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/data/models/catalogue.dart';
+import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
@@ -12,6 +13,7 @@ import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
+import 'package:mmusic/ui/features/home/view_model/for_you_view_model.dart';
 import 'package:mmusic/ui/features/home/widgets/app_drawer.dart';
 import 'package:mmusic/ui/features/home/widgets/home_cards.dart';
 
@@ -137,7 +139,9 @@ class _Sections extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final albums = catalogue.albums.mostPlayedFirst.take(6).toList();
-    final songs = catalogue.songs.take(20).toList();
+    final forYou = ref.watch(forYouProvider);
+    final songs = forYou.value ?? const <Song>[];
+    final songsHeight = heightWithText(context, 250, 23);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: 25),
@@ -174,23 +178,29 @@ class _Sections extends ConsumerWidget {
         const SizedBox(height: 20),
         SectionTitle(context.l10n.forYou),
         const SizedBox(height: 10),
-        _Row(
-          name: 'songs',
-          height: heightWithText(context, 250, 23),
-          emptyText: context.l10n.noSongs,
-          children: [
-            for (final (index, song) in songs.indexed)
-              SongCard(
-                song: song,
-                onTap: () {
-                  ref
-                      .read(playbackViewModelProvider.notifier)
-                      .playSongs(songs, index: index);
-                  context.push<void>(Routes.player);
-                },
-              ),
-          ],
-        ),
+        if (forYou.isLoading && !forYou.hasValue)
+          SizedBox(
+            height: songsHeight,
+            child: const Center(child: CircularProgressIndicator()),
+          )
+        else
+          _Row(
+            name: 'songs',
+            height: songsHeight,
+            emptyText: context.l10n.noSongs,
+            children: [
+              for (final (index, song) in songs.indexed)
+                SongCard(
+                  song: song,
+                  onTap: () {
+                    ref
+                        .read(playbackViewModelProvider.notifier)
+                        .playSongs(songs, index: index);
+                    context.push<void>(Routes.player);
+                  },
+                ),
+            ],
+          ),
         SectionTitle(context.l10n.artists),
         const SizedBox(height: 10),
         _Row(

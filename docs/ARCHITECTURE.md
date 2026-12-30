@@ -128,6 +128,15 @@ whatever was played meanwhile. It happens at login, after a new song, after
 clearing and when the user comes back to the app. A failed one needs no repair,
 because the next sends everything again.
 
+## Suggestions
+
+"For you" on the home screen comes from `POST /getSuggestedSongs`; the backend
+explains the rule in its own ARCHITECTURE.md. `forYouProvider` syncs the history
+first, so that the server knows what was just played. It asks again when the
+catalogue is loaded again or the history is cleared, not after each song: the row
+must not change under a finger. Guests, a phone without a connection and an older
+backend get the first songs of the catalogue instead.
+
 ## Search
 
 Artists, albums and genres are few and already in memory, so they match while

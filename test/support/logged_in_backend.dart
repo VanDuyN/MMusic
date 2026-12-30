@@ -10,6 +10,10 @@ Map<String, Handler> loggedInHandlers() => {
     'data': {'email': 'a@b.c', 'name': 'Người Dùng'},
   }),
   'syncHistory': HistoryServer().call,
+  'getSuggestedSongs': (_) => json({
+    'status': true,
+    'success': ['s3', 's2'],
+  }),
   'getAllFavourite': (_) => json({
     'status': true,
     'success': ['s1'],

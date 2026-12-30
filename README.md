@@ -17,12 +17,12 @@ original look of the screens kept.
   player on every tab. A sleep timer. A queue you can reorder, "play next" and
   "add to queue"; the last one is back, paused where it was, when the app starts
   again with a connection.
-- **Browse**: popular albums, genres, suggestions, artists and all songs. Search
-  by song or artist, with or without Vietnamese accents; the server searches and
-  sends more songs as you scroll. Without a connection the lists from the last
+- **Browse**: popular albums, genres, suggestions by what you listen to,
+  artists and all songs. Search by song or artist, with or without Vietnamese
+  accents; the server searches and sends more songs as you scroll. Without a connection the lists from the last
   visit show, and are searched on the phone; playing a song needs the network.
 - **Your library**: favourites and playlists, kept in your account; recently
-  played songs, kept on the phone.
+  played songs, kept on the phone and shared with your other devices.
 - **Account**: sign up, log in, change name or password, delete the
   account. A new password logs the other devices out.
 - **Vietnamese and English**, following the phone's language.
