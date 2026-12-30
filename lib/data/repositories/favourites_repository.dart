@@ -123,8 +123,9 @@ class FavouritesRepository extends Notifier<Favourites> {
   /// A song that is added comes first, or where it was in [place].
   void _apply(String songId, {required bool add, List<String>? place}) {
     final ids = state.ids.where((id) => id != songId).toList();
-    if (add)
+    if (add) {
       ids.insert(place == null ? 0 : _indexIn(ids, songId, place), songId);
+    }
     state = state.copyWith(ids: ids);
   }
 
