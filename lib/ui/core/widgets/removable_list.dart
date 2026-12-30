@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:mmusic/ui/core/theme/app_motion.dart';
 
 /// A list whose rows can be reordered, given [onReorder]. When one has been
-/// removed, its place closes gradually.
+/// removed, its place closes gradually, and only then does [empty] show.
 class RemovableList<T> extends StatefulWidget {
   const RemovableList({
     super.key,
     required this.items,
     required this.keyOf,
     required this.itemBuilder,
+    required this.empty,
     this.onReorder,
     this.header,
     this.physics,
@@ -21,6 +22,9 @@ class RemovableList<T> extends StatefulWidget {
   /// Tells the rows apart.
   final Key Function(T item) keyOf;
   final Widget Function(BuildContext context, int index) itemBuilder;
+
+  /// In place of everything, the header too, when there are no items.
+  final Widget empty;
   final ReorderCallback? onReorder;
   final Widget? header;
   final ScrollPhysics? physics;
@@ -38,10 +42,9 @@ class _RemovableListState<T> extends State<RemovableList<T>>
     duration: AppMotion.collapse,
     value: 1,
   )..addStatusListener(_onStatus);
-  late final _closing = Tween<double>(
-    begin: 1,
-    end: 0,
-  ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.curve));
+  late final _closing = Tween<double>(begin: 1, end: 0).animate(
+    CurvedAnimation(parent: _controller, curve: AppMotion.collapseCurve),
+  );
 
   /// The row that was removed, for as long as its place is closing.
   Widget? _removed;
@@ -103,6 +106,7 @@ class _RemovableListState<T> extends State<RemovableList<T>>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.items.isEmpty && _removed == null) return widget.empty;
     final onReorder = widget.onReorder;
     if (onReorder == null) {
       final count = widget.items.length;

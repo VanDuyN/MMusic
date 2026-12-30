@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
@@ -243,6 +244,7 @@ void main() {
       home: Scaffold(
         body: RemovableList(
           items: items,
+          empty: const Text('trống'),
           keyOf: ValueKey.new,
           onReorder: (_, _) {},
           itemBuilder: (_, index) =>
@@ -265,8 +267,24 @@ void main() {
       });
     }
 
+    testWidgets('closes its gap before the list says it is empty', (
+      tester,
+    ) async {
+      await tester.pumpWidget(list(['a']));
+      await tester.pumpWidget(list([]));
+      await tester.pump(AppMotion.collapse ~/ 2);
+      expect(find.text('a'), findsOneWidget);
+      expect(find.text('trống'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('a'), findsNothing);
+      expect(find.text('trống'), findsOneWidget);
+    });
+
     testWidgets('is gone at once when animations are off', (tester) async {
       turnAnimationsOff(tester);
+      await tester.pumpWidget(list(['a']));
+      await tester.pumpWidget(list([]));
+      expect(find.text('trống'), findsOneWidget);
       await tester.pumpWidget(list(['a', 'b', 'c']));
       await tester.pumpWidget(list(['b', 'c']));
       expect(find.text('a'), findsNothing);

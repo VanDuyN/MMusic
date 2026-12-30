@@ -155,14 +155,17 @@ class PlaylistView extends ConsumerWidget {
       body: LoaderView(
         value: ref.watch(playlistSongsProvider(id)),
         onRetry: () => reload().ignore(),
-        emptyText: playlist == null
-            ? context.l10n.playlistGone
-            : context.l10n.emptyPlaylist,
-        emptyHint: playlist == null ? null : context.l10n.emptyPlaylistHint,
+        buildsEmpty: true,
         builder: (context, songs) => RefreshIndicator(
           onRefresh: () => refreshWithNotice(context, reload),
           child: RemovableList(
             items: songs,
+            empty: playlist == null
+                ? EmptyText(context.l10n.playlistGone)
+                : EmptyText(
+                    context.l10n.emptyPlaylist,
+                    hint: context.l10n.emptyPlaylistHint,
+                  ),
             keyOf: (song) => ValueKey(song.id),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),

@@ -17,6 +17,7 @@ class LoaderView<T extends Object> extends StatefulWidget {
     required this.builder,
     this.emptyText,
     this.emptyHint,
+    this.buildsEmpty = false,
     this.skeleton = const Skeleton.list(),
   });
 
@@ -27,6 +28,9 @@ class LoaderView<T extends Object> extends StatefulWidget {
 
   /// What the user can do about an empty list.
   final String? emptyHint;
+
+  /// Whether [builder] is also for an empty list, instead of [emptyText].
+  final bool buildsEmpty;
 
   /// Has the shape of what [builder] makes.
   final Widget skeleton;
@@ -52,7 +56,7 @@ class _LoaderViewState<T extends Object> extends State<LoaderView<T>> {
     }
     return FadeIn(
       enabled: _hasWaited,
-      child: data is Iterable && data.isEmpty
+      child: !widget.buildsEmpty && data is Iterable && data.isEmpty
           ? EmptyText(
               widget.emptyText ?? context.l10n.noData,
               hint: widget.emptyHint,
