@@ -8,6 +8,7 @@ import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/services/preferences.dart';
+import 'package:mmusic/data/services/share_sheet.dart';
 import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
@@ -17,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_audio_player.dart';
 import 'fake_backend.dart';
+import 'fake_share_sheet.dart';
 import 'memory_response_cache.dart';
 import 'memory_session_store.dart';
 import 'test_container.dart';
@@ -31,6 +33,7 @@ class TestApp {
   final MemorySessionStore store;
   final cache = MemoryResponseCache();
   final player = FakeAudioPlayer();
+  final shareSheet = FakeShareSheet();
   late final songHandler = SongHandler(player: player);
 
   /// Set by [open].
@@ -43,6 +46,7 @@ class TestApp {
     overrides: [
       sharedPreferencesProvider.overrideWith((_) => preferences),
       songHandlerProvider.overrideWith((_) => songHandler),
+      shareSheetProvider.overrideWithValue(shareSheet),
     ],
   );
 

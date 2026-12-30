@@ -22,6 +22,12 @@ abstract final class Routes {
   static String artist(String id) => '/artists/${Uri.encodeComponent(id)}';
   static String category(String id) => '/categories/${Uri.encodeComponent(id)}';
 
+  /// What shared links open; their pages on the backend name these addresses.
+  /// Both are for everybody.
+  static String song(String id) => '/songs/${Uri.encodeComponent(id)}';
+  static String sharedPlaylist(String code) =>
+      '/shared/${Uri.encodeComponent(code)}';
+
   /// The same address, remembering where the user was going before being asked
   /// to log in.
   static String withReturn(String path, String? from) => from == null

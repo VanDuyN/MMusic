@@ -12,4 +12,5 @@ _Playlist _$PlaylistFromJson(Map<String, dynamic> json) => _Playlist(
   songIds: json['songs'] == null
       ? const <String>[]
       : readStringList(json['songs']),
+  shareCode: readOptionalString(json['shareCode']),
 );

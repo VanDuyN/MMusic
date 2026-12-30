@@ -86,6 +86,7 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Tải bài về máy | | chưa làm, cần quyết về bản quyền và dung lượng |
 | Thông báo đẩy | | chưa làm, cần dự án Firebase |
 | Gợi ý bài hát theo người nghe | Mục "Dành cho bạn" chỉ là 20 bài đầu danh mục | xong, `feature/suggestions`: máy chủ chọn theo lịch sử nghe và yêu thích; khách và lúc mất mạng thấy như cũ |
+| Chia sẻ bài hát và danh sách phát bằng liên kết | Không có cách nào gửi cho người khác | xong, `feature/sharing`: gửi liên kết, mở liên kết không cần tài khoản, chủ danh sách ngừng chia sẻ được; tự mở app không cần bấm nút thì phải có tên miền https |
 
 ## Tài liệu
 

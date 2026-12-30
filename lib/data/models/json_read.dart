@@ -3,6 +3,9 @@
 /// of a list.
 String readString(Object? value) => value == null ? '' : '$value';
 
+String? readOptionalString(Object? value) =>
+    value == null || value == '' ? null : '$value';
+
 int readCount(Object? value) =>
     value is num && value.isFinite ? value.toInt() : 0;
 

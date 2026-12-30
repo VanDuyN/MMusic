@@ -9,7 +9,8 @@ import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
-/// The songs of an album, an artist or a category, below its cover.
+/// The songs of an album, an artist or a category, or one song, below the
+/// cover.
 class SongListView extends ConsumerWidget {
   const SongListView({super.key, required this.listKey});
 
@@ -23,6 +24,7 @@ class SongListView extends ConsumerWidget {
     final songs = value.value ?? const [];
     return PageScaffold(
       title: switch (listKey.kind) {
+        SongListKind.song => context.l10n.song,
         SongListKind.album => context.l10n.album,
         SongListKind.artist => context.l10n.artist,
         SongListKind.category => context.l10n.category,

@@ -477,4 +477,38 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wrongPassword => 'Mật khẩu không đúng.';
+
+  @override
+  String get song => 'Bài hát';
+
+  @override
+  String get shareSong => 'Chia sẻ bài hát';
+
+  @override
+  String get sharePlaylist => 'Chia sẻ danh sách phát';
+
+  @override
+  String get sharePlaylistHint =>
+      'Ai có liên kết đều xem được tên và các bài hát trong danh sách này.';
+
+  @override
+  String get sendLink => 'Gửi liên kết';
+
+  @override
+  String get stopSharing => 'Ngừng chia sẻ';
+
+  @override
+  String get stopSharingHint => 'Liên kết đã gửi sẽ không mở được nữa.';
+
+  @override
+  String get sharingStopped => 'Đã ngừng chia sẻ danh sách phát.';
+
+  @override
+  String get linkCopied => 'Đã sao chép liên kết.';
+
+  @override
+  String get sharedPlaylist => 'Danh sách phát được chia sẻ';
+
+  @override
+  String get playlistNotShared => 'Danh sách phát này không còn được chia sẻ';
 }

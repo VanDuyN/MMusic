@@ -100,6 +100,18 @@ class PlaylistsRepository extends AsyncNotifier<List<Playlist>> {
     }
   }
 
+  /// Lets everybody with the code see the playlist, and gives the code. Asking
+  /// again gives the same one.
+  Future<String> share(String id) async {
+    final shared = await _change('sharePlaylist', {'id': id});
+    return shared.shareCode ??
+        (throw const ApiException(ApiErrorKind.badResponse));
+  }
+
+  /// The code stops working for good.
+  Future<void> stopSharing(String id) =>
+      _change('stopSharingPlaylist', {'id': id});
+
   Future<void> delete(String id) async {
     final email = _requireEmail();
     await _api.post('deletePlaylist', {
