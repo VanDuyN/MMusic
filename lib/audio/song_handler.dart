@@ -371,12 +371,19 @@ class SongHandler extends BaseAudioHandler with SeekHandler {
   /// What [queue] was last made from.
   List<IndexedAudioSource> _queued = const [];
 
+  /// What stands for a source in [queue] stays the same object for as long as
+  /// the source is there: the same song can be in the queue twice, so nothing
+  /// else tells a screen which row is gone.
+  final _items = Expando<MediaItem>();
+
   void _onSequenceState(SequenceState state) {
     // This also runs for every new song, and each update of the queue sends all
     // of it to the system.
     if (!listEquals(state.sequence, _queued)) {
       _queued = [...state.sequence];
-      queue.add(_queued.map(_itemOf).toList());
+      queue.add([
+        for (final source in _queued) _items[source] ??= _itemOf(source),
+      ]);
     }
     _publishCurrentItem();
     _publishState();

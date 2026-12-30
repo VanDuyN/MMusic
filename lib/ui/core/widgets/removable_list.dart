@@ -46,6 +46,12 @@ class _RemovableListState<T> extends State<RemovableList<T>>
     CurvedAnimation(parent: _controller, curve: AppMotion.collapseCurve),
   );
 
+  /// Most of the closing can be seen: with nothing below the row, only the row
+  /// itself shows it.
+  late final _fading = Tween<double>(begin: 1, end: 0).animate(
+    CurvedAnimation(parent: _controller, curve: const Interval(0.5, 1)),
+  );
+
   /// The row that was removed, for as long as its place is closing.
   Widget? _removed;
 
@@ -98,7 +104,7 @@ class _RemovableListState<T> extends State<RemovableList<T>>
       child: IgnorePointer(
         child: SizeTransition(
           sizeFactor: _closing,
-          child: FadeTransition(opacity: _closing, child: removed),
+          child: FadeTransition(opacity: _fading, child: removed),
         ),
       ),
     );

@@ -13,6 +13,7 @@ class Artwork extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.decodeWidth,
+    this.whileLoading,
   });
 
   /// Path or URL as sent by the API; may be empty.
@@ -23,6 +24,9 @@ class Artwork extends StatelessWidget {
 
   /// Logical width to decode at when [width] is unset or unbounded.
   final double? decodeWidth;
+
+  /// Nothing by default.
+  final Widget? whileLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,7 @@ class Artwork extends StatelessWidget {
       useOldImageOnUrlChange: true,
       fadeInDuration: Duration.zero,
       fadeOutDuration: Duration.zero,
+      placeholder: whileLoading == null ? null : (_, _) => whileLoading!,
       errorWidget: (_, _, _) => _placeholder(),
     );
   }

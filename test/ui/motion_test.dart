@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
@@ -17,6 +21,7 @@ import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 
 import '../support/fake_backend.dart';
+import '../support/no_pictures.dart';
 import '../support/pump_app.dart';
 import '../support/sample_catalogue.dart';
 
@@ -230,6 +235,77 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    for (final (name, delay) in [
+      ('at once', null),
+      ('a little later', const Duration(milliseconds: 80)),
+      ('after the player has opened', const Duration(seconds: 2)),
+    ]) {
+      testWidgets('sends the cover of a song that starts $name', (
+        tester,
+      ) async {
+        final app = await openHome(tester);
+        final cards = tester.widgetList<SongCard>(find.byType(SongCard));
+        await app.songHandler.playSongs([cards.elementAt(1).song]);
+        await tester.pumpAndSettle();
+        if (delay != null) {
+          final slowness = app.player.slowness = Completer<void>();
+          Timer(delay, slowness.complete);
+        }
+        await tester.tap(find.byType(SongCard).first);
+        final widths = <double>{};
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          if (flying(tester).evaluate().isNotEmpty) {
+            widths.add(tester.getSize(flying(tester)).width);
+          }
+        }
+        expect(
+          widths.where((it) => it > 182 && it < 330).length,
+          greaterThan(8),
+        );
+        expect(find.byType(PlayerView), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets(
+      'sends its cover although the player names the old song again',
+      (tester) async {
+        final app = await openHome(tester);
+        final cards = tester.widgetList<SongCard>(find.byType(SongCard));
+        await app.songHandler.playSongs([cards.elementAt(1).song]);
+        await tester.pumpAndSettle();
+        final old = app.songHandler.mediaItem.value;
+        await tester.tap(find.byType(SongCard).first);
+        final current = app.songHandler.mediaItem.value;
+        expect(current?.id, isNot(old?.id));
+        await tester.idle();
+        app.songHandler.mediaItem.add(old);
+        expect(await widthOnTheWay(tester), onItsWay);
+        app.songHandler.mediaItem.add(current);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Quay lại'));
+        expect(await widthOnTheWay(tester), onItsWay);
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('opens one player when it is tapped twice', (tester) async {
+      final app = await openHome(tester);
+      final slowness = app.player.slowness = Completer<void>();
+      await tester.tap(find.byType(SongCard).first);
+      await tester.tap(find.byType(SongCard).first);
+      slowness.complete();
+      await tester.pump(AppMotion.patience);
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerView, skipOffstage: false), findsOneWidget);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerView, skipOffstage: false), findsNothing);
+    });
+
     testWidgets('does not take back the cover of another song', (tester) async {
       final app = await openHome(tester);
       await tester.tap(find.byType(SongCard).first);
@@ -257,6 +333,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PlayerView), findsOneWidget);
     });
+  });
+
+  testWidgets('the large cover is never blank while it loads', (tester) async {
+    final before = CachedNetworkImageProvider.defaultCacheManager;
+    CachedNetworkImageProvider.defaultCacheManager = SlowPictures();
+    addTearDown(() => CachedNetworkImageProvider.defaultCacheManager = before);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: PlayerCover(
+            id: 's',
+            image: 'images/slow.png',
+            size: 300,
+            radius: 12,
+            canFly: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(
+      tester
+          .widgetList<Artwork>(find.byType(Artwork))
+          .map((it) => it.decodeWidth),
+      [PlayerCover.largeSize, PlayerCover.cardSize, PlayerCover.smallSize],
+    );
+    final plain = find.byWidgetPredicate(
+      (it) => it is ColoredBox && it.color == AppColors.skeleton,
+    );
+    expect(tester.getSize(plain), const Size.square(300));
   });
 
   group('the cover', () {
