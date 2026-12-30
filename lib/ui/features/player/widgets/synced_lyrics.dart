@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
@@ -125,6 +124,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = isCurrent ? AppColors.text : AppColors.text60;
     return Semantics(
       button: true,
       selected: isCurrent,
@@ -135,15 +135,21 @@ class _Line extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(
-            words.isEmpty ? '♪' : words,
-            semanticsLabel: words.isEmpty ? context.l10n.instrumental : null,
-            style: TextStyle(
-              color: isCurrent ? AppColors.text : AppColors.text60,
-              fontWeight: FontWeight.w700,
-              fontSize: 18,
-            ),
-          ),
+          child: words.isEmpty
+              ? Icon(
+                  Icons.music_note,
+                  size: 20,
+                  color: color,
+                  semanticLabel: context.l10n.instrumental,
+                )
+              : Text(
+                  words,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
+                ),
         ),
       ),
     );
