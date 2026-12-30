@@ -70,29 +70,28 @@ class _Queue extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: entries.isEmpty
-              ? EmptyText(context.l10n.nothingPlaying)
-              : RemovableList(
-                  items: entries,
-                  // The same song can be in the queue twice.
-                  keyOf: (entry) => ObjectKey(entry.song),
-                  hasDragHandles: false,
-                  onReorder: (from, to) {
-                    // The place to put a song back is only right as long as
-                    // the others stay where they are.
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    queue.move(from, to).ignore();
-                  },
-                  itemBuilder: (context, position) {
-                    final entry = entries[position];
-                    return _QueueRow(
-                      entry: entry,
-                      dragPosition: isShuffled ? null : position,
-                      onTap: () => queue.play(entry),
-                      onRemove: () => _remove(context, queue, entry),
-                    );
-                  },
-                ),
+          child: RemovableList(
+            items: entries,
+            empty: EmptyText(context.l10n.nothingPlaying),
+            // The same song can be in the queue twice.
+            keyOf: (entry) => ObjectKey(entry.song),
+            hasDragHandles: false,
+            onReorder: (from, to) {
+              // The place to put a song back is only right as long as
+              // the others stay where they are.
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              queue.move(from, to).ignore();
+            },
+            itemBuilder: (context, position) {
+              final entry = entries[position];
+              return _QueueRow(
+                entry: entry,
+                dragPosition: isShuffled ? null : position,
+                onTap: () => queue.play(entry),
+                onRemove: () => _remove(context, queue, entry),
+              );
+            },
+          ),
         ),
       ],
     );

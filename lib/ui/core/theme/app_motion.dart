@@ -16,7 +16,11 @@ abstract final class AppMotion {
   static const appear = Duration(milliseconds: 160);
 
   /// The gap that a removed row leaves.
-  static const collapse = Duration(milliseconds: 180);
+  static const collapse = Duration(milliseconds: 240);
+
+  /// Slow at first as well: with [curve] nearly all of the gap is closed before
+  /// the eye has found it.
+  static const collapseCurve = Curves.easeInOut;
 
   /// The next song in the place of the previous one.
   static const crossfade = Duration(milliseconds: 200);

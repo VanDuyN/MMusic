@@ -2,6 +2,7 @@ import 'package:dio/dio.dart' show RequestOptions, ResponseBody;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
@@ -235,6 +236,19 @@ void main() {
     }
     expect(places.last, top);
     expect(places.where((it) => it > top && it < below).length, greaterThan(5));
+
+    // The last one too, before the screen for an empty playlist.
+    await tester.tap(find.byTooltip('Bỏ khỏi danh sách phát'));
+    var closing = 0;
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.byType(SizeTransition).evaluate().isEmpty) continue;
+      closing++;
+      expect(find.byType(EmptyText), findsNothing);
+    }
+    expect(closing, greaterThan(5));
+    expect(find.byType(EmptyText), findsOneWidget);
   });
 
   testWidgets('a song that was taken out goes back to its place', (

@@ -43,7 +43,7 @@ class PageScaffold extends StatelessWidget {
       body: body,
       bottomNavigationBar: const ColoredBox(
         color: AppColors.background,
-        child: SafeArea(top: false, child: PlayerDeck()),
+        child: SafeArea(top: false, child: PlayerDeck(isShared: true)),
       ),
     );
   }

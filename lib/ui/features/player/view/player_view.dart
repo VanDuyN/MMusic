@@ -56,22 +56,24 @@ class PlayerView extends ConsumerWidget {
       ),
       body: song == null
           ? EmptyText(context.l10n.nothingPlaying)
-          : SingleChildScrollView(
-              // The lyrics end above the phone's own buttons.
-              padding:
-                  const EdgeInsets.all(20) +
-                  EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-              child: Column(
-                children: [
-                  _Cover(song),
-                  Crossfade(child: _Title(song, key: ValueKey(song.id))),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: SongProgress(),
-                  ),
-                  const PlayerControls(),
-                  _Lyrics(song),
-                ],
+          // Ends above the phone's own buttons: what is behind them cannot be
+          // read, wherever the page is scrolled to.
+          : SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    _Cover(song),
+                    Crossfade(child: _Title(song, key: ValueKey(song.id))),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: SongProgress(),
+                    ),
+                    const PlayerControls(),
+                    _Lyrics(song),
+                  ],
+                ),
               ),
             ),
     );
@@ -89,7 +91,8 @@ class _Cover extends StatelessWidget {
     builder: (context, constraints) {
       final size = math.min(constraints.maxWidth, PlayerCover.largeSize);
       return PlayerCover(
-        song,
+        id: song.id,
+        image: song.artUri?.toString() ?? '',
         size: size,
         radius: 12,
         canFly: !AppMotion.isOff(context),

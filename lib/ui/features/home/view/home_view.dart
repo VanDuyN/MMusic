@@ -260,12 +260,9 @@ class _Sections extends ConsumerWidget {
               for (final (index, song) in songs.indexed)
                 SongCard(
                   song: song,
-                  onTap: () {
-                    ref
-                        .read(playbackViewModelProvider.notifier)
-                        .playSongs(songs, index: index);
-                    context.push<void>(Routes.player);
-                  },
+                  play: () => ref
+                      .read(playbackViewModelProvider.notifier)
+                      .playSongs(songs, index: index),
                 ),
             ],
           ),

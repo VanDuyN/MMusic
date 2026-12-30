@@ -50,12 +50,15 @@ class FavouriteSongsView extends ConsumerWidget {
           : LoaderView(
               value: value,
               onRetry: reload,
-              emptyText: context.l10n.noFavourites,
-              emptyHint: context.l10n.noFavouritesHint,
+              buildsEmpty: true,
               builder: (context, songs) => RefreshIndicator(
                 onRefresh: reload,
                 child: RemovableList(
                   items: songs,
+                  empty: EmptyText(
+                    context.l10n.noFavourites,
+                    hint: context.l10n.noFavouritesHint,
+                  ),
                   keyOf: (song) => ValueKey(song.id),
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),

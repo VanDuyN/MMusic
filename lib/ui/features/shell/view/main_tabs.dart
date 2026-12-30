@@ -58,7 +58,7 @@ class _MainTabsState extends ConsumerState<MainTabs>
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const PlayerDeck(),
+          const PlayerDeck(isShared: true),
           Container(
             decoration: const BoxDecoration(
               color: AppColors.background,

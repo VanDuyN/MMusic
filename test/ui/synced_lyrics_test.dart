@@ -45,7 +45,6 @@ void main() {
     expect(colorOf(tester, 'Câu 1'), AppColors.accentLight);
     expect(colorOf(tester, 'Câu 2'), AppColors.text50);
 
-    final title = middleOf(tester, find.text('Lời'));
     app.player.tick(const Duration(seconds: 20));
     await tester.pumpAndSettle();
     expect(colorOf(tester, 'Câu 1'), AppColors.text50);
@@ -54,8 +53,108 @@ void main() {
       middleOf(tester, find.text('Câu 20')),
       closeTo(middleOf(tester, find.byType(SyncedLyrics)), 30),
     );
-    // The page itself stays where it was.
-    expect(middleOf(tester, find.text('Lời')), title);
+  });
+
+  group('on a phone of 1080 x 2400', () {
+    const height = 2400 / 2.625;
+    const buttons = 48.0;
+
+    /// Four lines, as in the songs of the sample server.
+    const four =
+        '[00:02.22]Câu 1\n[00:06.67]Câu 2\n[00:11.11]Câu 3\n[00:15.56]Câu 4';
+
+    Future<TestApp> playOnPhone(WidgetTester tester, String words) async {
+      final app = TestApp(FakeBackend(catalogueHandlers()));
+      await app.open(tester, const PlayerView());
+      tester.view
+        ..devicePixelRatio = 2.625
+        ..physicalSize = const Size(1080, 2400)
+        ..padding = const FakeViewPadding(top: 136, bottom: buttons * 2.625)
+        ..viewPadding = const FakeViewPadding(
+          top: 136,
+          bottom: buttons * 2.625,
+        );
+      addTearDown(tester.view.reset);
+      final songs = await tester.runAsync(app.catalog.songs);
+      await app.songHandler.playSongs([
+        songs![0].copyWith(syncedLyrics: words),
+      ]);
+      app.player.setDuration(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    void expectReadable(WidgetTester tester, String words) {
+      final line = tester.getRect(
+        find.ancestor(of: find.text(words), matching: find.byType(InkWell)),
+      );
+      expect(line.bottom, lessThanOrEqualTo(height - buttons), reason: words);
+      expect(line.top, greaterThan(0), reason: words);
+    }
+
+    testWidgets('every line can be read while it is sung', (tester) async {
+      final app = await playOnPhone(tester, four);
+      final before = middleOf(tester, find.text('Lời'));
+      for (final (index, seconds) in [3, 7, 12, 16, 30].indexed) {
+        app.player.tick(Duration(seconds: seconds));
+        await tester.pumpAndSettle();
+        expectReadable(tester, 'Câu ${index < 4 ? index + 1 : 4}');
+      }
+      // The page moved, and no further than it had to.
+      expect(middleOf(tester, find.text('Lời')), lessThan(before));
+      expect(find.byTooltip('Tạm dừng').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('so can the lines of a long song', (tester) async {
+      final app = await playOnPhone(tester, lyrics);
+      for (final second in [1, 6, 7, 20, 40]) {
+        app.player.tick(Duration(seconds: second, milliseconds: 200));
+        await tester.pumpAndSettle();
+        expectReadable(tester, 'Câu $second');
+      }
+    });
+
+    testWidgets('the page stays where the user moves it for a moment', (
+      tester,
+    ) async {
+      final app = await playOnPhone(tester, four);
+      app.player.tick(const Duration(seconds: 12));
+      await tester.pumpAndSettle();
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('Lời')),
+      );
+      await finger.moveBy(const Offset(0, -40));
+      await finger.moveBy(const Offset(0, 300));
+      await tester.pump();
+      final place = middleOf(tester, find.text('Lời'));
+      app.player.tick(const Duration(seconds: 16));
+      await tester.pump();
+      // Not even after the moment, as long as the finger is there.
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 1));
+      expect(middleOf(tester, find.text('Lời')), place);
+
+      await finger.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(middleOf(tester, find.text('Lời')), place);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expectReadable(tester, 'Câu 4');
+    });
+
+    testWidgets('jumps when animations are off', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final app = await playOnPhone(tester, four);
+      app.player.tick(const Duration(seconds: 16));
+      await tester.pump();
+      await tester.pump();
+      expectReadable(tester, 'Câu 4');
+      expect(tester.binding.transientCallbackCount, 0);
+    });
   });
 
   testWidgets('the last line can be read above the buttons of the phone', (
