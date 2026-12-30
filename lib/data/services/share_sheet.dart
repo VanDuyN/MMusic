@@ -1,4 +1,3 @@
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -10,15 +9,18 @@ final shareSheetProvider = Provider<ShareSheet>((ref) => const ShareSheet());
 
 /// The system's list of apps to send something with.
 class ShareSheet {
-  const ShareSheet();
+  const ShareSheet([this._open = _openSystemSheet]);
+
+  final Future<void> Function(ShareParams params) _open;
+
+  static Future<void> _openSystemSheet(ShareParams params) =>
+      SharePlus.instance.share(params);
 
   /// False when there is no such list and [text] was copied instead. An iPad
   /// points the list at [origin].
   Future<bool> send(String text, {Rect? origin}) async {
     try {
-      await SharePlus.instance.share(
-        ShareParams(text: text, sharePositionOrigin: origin),
-      );
+      await _open(ShareParams(text: text, sharePositionOrigin: origin));
       return true;
     } catch (error, stack) {
       _log.warning('The share sheet did not open', error, stack);

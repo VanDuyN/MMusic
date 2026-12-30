@@ -252,7 +252,14 @@ void main() {
         return null;
       },
     );
-    expect(await const ShareSheet().send('a link'), isFalse);
+    final opened = <String?>[];
+    final works = ShareSheet((params) async => opened.add(params.text));
+    expect(await works.send('a link'), isTrue);
+    expect(opened, ['a link']);
+    expect(copied, isNull);
+
+    final fails = ShareSheet((_) async => throw MissingPluginException());
+    expect(await fails.send('a link'), isFalse);
     expect(copied, 'a link');
   });
 }
