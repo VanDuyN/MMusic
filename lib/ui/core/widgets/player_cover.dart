@@ -5,7 +5,7 @@ import 'package:mmusic/ui/core/widgets/motion.dart';
 
 /// The square cover of the current song, on the deck and in the player. Flies
 /// between the two when both have [canFly].
-class PlayerCover extends StatelessWidget {
+class PlayerCover extends StatefulWidget {
   const PlayerCover(
     this.song, {
     super.key,
@@ -25,27 +25,41 @@ class PlayerCover extends StatelessWidget {
   /// In the player, where the screen is wide enough.
   static const largeSize = 330.0;
 
+  static const tag = 'player-cover';
+
+  @override
+  State<PlayerCover> createState() => _PlayerCoverState();
+}
+
+class _PlayerCoverState extends State<PlayerCover> {
+  /// Keeps the image while the [Hero] around it comes and goes.
+  final _image = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
+    final PlayerCover(:song, :size, :radius) = widget;
     final image = song.artUri?.toString() ?? '';
-    return HeroMode(
-      enabled: canFly,
-      child: Hero(
-        tag: 'player-cover',
-        flightShuttleBuilder: (_, _, _, _, _) => _InFlight(image),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: Crossfade(
-            child: Artwork(
-              image,
-              key: ValueKey(song.id),
-              width: size,
-              height: size,
-              decodeWidth: size > smallSize ? largeSize : null,
-            ),
-          ),
+    final cover = ClipRRect(
+      key: _image,
+      borderRadius: BorderRadius.circular(radius),
+      child: Crossfade(
+        child: Artwork(
+          image,
+          key: ValueKey(song.id),
+          width: size,
+          height: size,
+          decodeWidth: size > PlayerCover.smallSize
+              ? PlayerCover.largeSize
+              : null,
         ),
       ),
+    );
+    // Not one that is turned off: the deck around this may be a Hero itself.
+    if (!widget.canFly) return cover;
+    return Hero(
+      tag: PlayerCover.tag,
+      flightShuttleBuilder: (_, _, _, _, _) => _InFlight(image),
+      child: cover,
     );
   }
 }

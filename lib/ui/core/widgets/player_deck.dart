@@ -14,7 +14,14 @@ import 'package:mmusic/ui/core/widgets/song_progress.dart';
 /// The current song at the bottom of a screen. Takes no room when nothing has
 /// been played; a tap opens the full player.
 class PlayerDeck extends ConsumerStatefulWidget {
-  const PlayerDeck({super.key});
+  const PlayerDeck({super.key, this.isShared = false});
+
+  /// Whether this is the one deck of its screen. The user then sees a single
+  /// deck go from its place on one screen to that on the next, instead of two
+  /// that fade through each other.
+  final bool isShared;
+
+  static const tag = 'player-deck';
 
   @override
   ConsumerState<PlayerDeck> createState() => _PlayerDeckState();
@@ -36,6 +43,9 @@ class _PlayerDeckState extends ConsumerState<PlayerDeck>
   /// deck: only the cover of this one may fly to the player and back.
   bool _isOpen = false;
   Animation<double>? _covering;
+
+  /// Keeps what is inside while the [Hero] around it comes and goes.
+  final _inside = GlobalKey();
 
   Future<void> _open() async {
     if (AppMotion.isOff(context)) {
@@ -83,54 +93,85 @@ class _PlayerDeckState extends ConsumerState<PlayerDeck>
     );
     final song = ref.watch(playbackViewModelProvider.select((it) => it.song));
     if (song == null) return const SizedBox.shrink();
-    return ClipRect(
+    final deck = ClipRect(
+      key: _inside,
       child: SlideTransition(
         position: _position,
-        child: Material(
-          color: AppColors.surface,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                // Grows with the size of the phone's text.
-                minTileHeight: 78,
-                onTap: _open,
-                leading: PlayerCover(
-                  song,
-                  size: PlayerCover.smallSize,
-                  radius: 8,
-                  canFly: _isOpen,
-                ),
-                title: Crossfade(
+        child: _Deck(song, onTap: _open, coverCanFly: _isOpen),
+      ),
+    );
+    // On the way to the player only the cover flies, and a Hero cannot be in
+    // another.
+    if (!widget.isShared || _isOpen || AppMotion.isOff(context)) return deck;
+    return Hero(
+      tag: PlayerDeck.tag,
+      // Going back by a swipe too.
+      transitionOnUserGestures: true,
+      flightShuttleBuilder: (_, _, _, _, _) => const _InFlight(),
+      child: deck,
+    );
+  }
+}
+
+/// Between two screens.
+class _InFlight extends ConsumerWidget {
+  const _InFlight();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final song = ref.watch(playbackViewModelProvider.select((it) => it.song));
+    return song == null ? const SizedBox.shrink() : _Deck(song);
+  }
+}
+
+class _Deck extends StatelessWidget {
+  const _Deck(this.song, {this.onTap, this.coverCanFly = false});
+
+  final MediaItem song;
+  final VoidCallback? onTap;
+  final bool coverCanFly;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          // Grows with the size of the phone's text.
+          minTileHeight: 78,
+          onTap: onTap,
+          leading: PlayerCover(
+            song,
+            size: PlayerCover.smallSize,
+            radius: 8,
+            canFly: coverCanFly,
+          ),
+          title: Crossfade(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              song.title,
+              key: ValueKey(song.id),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          subtitle: song.artist == null
+              ? null
+              : Crossfade(
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    song.title,
+                    song.artist!,
                     key: ValueKey(song.id),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
-                subtitle: song.artist == null
-                    ? null
-                    : Crossfade(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          song.artist!,
-                          key: ValueKey(song.id),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                trailing: const PlayPauseButton(size: 32),
-              ),
-              const SongProgress.line(),
-            ],
-          ),
+          trailing: const PlayPauseButton(size: 32),
         ),
-      ),
-    );
-  }
+        const SongProgress.line(),
+      ],
+    ),
+  );
 }

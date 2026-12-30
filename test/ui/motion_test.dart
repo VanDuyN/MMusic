@@ -6,12 +6,17 @@ import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/motion.dart';
+import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/core/widgets/player_cover.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/removable_list.dart';
+import 'package:mmusic/ui/core/widgets/song_progress.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
+import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';
+import '../support/sample_catalogue.dart';
 
 const songs = [
   Song(id: '1', name: 'Bài 1', audio: 'audio/x.mp3', artistName: 'An'),
@@ -90,6 +95,88 @@ void main() {
     });
   });
 
+  group('between two screens', () {
+    final deck = find.byType(SongProgress);
+
+    /// Where the deck is, frame by frame, until nothing moves any more.
+    Future<List<double>> watch(WidgetTester tester) async {
+      final places = <double>[];
+      await tester.pump();
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(deck, findsOneWidget, reason: 'frame $i');
+        places.add(tester.getBottomLeft(deck).dy);
+      }
+      expect(tester.hasRunningAnimations, isFalse);
+      return places;
+    }
+
+    Future<TestApp> openTabs(WidgetTester tester) async {
+      final app = TestApp(FakeBackend(catalogueHandlers()));
+      await app.open(tester, const MainTabs());
+      await settleAnswers(tester);
+      await app.songHandler.playSongs(songs);
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    testWidgets('there is one deck, on its way to its new place', (
+      tester,
+    ) async {
+      await openTabs(tester);
+      final above = tester.getBottomLeft(deck).dy;
+      await tester.tap(find.byTooltip('Cài đặt'));
+      final down = await watch(tester);
+      expect(find.byType(PageScaffold), findsOneWidget);
+      final below = down.last;
+      expect(below, greaterThan(above));
+      expect(down, contains(allOf(greaterThan(above), lessThan(below))));
+      expect(down, everyElement(inInclusiveRange(above, below)));
+
+      await tester.tap(find.byTooltip('Quay lại'));
+      final up = await watch(tester);
+      expect(up.last, above);
+      expect(up, everyElement(inInclusiveRange(above, below)));
+    });
+
+    testWidgets('the cover still goes to the player from either', (
+      tester,
+    ) async {
+      await openTabs(tester);
+      Set<double> sizes() => {
+        for (final it in find.byType(Artwork).evaluate()) it.size!.width,
+      };
+
+      Future<void> openPlayerAndBack() async {
+        for (final target in [
+          find
+              .descendant(
+                of: find.byType(PlayerDeck),
+                matching: find.byType(ListTile),
+              )
+              .hitTestable(),
+          find.byTooltip('Quay lại').hitTestable(),
+        ]) {
+          await tester.tap(target);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          final before = sizes();
+          await tester.pump(const Duration(milliseconds: 50));
+          // The other covers keep their size.
+          expect(sizes().difference(before), isNotEmpty);
+          await tester.pumpAndSettle();
+        }
+      }
+
+      await openPlayerAndBack();
+      await tester.tap(find.byTooltip('Cài đặt'));
+      await tester.pumpAndSettle();
+      await openPlayerAndBack();
+      expect(find.byType(PageScaffold), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('the cover', () {
     // One deck on the screen and one on a tab behind it.
     const view = Scaffold(
@@ -97,6 +184,10 @@ void main() {
     );
 
     final onItsWay = allOf(greaterThan(56), lessThan(330));
+    final flying = find.byWidgetPredicate(
+      (it) => it is Hero && it.tag == PlayerCover.tag,
+      skipOffstage: false,
+    );
     List<double> coverSizes(WidgetTester tester) => [
       for (final cover in find.byType(Artwork).evaluate()) cover.size!.width,
     ];
@@ -129,12 +220,7 @@ void main() {
           ),
           start,
         );
-        expect(
-          tester
-              .widgetList<HeroMode>(find.byType(HeroMode))
-              .map((it) => it.enabled),
-          everyElement(isFalse),
-        );
+        expect(flying, findsNothing);
       }
     });
 
@@ -146,12 +232,7 @@ void main() {
       await tester.tap(find.byType(ListTile).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(
-        tester
-            .widgetList<HeroMode>(find.byType(HeroMode, skipOffstage: false))
-            .map((it) => it.enabled),
-        everyElement(isFalse),
-      );
+      expect(flying, findsNothing);
       await tester.pumpAndSettle();
       expect(find.byType(PlayerView), findsOneWidget);
     });
