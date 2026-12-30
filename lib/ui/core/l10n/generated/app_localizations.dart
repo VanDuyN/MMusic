@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'Huỷ'**
   String get cancel;
 
+  /// No description provided for @loading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải'**
+  String get loading;
+
   /// No description provided for @delete.
   ///
   /// In vi, this message translates to:

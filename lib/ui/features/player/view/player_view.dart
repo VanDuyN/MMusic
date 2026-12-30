@@ -10,6 +10,7 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
+import 'package:mmusic/ui/core/widgets/motion.dart';
 import 'package:mmusic/ui/core/widgets/song_progress.dart';
 import 'package:mmusic/ui/features/player/view_model/lyrics_view_model.dart';
 import 'package:mmusic/ui/features/player/widgets/player_controls.dart';
@@ -59,7 +60,7 @@ class PlayerView extends ConsumerWidget {
               child: Column(
                 children: [
                   _Cover(song),
-                  _Title(song),
+                  Crossfade(child: _Title(song, key: ValueKey(song.id))),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: SongProgress(),
@@ -85,10 +86,13 @@ class _Cover extends StatelessWidget {
       final size = math.min(constraints.maxWidth, 330.0);
       return ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: Artwork(
-          song.artUri?.toString() ?? '',
-          width: size,
-          height: size,
+        child: Crossfade(
+          child: Artwork(
+            song.artUri?.toString() ?? '',
+            key: ValueKey(song.id),
+            width: size,
+            height: size,
+          ),
         ),
       );
     },
@@ -96,7 +100,7 @@ class _Cover extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const _Title(this.song);
+  const _Title(this.song, {super.key});
 
   final MediaItem song;
 

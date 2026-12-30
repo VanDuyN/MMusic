@@ -5,6 +5,7 @@ import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
+import 'package:mmusic/ui/core/widgets/removable_list.dart';
 import 'package:mmusic/ui/features/player/view_model/queue_view_model.dart';
 
 Future<void> showQueue(BuildContext context) => showModalBottomSheet<void>(
@@ -71,10 +72,12 @@ class _Queue extends ConsumerWidget {
         Expanded(
           child: entries.isEmpty
               ? EmptyText(context.l10n.nothingPlaying)
-              : ReorderableListView.builder(
-                  buildDefaultDragHandles: false,
-                  itemCount: entries.length,
-                  onReorderItem: (from, to) {
+              : RemovableList(
+                  items: entries,
+                  // The same song can be in the queue twice.
+                  keyOf: (entry) => ObjectKey(entry.song),
+                  hasDragHandles: false,
+                  onReorder: (from, to) {
                     // The place to put a song back is only right as long as
                     // the others stay where they are.
                     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -83,8 +86,6 @@ class _Queue extends ConsumerWidget {
                   itemBuilder: (context, position) {
                     final entry = entries[position];
                     return _QueueRow(
-                      // The same song can be in the queue twice.
-                      key: ObjectKey(entry.song),
                       entry: entry,
                       dragPosition: isShuffled ? null : position,
                       onTap: () => queue.play(entry),
@@ -100,7 +101,6 @@ class _Queue extends ConsumerWidget {
 
 class _QueueRow extends StatelessWidget {
   const _QueueRow({
-    super.key,
     required this.entry,
     required this.dragPosition,
     required this.onTap,

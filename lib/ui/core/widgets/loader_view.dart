@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/theme/app_motion.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
+import 'package:mmusic/ui/core/widgets/motion.dart';
 
-/// Shows what [value] has: a spinner, an error with a retry button, a text
+/// Shows what [value] has: a skeleton, an error with a retry button, a text
 /// when a list is empty, or the data.
-class LoaderView<T extends Object> extends StatelessWidget {
+class LoaderView<T extends Object> extends StatefulWidget {
   const LoaderView({
     super.key,
     required this.value,
@@ -26,23 +28,103 @@ class LoaderView<T extends Object> extends StatelessWidget {
   final String? emptyHint;
 
   @override
+  State<LoaderView<T>> createState() => _LoaderViewState<T>();
+}
+
+class _LoaderViewState<T extends Object> extends State<LoaderView<T>> {
+  /// Data that was there from the start just appears.
+  bool _hasWaited = false;
+
+  @override
   Widget build(BuildContext context) {
     // Data that is already there stays while it is loaded again, and also when
     // that fails.
-    final data = value.value;
+    final data = widget.value.value;
     if (data == null) {
-      return value.isLoading
-          ? const Padding(
-              padding: EdgeInsets.all(20),
-              child: Center(child: CircularProgressIndicator()),
+      _hasWaited = true;
+      return widget.value.isLoading
+          ? const _Skeleton()
+          : ErrorRetry(error: widget.value.error, onRetry: widget.onRetry);
+    }
+    return FadeIn(
+      enabled: _hasWaited,
+      child: data is Iterable && data.isEmpty
+          ? EmptyText(
+              widget.emptyText ?? context.l10n.noData,
+              hint: widget.emptyHint,
             )
-          : ErrorRetry(error: value.error, onRetry: onRetry);
-    }
-    if (data is Iterable && data.isEmpty) {
-      return EmptyText(emptyText ?? context.l10n.noData, hint: emptyHint);
-    }
-    return builder(context, data);
+          : widget.builder(context, data),
+    );
   }
+}
+
+/// Where the rows of a list will be. Does not move.
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: context.l10n.loading,
+      child: FadeIn(
+        key: const ValueKey('skeleton'),
+        delay: AppMotion.patience,
+        // Cut off where there is no room for all of it.
+        child: SingleChildScrollView(
+          primary: false,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              for (var i = 0; i < 4; i++)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      _Block(width: 60, height: 60),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FractionallySizedBox(
+                              widthFactor: 0.7,
+                              child: _Block(height: 14),
+                            ),
+                            SizedBox(height: 8),
+                            FractionallySizedBox(
+                              widthFactor: 0.4,
+                              child: _Block(height: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Block extends StatelessWidget {
+  const _Block({this.width, required this.height});
+
+  final double? width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(8),
+    ),
+  );
 }
 
 class ErrorRetry extends StatelessWidget {
