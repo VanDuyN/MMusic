@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/auth/view/register_view.dart';
 import 'package:mmusic/ui/features/playlists/view/playlist_view.dart';
 import 'package:mmusic/ui/features/profile/view/profile_view.dart';
+import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/songs/view/favourite_songs_view.dart';
 import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
 
@@ -58,6 +60,81 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Đăng nhập'));
     await tester.pumpAndSettle();
   }
+
+  group('a screen that opens over another one', () {
+    Animation<double> transition(WidgetTester tester, Finder screen) =>
+        ModalRoute.of(tester.element(screen))!.animation!;
+
+    for (final (platform, back) in [
+      (TargetPlatform.android, false),
+      (TargetPlatform.iOS, true),
+    ]) {
+      testWidgets('moves in and out on ${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          await start(tester);
+          unawaited(home.push<void>(Routes.settings));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          final screen = find.byType(SettingsView);
+          final route = ModalRoute.of(tester.element(screen))! as PageRoute;
+          expect(route.transitionDuration, greaterThan(Duration.zero));
+          expect(
+            transition(tester, screen).value,
+            allOf(greaterThan(0), lessThan(1)),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('home'), findsNothing);
+
+          if (back) {
+            // The swipe back from the left edge.
+            final finger = await tester.startGesture(const Offset(5, 600));
+            for (var i = 0; i < 8; i++) {
+              await finger.moveBy(const Offset(50, 0));
+              await tester.pump(const Duration(milliseconds: 20));
+            }
+            await finger.up();
+          } else {
+            await tester.binding.handlePopRoute();
+          }
+          await tester.pumpAndSettle();
+          expect(screen, findsNothing);
+          expect(find.text('home'), findsOneWidget);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+
+    testWidgets('returns to the screen it was opened from', (tester) async {
+      await start(tester);
+      unawaited(home.push<void>(Routes.settings));
+      await tester.pumpAndSettle();
+      unawaited(
+        tester.element(find.byType(SettingsView)).push<void>(Routes.login),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginView), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsView), findsOneWidget);
+    });
+
+    testWidgets('is there within a frame or two when animations are off', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await start(tester);
+      unawaited(home.push<void>(Routes.settings));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(transition(tester, find.byType(SettingsView)).value, 1);
+    });
+  });
 
   testWidgets('what is below a private screen is private too', (tester) async {
     await start(tester);

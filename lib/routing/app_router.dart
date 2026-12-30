@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
@@ -69,45 +69,58 @@ GoRouter createRouter({
         path: Routes.home,
         builder: (_, _) => home,
         routes: [
-          GoRoute(path: 'player', builder: (_, _) => const PlayerView()),
-          GoRoute(path: 'settings', builder: (_, _) => const SettingsView()),
+          GoRoute(
+            path: 'player',
+            pageBuilder: (_, state) => _opened(state, const PlayerView()),
+          ),
+          GoRoute(
+            path: 'settings',
+            pageBuilder: (_, state) => _opened(state, const SettingsView()),
+          ),
           GoRoute(
             path: 'notifications',
-            builder: (_, _) => const NotificationView(),
+            pageBuilder: (_, state) => _opened(state, const NotificationView()),
           ),
           GoRoute(
             path: 'profile',
-            builder: (_, _) => const ProfileView(),
+            pageBuilder: (_, state) => _opened(state, const ProfileView()),
             routes: [
               GoRoute(
                 path: 'password',
-                builder: (_, _) => const ChangePasswordView(),
+                pageBuilder: (_, state) =>
+                    _opened(state, const ChangePasswordView()),
               ),
               GoRoute(
                 path: 'delete',
-                builder: (_, _) => const DeleteAccountView(),
+                pageBuilder: (_, state) =>
+                    _opened(state, const DeleteAccountView()),
               ),
             ],
           ),
           GoRoute(
             path: 'favourites',
-            builder: (_, _) => const FavouriteSongsView(),
+            pageBuilder: (_, state) =>
+                _opened(state, const FavouriteSongsView()),
           ),
           GoRoute(
             path: 'playlists',
-            builder: (_, _) => const PlaylistsView(),
+            pageBuilder: (_, state) => _opened(state, const PlaylistsView()),
             routes: [
               GoRoute(
                 path: ':id',
-                builder: (_, state) =>
-                    PlaylistView(id: state.pathParameters['id']!),
+                pageBuilder: (_, state) => _opened(
+                  state,
+                  PlaylistView(id: state.pathParameters['id']!),
+                ),
               ),
             ],
           ),
           GoRoute(
             path: 'shared/:code',
-            builder: (_, state) =>
-                SharedPlaylistView(code: state.pathParameters['code']!),
+            pageBuilder: (_, state) => _opened(
+              state,
+              SharedPlaylistView(code: state.pathParameters['code']!),
+            ),
           ),
           _songList('songs', SongListKind.song),
           _songList('albums', SongListKind.album),
@@ -115,15 +128,20 @@ GoRouter createRouter({
           _songList('categories', SongListKind.category),
           GoRoute(
             path: 'login',
-            builder: (_, state) => LoginView(
-              from: state.uri.queryParameters['from'],
-              initialEmail: state.extra as String? ?? '',
+            pageBuilder: (_, state) => _opened(
+              state,
+              LoginView(
+                from: state.uri.queryParameters['from'],
+                initialEmail: state.extra as String? ?? '',
+              ),
             ),
           ),
           GoRoute(
             path: 'register',
-            builder: (_, state) =>
-                RegisterView(from: state.uri.queryParameters['from']),
+            pageBuilder: (_, state) => _opened(
+              state,
+              RegisterView(from: state.uri.queryParameters['from']),
+            ),
           ),
         ],
       ),
@@ -133,6 +151,25 @@ GoRouter createRouter({
 
 GoRoute _songList(String path, SongListKind kind) => GoRoute(
   path: '$path/:id',
-  builder: (_, state) =>
-      SongListView(listKey: (kind: kind, id: state.pathParameters['id']!)),
+  pageBuilder: (_, state) => _opened(
+    state,
+    SongListView(listKey: (kind: kind, id: state.pathParameters['id']!)),
+  ),
+);
+
+/// A screen that opens over another one, with the platform's transition and,
+/// on iOS, the swipe back.
+///
+/// go_router 18 only does this by itself below the `MaterialApp` of the
+/// material_ui package. Below Flutter's own, which this app uses, it would
+/// show every screen without a transition.
+///
+/// When animations are turned off, Flutter runs this one in a twentieth of its
+/// time: within a frame.
+Page<void> _opened(GoRouterState state, Widget screen) => MaterialPage(
+  key: state.pageKey,
+  name: state.name ?? state.path,
+  arguments: {...state.pathParameters, ...state.uri.queryParameters},
+  restorationId: state.pageKey.value,
+  child: screen,
 );
