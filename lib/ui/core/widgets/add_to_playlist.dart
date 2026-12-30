@@ -67,6 +67,7 @@ class PlaylistNameDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NameDialog(
     title: title,
+    label: context.l10n.playlistName,
     initialName: initialName,
     emptyMessage: context.l10n.playlistNameRequired,
     maxLength: 100,

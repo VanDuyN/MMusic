@@ -212,6 +212,37 @@ void main() {
     expect(find.text('Danh sách phát chưa có bài hát nào'), findsOneWidget);
   });
 
+  testWidgets('a song that was taken out goes back to its place', (
+    tester,
+  ) async {
+    await openPlaylist(tester);
+    await tapAndSettle(tester, find.byTooltip('Bỏ khỏi danh sách phát').first);
+    // Also from another screen.
+    await tapAndSettle(tester, find.byTooltip('Quay lại'));
+    await tapAndSettle(tester, find.text('Hoàn tác'));
+    await tapAndSettle(tester, find.text('Chạy bộ'));
+    expect(
+      tester
+          .widgetList<SongTile>(find.byType(SongTile))
+          .map((tile) => tile.song.id),
+      ['s3', 's1'],
+    );
+  });
+
+  testWidgets('an empty playlist says how to fill it', (tester) async {
+    await openPlaylist(tester);
+    await tapAndSettle(tester, find.byTooltip('Bỏ khỏi danh sách phát').first);
+    await tapAndSettle(tester, find.byTooltip('Bỏ khỏi danh sách phát').first);
+    expect(find.textContaining('Thêm vào danh sách phát'), findsOneWidget);
+  });
+
+  testWidgets('a whole playlist is played', (tester) async {
+    final app = await openPlaylist(tester);
+    await tapAndSettle(tester, find.text('Phát tất cả'));
+    expect(app.player.ids, ['s3', 's1']);
+    expect(app.songHandler.mediaItem.value?.id, 's3');
+  });
+
   testWidgets('a playlist is renamed', (tester) async {
     await openPlaylist(tester);
     await tapAndSettle(tester, find.byTooltip('Đổi tên danh sách phát'));

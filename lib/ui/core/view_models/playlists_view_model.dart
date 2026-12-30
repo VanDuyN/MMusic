@@ -24,8 +24,27 @@ class PlaylistsViewModel extends Notifier<AsyncValue<List<Playlist>>> {
   Future<void> delete(Playlist playlist) => _playlists.delete(playlist.id);
   Future<void> addSong(Playlist playlist, String songId) =>
       _playlists.addSong(playlist.id, songId);
-  Future<void> removeSong(Playlist playlist, String songId) =>
-      _playlists.removeSong(playlist.id, songId);
+
+  /// Answers what puts the song back where it was. That also works after the
+  /// screen, and this with it, is gone.
+  Future<Future<void> Function()> removeSong(
+    Playlist playlist,
+    String songId,
+  ) async {
+    final playlists = _playlists;
+    final next = playlist.songIds
+        .skipWhile((id) => id != songId)
+        .elementAtOrNull(1);
+    await playlists.removeSong(playlist.id, songId);
+    return () async {
+      // The backend can only add a song at the end.
+      await playlists.addSong(playlist.id, songId);
+      if (next != null) {
+        await playlists.moveSong(playlist.id, songId, before: next);
+      }
+    };
+  }
+
   Future<void> moveSong(Playlist playlist, String songId, {String? before}) =>
       _playlists.moveSong(playlist.id, songId, before: before);
 }

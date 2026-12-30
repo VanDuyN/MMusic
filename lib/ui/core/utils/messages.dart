@@ -23,21 +23,35 @@ void showNotice(BuildContext context, String message) =>
     showNoticeOn(ScaffoldMessenger.of(context), message);
 
 /// For a message that outlives the screen it comes from.
-void showNoticeOn(ScaffoldMessengerState messenger, String message) {
+/// With [onUndo] it offers to undo what [message] says.
+void showNoticeOn(
+  ScaffoldMessengerState messenger,
+  String message, {
+  VoidCallback? onUndo,
+}) {
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(
           message,
-          textAlign: TextAlign.center,
+          textAlign: onUndo == null ? TextAlign.center : TextAlign.start,
           style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: AppColors.text,
             fontSize: 16,
           ),
         ),
-        duration: const Duration(seconds: 3),
+        action: onUndo == null
+            ? null
+            : SnackBarAction(
+                label: messenger.context.l10n.undo,
+                textColor: AppColors.text,
+                onPressed: onUndo,
+              ),
+        // One with an action would stay until it is dismissed.
+        persist: false,
+        duration: Duration(seconds: onUndo == null ? 3 : 5),
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.primaryStrong,
         margin: const EdgeInsets.all(20),

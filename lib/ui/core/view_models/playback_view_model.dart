@@ -16,7 +16,7 @@ typedef Playback = ({
   Duration duration,
   bool isPlaying,
 
-  /// Playing, but waiting for data.
+  /// Playing, or about to, but waiting for data.
   bool isWaiting,
   AudioServiceRepeatMode repeatMode,
   bool isShuffled,
@@ -55,9 +55,10 @@ class PlaybackViewModel extends Notifier<Playback> {
       duration: handler.mediaItem.value?.duration ?? Duration.zero,
       isPlaying: playback.playing,
       isWaiting:
+          handler.isStarting ||
           playback.playing &&
-          (playback.processingState == AudioProcessingState.loading ||
-              playback.processingState == AudioProcessingState.buffering),
+              (playback.processingState == AudioProcessingState.loading ||
+                  playback.processingState == AudioProcessingState.buffering),
       repeatMode: playback.repeatMode,
       isShuffled: playback.shuffleMode != AudioServiceShuffleMode.none,
       hasNext: handler.hasNext,

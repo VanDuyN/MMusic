@@ -194,6 +194,7 @@ class FakeAudioPlayer extends Fake implements AudioPlayer {
   @override
   Future<void> removeAudioSourceAt(int index) async {
     _sources.removeAt(index);
+    shuffleOrder?.removeRange(index, index + 1);
     if (index < _index!) _index = _index! - 1;
     _changed();
   }

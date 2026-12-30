@@ -10,13 +10,16 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(left: 15),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.text,
-          fontSize: 25,
-          fontWeight: FontWeight.w800,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.text,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

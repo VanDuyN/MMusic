@@ -5,6 +5,9 @@ import 'package:just_audio/just_audio.dart';
 class QueueShuffleOrder extends DefaultShuffleOrder {
   QueueShuffleOrder({super.random});
 
+  /// For [insertAfter]: before everything else.
+  static const atStart = -1;
+
   /// Index in the queue of the song that new songs follow. Null puts them after
   /// everything else.
   int? insertAfter;
@@ -12,12 +15,15 @@ class QueueShuffleOrder extends DefaultShuffleOrder {
   @override
   void insert(int index, int count) {
     final anchor = insertAfter;
-    final position = anchor == null ? -1 : indices.indexOf(anchor);
+    final found = anchor == null ? -1 : indices.indexOf(anchor);
+    final position = switch (found) {
+      _ when anchor == atStart => 0,
+      < 0 => indices.length,
+      _ => found + 1,
+    };
     for (var i = 0; i < indices.length; i++) {
       if (indices[i] >= index) indices[i] += count;
     }
-    indices.insertAll(position < 0 ? indices.length : position + 1, [
-      for (var i = 0; i < count; i++) index + i,
-    ]);
+    indices.insertAll(position, [for (var i = 0; i < count; i++) index + i]);
   }
 }

@@ -51,20 +51,26 @@ class LibraryView extends ConsumerWidget {
                   LoaderView(
                     value: catalogue,
                     onRetry: retry,
-                    builder: (_, all) => ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      itemCount: all.artists.length,
-                      itemBuilder: (_, index) => ArtistTile(all.artists[index]),
-                    ),
+                    builder: (context, all) => all.artists.isEmpty
+                        ? EmptyText(context.l10n.noArtists)
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            itemCount: all.artists.length,
+                            itemBuilder: (_, index) =>
+                                ArtistTile(all.artists[index]),
+                          ),
                   ),
                   LoaderView(
                     value: catalogue,
                     onRetry: retry,
-                    builder: (_, all) => ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(10, 0, 10, 15),
-                      itemCount: all.albums.length,
-                      itemBuilder: (_, index) => AlbumTile(all.albums[index]),
-                    ),
+                    builder: (context, all) => all.albums.isEmpty
+                        ? EmptyText(context.l10n.noAlbums)
+                        : ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(10, 0, 10, 15),
+                            itemCount: all.albums.length,
+                            itemBuilder: (_, index) =>
+                                AlbumTile(all.albums[index]),
+                          ),
                   ),
                 ],
               ),
@@ -126,12 +132,15 @@ class _MyLibrary extends ConsumerWidget {
             Image.asset('assets/img/sort.png', width: 17, height: 13),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                context.l10n.recentlyPlayed,
-                style: const TextStyle(
-                  color: AppColors.sectionTitle,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.recentlyPlayed,
+                  style: const TextStyle(
+                    color: AppColors.sectionTitle,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),

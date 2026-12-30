@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/models/song.dart';
@@ -86,5 +88,26 @@ void main() {
     for (final color in [...coverColors, AppColors.primaryStrong]) {
       expect(1.05 / (color.computeLuminance() + 0.05), greaterThan(4.5));
     }
+  });
+
+  testWidgets('a song that is still loading is shown as such', (tester) async {
+    final app = TestApp(FakeBackend({}));
+    await app.open(
+      tester,
+      const Scaffold(body: Center(child: PlayPauseButton(size: 32))),
+    );
+    final slow = app.player.slowness = Completer();
+    final playing = app.songHandler.playSongs([
+      const Song(id: '1', name: 'Bài 1', audio: '1.mp3'),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    slow.complete();
+    await playing;
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
   });
 }

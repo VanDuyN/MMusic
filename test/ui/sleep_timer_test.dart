@@ -18,7 +18,7 @@ void main() {
   }
 
   Future<void> choose(WidgetTester tester, String choice) async {
-    await tester.tap(find.byTooltip('Hẹn giờ tắt nhạc'));
+    await tester.tap(find.byTooltip(RegExp('^Hẹn giờ tắt nhạc')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(choice));
     await tester.pumpAndSettle();
@@ -57,13 +57,14 @@ void main() {
     tester,
   ) async {
     final app = await pump(tester);
-    await tester.tap(find.byTooltip('Hẹn giờ tắt nhạc'));
+    await tester.tap(find.byTooltip(RegExp('^Hẹn giờ tắt nhạc')));
     await tester.pumpAndSettle();
     expect(find.text('Bỏ hẹn giờ'), findsNothing);
     await tester.tap(find.text('Sau 60 phút'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Hẹn giờ tắt nhạc'));
+    // Said without opening the menu, too.
+    await tester.tap(find.byTooltip(RegExp('Nhạc dừng lúc')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nhạc dừng lúc'), findsOneWidget);
     await tester.tap(find.text('Bỏ hẹn giờ'));

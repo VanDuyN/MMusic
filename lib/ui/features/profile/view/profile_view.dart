@@ -60,6 +60,7 @@ class ProfileView extends ConsumerWidget {
                       context: context,
                       builder: (_) => NameDialog(
                         title: context.l10n.fullName,
+                        label: context.l10n.fullName,
                         initialName: user.name,
                         emptyMessage: context.l10n.nameRequired,
                         maxLength: 60,

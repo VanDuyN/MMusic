@@ -73,6 +73,7 @@ class AuthTextField extends StatefulWidget {
     this.isPassword = false,
     this.keyboardType,
     this.autofillHints,
+    this.onChanged,
     this.onSubmitted,
   });
 
@@ -83,6 +84,8 @@ class AuthTextField extends StatefulWidget {
   final bool isPassword;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
+
+  final ValueChanged<String>? onChanged;
 
   /// Set on the last field: the keyboard then offers "done" and submits.
   final VoidCallback? onSubmitted;
@@ -107,6 +110,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
       child: TextFormField(
         controller: widget.controller,
         validator: widget.validator,
+        onChanged: widget.onChanged,
         obscureText: _isObscured,
         enableSuggestions: !widget.isPassword,
         autocorrect: false,
@@ -144,6 +148,36 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   onPressed: () => setState(() => _isObscured = !_isObscured),
                 )
               : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// Why the form was refused. Stays until the user does something about it.
+class AuthError extends StatelessWidget {
+  const AuthError(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(color: AppColors.error, fontSize: 14),
+              ),
+            ),
+          ],
         ),
       ),
     );

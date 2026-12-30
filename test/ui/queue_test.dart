@@ -52,6 +52,28 @@ void main() {
     expect(find.text('Bài 2'), findsNothing);
   });
 
+  testWidgets('a removed song can be put back where it was', (tester) async {
+    final app = await openQueue(tester);
+    await tester.tap(inRow('Bài 2', 'Bỏ khỏi hàng đợi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
+
+    expect(app.player.ids, ['1', '2', '3']);
+    expect(row('Bài 2'), findsOneWidget);
+    expect(app.songHandler.mediaItem.value?.id, '1');
+  });
+
+  testWidgets('the offer to undo goes away by itself', (tester) async {
+    await openQueue(tester);
+    await tester.tap(inRow('Bài 2', 'Bỏ khỏi hàng đợi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tác'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tác'), findsNothing);
+  });
+
   testWidgets('removing the last song says that nothing is playing', (
     tester,
   ) async {

@@ -27,6 +27,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   late final _email = TextEditingController(text: widget.initialEmail);
   final _password = TextEditingController();
   bool _remember = true;
+  String? _problem;
 
   @override
   void dispose() {
@@ -35,10 +36,15 @@ class _LoginViewState extends ConsumerState<LoginView> {
     super.dispose();
   }
 
+  void _clearProblem(String _) {
+    if (_problem != null) setState(() => _problem = null);
+  }
+
   Future<void> _submit() async {
     if (ref.read(authFormViewModelProvider)) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
+    setState(() => _problem = null);
     try {
       await ref
           .read(authFormViewModelProvider.notifier)
@@ -50,9 +56,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
       if (mounted) leaveAuth(context, widget.from);
     } on ApiException catch (error) {
       if (!mounted) return;
-      showNotice(
-        context,
-        error.kind == ApiErrorKind.unauthorized
+      setState(
+        () => _problem = error.kind == ApiErrorKind.unauthorized
             ? context.l10n.wrongCredentials
             : describeError(context, error),
       );
@@ -70,6 +75,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           icon: Icons.email_outlined,
           controller: _email,
           validator: (value) => validateEmail(context.l10n, value),
+          onChanged: _clearProblem,
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
         ),
@@ -80,6 +86,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           validator: (value) => value == null || value.isEmpty
               ? context.l10n.passwordRequired
               : null,
+          onChanged: _clearProblem,
           isPassword: true,
           autofillHints: const [AutofillHints.password],
           onSubmitted: _submit,
@@ -100,6 +107,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           contentPadding: EdgeInsets.zero,
           dense: true,
         ),
+        if (_problem case final problem?) AuthError(problem),
         AuthSubmitButton(
           label: context.l10n.logIn,
           isBusy: ref.watch(authFormViewModelProvider),

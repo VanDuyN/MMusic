@@ -173,7 +173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSourceLicences => 'Open source licences';
 
   @override
-  String get welcomeBack => 'Welcome back !!!';
+  String get welcomeBack => 'Welcome back';
 
   @override
   String get notifications => 'Notifications';
@@ -204,6 +204,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logOut => 'Log out';
+
+  @override
+  String get logOutQuestion => 'Log out?';
+
+  @override
+  String get logOutBody =>
+      'You will need to log in again to see your favourite songs and playlists.';
 
   @override
   String get register => 'Sign up';
@@ -536,4 +543,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playlistNotShared => 'This playlist is no longer shared';
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get playAll => 'Play all';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String songRemoved(String title) {
+    return 'Removed “$title”';
+  }
+
+  @override
+  String get deleteForGood => 'Delete';
+
+  @override
+  String get emptyPlaylistHint =>
+      'Open a song’s menu and choose Add to playlist.';
+
+  @override
+  String get noPlaylistsHint => 'Tap + at the top to make your first one.';
+
+  @override
+  String get noFavouritesHint =>
+      'Tap the heart while a song plays to keep it here.';
 }

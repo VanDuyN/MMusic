@@ -57,11 +57,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerItem(
               icon: Icons.logout,
               label: context.l10n.logOut,
-              onTap: () {
-                final session = ref.read(sessionViewModelProvider.notifier);
-                Navigator.of(context).pop();
-                session.logout();
-              },
+              onTap: () => _logOut(context, ref),
             ),
             Divider(color: AppColors.text.withValues(alpha: 0.3), indent: 70),
           ] else
@@ -77,6 +73,30 @@ class AppDrawer extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _logOut(BuildContext context, WidgetRef ref) async {
+  final session = ref.read(sessionViewModelProvider.notifier);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(context.l10n.logOutQuestion),
+      content: Text(context.l10n.logOutBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(context.l10n.logOut),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  Navigator.of(context).pop();
+  await session.logout();
 }
 
 class _DrawerItem extends StatelessWidget {

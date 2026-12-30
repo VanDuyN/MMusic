@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
@@ -6,6 +8,7 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/core/widgets/play_all_button.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
@@ -49,7 +52,13 @@ class SongListView extends ConsumerWidget {
                   builder: (_, _) => const SizedBox.shrink(),
                 ),
               )
-            else
+            else ...[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                sliver: SliverToBoxAdapter(
+                  child: Center(child: PlayAllButton(songs)),
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(28, 0, 28, 30),
                 sliver: SliverList.builder(
@@ -63,6 +72,7 @@ class SongListView extends ConsumerWidget {
                   ),
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -77,23 +87,30 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The songs are what the screen is for: they start on the first screenful.
+    final side = math.min(220, MediaQuery.sizeOf(context).height * 0.3);
     return Column(
       children: [
-        Artwork(
-          header.image,
-          width: double.maxFinite,
-          height: 320,
-          decodeWidth: MediaQuery.sizeOf(context).width,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Artwork(
+            header.image,
+            width: side.toDouble(),
+            height: side.toDouble(),
+          ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            header.name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.text,
-              fontSize: 34,
-              fontWeight: FontWeight.w900,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Semantics(
+            header: true,
+            child: Text(
+              header.name,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.text,
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),

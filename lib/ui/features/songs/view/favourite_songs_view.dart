@@ -24,6 +24,7 @@ class FavouriteSongsView extends ConsumerWidget {
               value: value,
               onRetry: reload,
               emptyText: context.l10n.noFavourites,
+              emptyHint: context.l10n.noFavouritesHint,
               builder: (context, songs) => RefreshIndicator(
                 onRefresh: reload,
                 child: ListView.builder(

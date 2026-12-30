@@ -172,7 +172,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openSourceLicences => 'Giấy phép mã nguồn mở';
 
   @override
-  String get welcomeBack => 'Chào mừng quay trở lại !!!';
+  String get welcomeBack => 'Chào mừng quay trở lại';
 
   @override
   String get notifications => 'Thông báo';
@@ -203,6 +203,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get logOut => 'Đăng xuất';
+
+  @override
+  String get logOutQuestion => 'Đăng xuất?';
+
+  @override
+  String get logOutBody =>
+      'Bạn cần đăng nhập lại để xem bài hát yêu thích và danh sách phát của mình.';
 
   @override
   String get register => 'Đăng ký';
@@ -517,4 +524,33 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get playlistNotShared => 'Danh sách phát này không còn được chia sẻ';
+
+  @override
+  String get nowPlaying => 'Đang phát';
+
+  @override
+  String get playAll => 'Phát tất cả';
+
+  @override
+  String get undo => 'Hoàn tác';
+
+  @override
+  String songRemoved(String title) {
+    return 'Đã bỏ “$title”';
+  }
+
+  @override
+  String get deleteForGood => 'Xoá';
+
+  @override
+  String get emptyPlaylistHint =>
+      'Mở menu của một bài hát rồi chọn “Thêm vào danh sách phát”.';
+
+  @override
+  String get noPlaylistsHint =>
+      'Nhấn dấu + ở góc trên để tạo danh sách đầu tiên.';
+
+  @override
+  String get noFavouritesHint =>
+      'Nhấn vào trái tim khi đang nghe để lưu bài hát.';
 }

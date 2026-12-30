@@ -81,6 +81,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Đăng xuất'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Huỷ'));
+    await tester.pumpAndSettle();
+    expect(app.session.isLoggedIn, isTrue);
+
+    await tester.tap(find.text('Đăng xuất'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Đăng xuất'));
+    await tester.pumpAndSettle();
     expect(app.session.isLoggedIn, isFalse);
     expect(app.store.token, isNull);
   });
