@@ -144,4 +144,66 @@ void main() {
     expect(favourites().ids, ['3', '2', '1']);
     expect(favourites().isLoaded, isTrue);
   });
+
+  group('a song that is put back', () {
+    void serverHas(List<String> ids) =>
+        backend.handlers['getAllFavourite'] = (_) =>
+            json({'status': true, 'success': ids});
+
+    test('goes where it was, and stays there when loaded again', () async {
+      serverHas(['4', '3', '2', '1']);
+      await logIn();
+      final place = favourites().ids;
+      await repository.toggle('3');
+      expect(favourites().ids, ['4', '2', '1']);
+      await repository.putBack('3', place: place);
+      expect(favourites().ids, ['4', '3', '2', '1']);
+      expect(backend.calls('addFavourite'), 1);
+
+      // The server has it as the newest.
+      serverHas(['3', '4', '2', '1']);
+      await repository.load();
+      expect(favourites().ids, ['4', '3', '2', '1']);
+
+      // Marked again by hand, it is.
+      await repository.toggle('3');
+      await repository.toggle('3');
+      expect(favourites().ids, ['3', '4', '2', '1']);
+      await repository.load();
+      expect(favourites().ids, ['3', '4', '2', '1']);
+    });
+
+    test('finds its place among others that came and went', () async {
+      serverHas(['4', '3', '2', '1']);
+      await logIn();
+      final place = favourites().ids;
+      await repository.toggle('3');
+      final next = favourites().ids;
+      await repository.toggle('2');
+      await repository.toggle('5');
+      await repository.putBack('3', place: place);
+      expect(favourites().ids, ['5', '4', '3', '1']);
+      await repository.putBack('2', place: next);
+      expect(favourites().ids, ['5', '4', '2', '3', '1']);
+    });
+
+    test('is taken out again when the server refuses it', () async {
+      await logIn();
+      final place = favourites().ids;
+      await repository.toggle('1');
+      backend.handlers['addFavourite'] = (_) => json({}, status: 500);
+      await expectLater(
+        repository.putBack('1', place: place),
+        throwsA(isA<ApiException>()),
+      );
+      expect(favourites().ids, ['2']);
+    });
+  });
+
+  test('a song that could not be removed keeps its place', () async {
+    await logIn();
+    backend.handlers['deleteFavourite'] = (_) => json({}, status: 500);
+    await expectLater(repository.toggle('1'), throwsA(isA<ApiException>()));
+    expect(favourites().ids, ['2', '1']);
+  });
 }

@@ -122,6 +122,12 @@ void main() {
 
     await tapAndSettle(tester, find.text('Hoàn tác'));
     expect(songs(), ['s2', 's1']);
+
+    // Not to the top when it was not there.
+    await tapAndSettle(tester, find.byTooltip('Bỏ yêu thích').last);
+    expect(songs(), ['s2']);
+    await tapAndSettle(tester, find.text('Hoàn tác'));
+    expect(songs(), ['s2', 's1']);
   });
 
   testWidgets('all favourites play in their order', (tester) async {
