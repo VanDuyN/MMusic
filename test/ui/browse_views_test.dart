@@ -8,6 +8,7 @@ import 'package:mmusic/ui/features/home/view/home_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
+import 'package:mmusic/ui/features/search/view_model/search_view_model.dart';
 import 'package:mmusic/ui/features/settings/view/settings_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 import 'package:mmusic/ui/features/songs/view/song_list_view.dart';
@@ -119,8 +120,116 @@ void main() {
   group('search', () {
     Future<void> type(WidgetTester tester, String text) async {
       await tester.enterText(find.byType(TextField), text);
-      await tester.pumpAndSettle();
+      await tester.pump(SearchViewModel.typingPause);
+      await settleAnswers(tester);
     }
+
+    Map<String, dynamic> song(int number) => {
+      '_id': 'n$number',
+      'name': 'Number $number',
+      'idAtrist': ['a1'],
+      'idCastegory': ['c1'],
+      'song': 'audio/$number.mp3',
+      'image': '',
+      'lirics': '',
+    };
+
+    /// Answers searches with [answer]; the full list stays the usual one.
+    Handler searches(Handler answer) =>
+        (request) => request.uri.queryParameters.containsKey('q')
+        ? answer(request)
+        : catalogueHandlers()['getAllSong']!(request);
+
+    testWidgets('loads more songs only when the list is scrolled', (
+      tester,
+    ) async {
+      final songs = [for (var i = 0; i < 70; i++) song(i)];
+      final offsets = <String?>[];
+      await open(
+        tester,
+        const SearchView(),
+        overrides: {
+          'getAllSong': searches((request) {
+            offsets.add(request.uri.queryParameters['offset']);
+            return songsPage(request, songs);
+          }),
+        },
+      );
+      await type(tester, 'number');
+      expect(offsets, ['0']);
+
+      for (var i = 0; i < 12; i++) {
+        await tester.drag(
+          find.byType(CustomScrollView),
+          const Offset(0, -1500),
+        );
+        await settleAnswers(tester);
+      }
+      expect(offsets, ['0', '30', '60']);
+      expect(find.text('Number 69'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('a search that fails can be retried', (tester) async {
+      var isDown = true;
+      await open(
+        tester,
+        const SearchView(),
+        overrides: {
+          'getAllSong': searches(
+            (request) => isDown
+                ? json({'status': false, 'success': 'No'}, status: 400)
+                : songsPage(request, [song(1)]),
+          ),
+        },
+      );
+      await type(tester, 'number');
+      expect(find.text('Không tìm thấy kết quả nào'), findsNothing);
+
+      isDown = false;
+      await tester.tap(find.text('Thử lại'));
+      await settleAnswers(tester);
+      expect(find.text('Number 1'), findsOneWidget);
+    });
+
+    testWidgets('without the server it shows what is saved, and says so', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const SearchView(),
+        overrides: {'getAllSong': searches(offline)},
+      );
+      await type(tester, 'dem');
+      expect(find.text('Đêm Trăng'), findsOneWidget);
+      expect(find.textContaining('danh mục đã lưu'), findsOneWidget);
+
+      await type(tester, 'zzz');
+      expect(find.text('Không tìm thấy kết quả nào'), findsOneWidget);
+    });
+
+    testWidgets('a long list of artists is cut until all are asked for', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const SearchView(),
+        overrides: {
+          'getAllArist': (_) => json({
+            'status': true,
+            'success': [
+              for (var i = 0; i < 6; i++)
+                {'_id': 'x$i', 'name': 'Singer $i', 'title': '', 'image': ''},
+            ],
+          }),
+        },
+      );
+      await type(tester, 'singer');
+      expect(find.text('Singer 5'), findsNothing);
+      await tester.tap(find.text('Xem tất cả (6)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Singer 5'), findsOneWidget);
+    });
 
     testWidgets('finds songs without accents', (tester) async {
       await open(tester, const SearchView());
@@ -162,7 +271,7 @@ void main() {
       testWidgets('finds $name and opens its songs', (tester) async {
         await open(tester, const SearchView());
         await type(tester, query);
-        await tester.tap(find.text(name).last);
+        await tester.tap(find.text(name).first);
         await tester.pumpAndSettle();
 
         expect(find.byType(SearchView), findsNothing);

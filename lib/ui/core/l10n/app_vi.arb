@@ -92,6 +92,14 @@
   "clearSearch": "Xoá nội dung tìm kiếm",
   "searchHint": "Nhập tên bài hát hoặc tên ca sĩ",
   "noResults": "Không tìm thấy kết quả nào",
+  "showAll": "Xem tất cả ({count})",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "passwordTooShort": "Mật khẩu cần ít nhất {count} ký tự",
   "@passwordTooShort": {
     "placeholders": {

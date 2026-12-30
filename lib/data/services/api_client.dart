@@ -52,6 +52,7 @@ class ApiClient {
   Future<({Map<String, dynamic>? body, String? tag})> get(
     String path, {
     String? tag,
+    Map<String, Object>? query,
   }) async {
     final response = await _request(
       path,
@@ -63,6 +64,7 @@ class ApiClient {
             status != null &&
             (status >= 200 && status < 300 || status == 304 && tag != null),
       ),
+      query: query,
     );
     return (
       body: response.statusCode == 304 ? null : _bodyOf(response),
@@ -88,7 +90,7 @@ class ApiClient {
           SessionInterceptor.ownToken: ?token,
         },
       ),
-      body,
+      body: body,
     ),
   );
 
@@ -103,15 +105,17 @@ class ApiClient {
 
   Future<Response<Object?>> _request(
     String path,
-    Options options, [
+    Options options, {
     Map<String, dynamic>? body,
-  ]) async {
+    Map<String, Object>? query,
+  }) async {
     final cancel = CancelToken();
     try {
       return await _dio
           .request<Object?>(
             path,
             data: body,
+            queryParameters: query,
             options: options,
             cancelToken: cancel,
           )

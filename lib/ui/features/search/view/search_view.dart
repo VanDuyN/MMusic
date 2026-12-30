@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/data/models/catalogue.dart';
-import 'package:mmusic/data/models/song.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
@@ -11,6 +10,7 @@ import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
+import 'package:mmusic/ui/features/search/view_model/search_state.dart';
 import 'package:mmusic/ui/features/search/view_model/search_view_model.dart';
 
 /// Categories to browse until something is typed, then what matches it.
@@ -82,12 +82,14 @@ class _SearchViewState extends ConsumerState<SearchView>
           children: [
             _SearchField(_query),
             Expanded(
-              child: LoaderView(
-                value: ref.watch(catalogueViewModelProvider),
-                onRetry: () => ref.invalidate(catalogueViewModelProvider),
-                builder: (_, catalogue) =>
-                    found == null ? _Browse(catalogue) : _Results(found),
-              ),
+              child: found != null
+                  // Another search starts at the top again.
+                  ? _Results(found, key: ValueKey(found.query))
+                  : LoaderView(
+                      value: ref.watch(catalogueViewModelProvider),
+                      onRetry: () => ref.invalidate(catalogueViewModelProvider),
+                      builder: (_, catalogue) => _Browse(catalogue),
+                    ),
             ),
             const PlayerDeck(),
           ],
@@ -161,35 +163,33 @@ class _Browse extends StatelessWidget {
   }
 }
 
+/// Songs come last, because more of them are loaded as the list is scrolled.
 class _Results extends ConsumerWidget {
-  const _Results(this.found);
+  const _Results(this.found, {super.key});
 
-  final Catalogue found;
+  final SearchState found;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:artists, :categories, :albums, :songs) = found;
-    if (artists.isEmpty &&
-        categories.isEmpty &&
-        albums.isEmpty &&
-        songs.isEmpty) {
+    if (found.isEmpty && !found.isSaved) {
       return EmptyText(context.l10n.noResults);
     }
+    final SearchState(:artists, :albums, :categories, :songs) = found;
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        if (songs.isNotEmpty) ...[
-          _Heading(context.l10n.songs),
-          _songList(ref, songs),
-        ],
-        if (artists.isNotEmpty) ...[
-          _Heading(context.l10n.artists),
-          _list(artists.length, (index) => ArtistTile(artists[index])),
-        ],
-        if (albums.isNotEmpty) ...[
-          _Heading(context.l10n.albums),
-          _list(albums.length, (index) => AlbumTile(albums[index])),
-        ],
+        if (artists.isNotEmpty)
+          _Section(
+            title: context.l10n.artists,
+            count: artists.length,
+            tile: (index) => ArtistTile(artists[index]),
+          ),
+        if (albums.isNotEmpty)
+          _Section(
+            title: context.l10n.albums,
+            count: albums.length,
+            tile: (index) => AlbumTile(albums[index]),
+          ),
         if (categories.isNotEmpty) ...[
           _Heading(context.l10n.categories),
           SliverPadding(
@@ -206,31 +206,158 @@ class _Results extends ConsumerWidget {
             ),
           ),
         ],
+        if (songs.isNotEmpty) _Heading(context.l10n.songs),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList.builder(
+            // The end is one of the items, so that it is only built, and more
+            // is only loaded, when it is scrolled near.
+            itemCount: songs.length + 1,
+            itemBuilder: (_, index) => index == songs.length
+                ? _SongsEnd(found)
+                : SongTile(
+                    song: songs[index],
+                    onTap: () => ref
+                        .read(playbackViewModelProvider.notifier)
+                        .playSongs(songs, index: index),
+                  ),
+          ),
+        ),
         const SliverToBoxAdapter(child: SizedBox(height: 20)),
       ],
     );
   }
+}
 
-  Widget _songList(WidgetRef ref, List<Song> songs) => SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    sliver: SliverList.builder(
-      itemCount: songs.length,
-      itemBuilder: (context, index) => SongTile(
-        song: songs[index],
-        onTap: () => ref
-            .read(playbackViewModelProvider.notifier)
-            .playSongs(songs, index: index),
+/// What comes after the last song so far: a spinner while more are loaded, why
+/// that failed, or that the songs are those on the device.
+class _SongsEnd extends ConsumerWidget {
+  const _SongsEnd(this.found);
+
+  final SearchState found;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final search = ref.read(searchViewModelProvider.notifier);
+    if (found.error case final error?) {
+      return ErrorRetry(error: error, onRetry: search.retry);
+    }
+    if (found.isLoading || found.next != null) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: found.isLoading
+              ? const CircularProgressIndicator()
+              // The key makes it ask again after a page that did not fill the
+              // screen.
+              : _OnShown(
+                  key: ValueKey(found.next),
+                  onShown: search.loadMore,
+                  child: const CircularProgressIndicator(),
+                ),
+        ),
+      );
+    }
+    if (!found.isSaved) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          if (found.isEmpty) ...[
+            Text(context.l10n.noResults, textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+          ],
+          Text(context.l10n.savedCatalogue, textAlign: TextAlign.center),
+          TextButton(
+            onPressed: search.retry,
+            child: Text(
+              context.l10n.retry,
+              style: const TextStyle(color: AppColors.primary),
+            ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
+}
 
-  Widget _list(int count, Widget Function(int index) tile) => SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    sliver: SliverList.builder(
-      itemCount: count,
-      itemBuilder: (_, index) => tile(index),
-    ),
-  );
+/// Calls [onShown] once, after the frame it is first built in.
+class _OnShown extends StatefulWidget {
+  const _OnShown({super.key, required this.onShown, required this.child});
+
+  final VoidCallback onShown;
+  final Widget child;
+
+  @override
+  State<_OnShown> createState() => _OnShownState();
+}
+
+class _OnShownState extends State<_OnShown> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onShown();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Shows the first few, so that the sections below are not far away.
+class _Section extends StatefulWidget {
+  const _Section({
+    required this.title,
+    required this.count,
+    required this.tile,
+  });
+
+  static const shownAtFirst = 4;
+
+  final String title;
+  final int count;
+  final Widget Function(int index) tile;
+
+  @override
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  bool _showsAll = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCut = !_showsAll && widget.count > _Section.shownAtFirst;
+    return SliverMainAxisGroup(
+      slivers: [
+        _Heading(widget.title),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList.builder(
+            itemCount: isCut ? _Section.shownAtFirst : widget.count,
+            itemBuilder: (_, index) => widget.tile(index),
+          ),
+        ),
+        if (isCut)
+          SliverToBoxAdapter(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: TextButton(
+                  onPressed: () => setState(() => _showsAll = true),
+                  child: Text(
+                    context.l10n.showAll(widget.count),
+                    style: const TextStyle(color: AppColors.primary),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _Heading extends StatelessWidget {

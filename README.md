@@ -18,8 +18,9 @@ original look of the screens kept.
   "add to queue"; the last one is back, paused where it was, when the app starts
   again with a connection.
 - **Browse**: popular albums, genres, suggestions, artists and all songs. Search
-  by song or artist, with or without Vietnamese accents. Without a connection
-  the lists from the last visit show; playing a song needs the network.
+  by song or artist, with or without Vietnamese accents; the server searches and
+  sends more songs as you scroll. Without a connection the lists from the last
+  visit show, and are searched on the phone; playing a song needs the network.
 - **Your library**: favourites and playlists, kept in your account; recently
   played songs, kept on the phone.
 - **Account**: sign up, log in, change name or password, delete the

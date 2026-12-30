@@ -287,4 +287,64 @@ void main() {
     await expectLater(catalog.artists(), throwsA(isA<ApiException>()));
     expect(saved.bodies, isEmpty);
   });
+
+  group('search', () {
+    test('counts broken entries, so that no song is skipped', () async {
+      final backend = FakeBackend({
+        'getAllArist': artists,
+        'getAllSong': (_) => json({
+          'status': true,
+          'success': [
+            song('1'),
+            {'name': 'No id'},
+          ],
+          'total': 3,
+        }),
+      });
+      final page = await CatalogRepository(
+        backend.api,
+        MemoryResponseCache(),
+      ).searchSongs('song', limit: 2);
+      expect(page.songs.single.id, '1');
+      expect(page.next, 2);
+    });
+
+    test('an empty page ends it, whatever the total says', () async {
+      final backend = FakeBackend({
+        'getAllSong': (_) =>
+            json({'status': true, 'success': <Object>[], 'total': 9}),
+      });
+      final page = await CatalogRepository(
+        backend.api,
+        MemoryResponseCache(),
+      ).searchSongs('song', from: 5);
+      expect(page.next, isNull);
+    });
+
+    test('sends no more text than the server takes', () async {
+      final asked = <String?>[];
+      final backend = FakeBackend({
+        'getAllSong': (request) {
+          asked.add(request.uri.queryParameters['q']);
+          return list([]);
+        },
+      });
+      await CatalogRepository(
+        backend.api,
+        MemoryResponseCache(),
+      ).searchSongs('a' * 300);
+      expect(asked.single, hasLength(CatalogRepository.maxQueryLength));
+    });
+
+    test('reports the failure when nothing is saved either', () async {
+      final backend = FakeBackend({'getAllSong': offline});
+      await expectLater(
+        CatalogRepository(
+          backend.api,
+          MemoryResponseCache(),
+        ).searchSongs('song'),
+        throwsA(isA<ApiException>()),
+      );
+    });
+  });
 }

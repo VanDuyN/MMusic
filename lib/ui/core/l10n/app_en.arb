@@ -92,6 +92,7 @@
   "clearSearch": "Clear the search",
   "searchHint": "Song or artist name",
   "noResults": "No results",
+  "showAll": "Show all ({count})",
   "passwordTooShort": "The password needs at least {count} characters",
   "songCount": "{count, plural, one{1 song} other{{count} songs}}",
   "historySubtitle": "{count, plural, =1{1 song} other{{count} songs}}, kept on this phone only",
