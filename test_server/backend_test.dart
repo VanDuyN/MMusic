@@ -10,6 +10,7 @@ import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/data/repositories/playlists_repository.dart';
+import 'package:mmusic/data/search/name_index.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/response_cache.dart';
 import 'package:mmusic/data/services/session_store.dart';
@@ -69,6 +70,28 @@ void main() {
     final ids = [all.songs.last.id, song.id];
     final byIds = await catalog().songsByIds(ids);
     expect([for (final song in byIds) song.id], ids);
+  });
+
+  test('finds songs by the page, by the rule the device has too', () async {
+    final all = await catalog().songs();
+    final artist = all.first.artistName;
+    final byArtist = await catalog().searchSongs(artist.toUpperCase());
+    expect(byArtist.isSaved, isFalse);
+    expect(byArtist.songs, contains(all.first));
+
+    final names = NameIndex(all, (song) => '${song.name} ${song.artistName}');
+    for (final query in ['a', 'n h', artist, all.last.name, 'zzz']) {
+      final found = <String>[];
+      int? from = 0;
+      while (from != null) {
+        final page = await catalog().searchSongs(query, from: from, limit: 5);
+        found.addAll([for (final song in page.songs) song.id]);
+        from = page.next;
+      }
+      expect(found, [
+        for (final song in names.find(query)) song.id,
+      ], reason: query);
+    }
   });
 
   test('does not send a list again that has not changed', () async {

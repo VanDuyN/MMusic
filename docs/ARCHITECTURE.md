@@ -64,6 +64,7 @@ lib/
   audio/            the queue and playback
   data/
     models/         immutable classes with fromJson
+    search/         matching names without accents
     services/       HTTP client, token storage
     repositories/   the source of truth for one kind of data
   ui/
@@ -114,6 +115,15 @@ a removed package comes back, or when an old folder reappears.
   controlled from the notification. `PlaybackViewModel` only mirrors them, and
   `PlaybackMemory` writes down the history and the queue to continue with.
 
+## Search
+
+Artists, albums and genres are few and already in memory, so they match while
+you type. Songs are asked from the backend once the typing rests for 300 ms, a
+page of 30 at a time; the end of the list loads the next page when it is built.
+`SearchViewModel` drops answers to earlier searches. `NameIndex` follows the
+rule of the backend: every word, accents ignored, names that start with the
+text first.
+
 ## Dependencies
 
 Each repository and service has a provider next to its class. `main.dart`
@@ -130,7 +140,8 @@ Typed exceptions, one way:
 2. A repository lets it through. It never turns a failure into an empty list.
    `CatalogRepository` falls back to the lists saved on the device when the
    server cannot be reached, and says so in `usesSavedCopy`; asking again by
-   hand always reports the failure.
+   hand always reports the failure. A song search falls back to the same list
+   and says so in its page (`isSaved`); a later page of it fails instead.
 3. The view model's `AsyncValue` carries it.
 4. The view shows `describeError(error)`, the one place that maps a kind to
    text. Text from the server is not shown.

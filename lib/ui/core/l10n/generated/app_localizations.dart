@@ -650,6 +650,12 @@ abstract class AppLocalizations {
   /// **'Không tìm thấy kết quả nào'**
   String get noResults;
 
+  /// No description provided for @showAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả ({count})'**
+  String showAll(int count);
+
   /// No description provided for @passwordTooShort.
   ///
   /// In vi, this message translates to:

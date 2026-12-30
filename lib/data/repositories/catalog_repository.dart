@@ -6,8 +6,11 @@ import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/models/album.dart';
 import 'package:mmusic/data/models/artist.dart';
 import 'package:mmusic/data/models/catalogue.dart';
+import 'package:mmusic/data/models/json_read.dart';
 import 'package:mmusic/data/models/music_category.dart';
 import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/data/models/song_page.dart';
+import 'package:mmusic/data/search/name_index.dart';
 import 'package:mmusic/data/services/api_client.dart';
 import 'package:mmusic/data/services/response_cache.dart';
 
@@ -36,6 +39,12 @@ class CatalogRepository {
   Future<List<MusicCategory>>? _categories;
   Future<List<Album>>? _albums;
   Future<List<Song>>? _songs;
+
+  /// Of the full list, for searching without the server.
+  NameIndex<Song>? _songNames;
+
+  /// The longest text the server searches for.
+  static const maxQueryLength = 100;
 
   bool _mayUseSaved = true;
   bool _usesSaved = false;
@@ -118,6 +127,53 @@ class CatalogRepository {
       for (final id in ids)
         if (byId[id] != null) byId[id]!,
     ];
+  }
+
+  /// The songs that have every word of [query] in their name or their artist's,
+  /// [limit] at a time. [from] is what the page before gave as its next.
+  ///
+  /// When the server cannot be reached, a search that starts now looks through
+  /// the full list instead, if that is in memory or saved. A later page fails,
+  /// because the two lists need not fit together.
+  Future<SongPage> searchSongs(
+    String query, {
+    int from = 0,
+    int limit = 30,
+  }) async {
+    var text = query.trim();
+    if (text.length > maxQueryLength) {
+      text = text.substring(0, maxQueryLength).trimRight();
+    }
+    if (text.isEmpty) {
+      return (songs: const <Song>[], next: null, isSaved: false);
+    }
+    try {
+      final (:body, tag: _) = await _api.get(
+        'getAllSong',
+        query: {'q': text, 'limit': limit, 'offset': from},
+      );
+      final songs = await _parseSongs(body!);
+      // Counts what the server sent, broken entries included.
+      final end = from + (body['success'] as List).length;
+      final hasMore = end > from && end < readCount(body['total']);
+      return (songs: songs, next: hasMore ? end : null, isSaved: false);
+    } on ApiException catch (error) {
+      if (from > 0 || !_isUnreachable(error)) rethrow;
+      final List<Song> all;
+      try {
+        all = await songs();
+      } on ApiException {
+        throw error;
+      }
+      var names = _songNames;
+      if (names == null || names.items != all) {
+        _songNames = names = NameIndex(
+          all,
+          (song) => '${song.name} ${song.artistName}',
+        );
+      }
+      return (songs: names.find(text), next: null, isSaved: true);
+    }
   }
 
   /// Some of the songs. Without the server they are picked from the full list,

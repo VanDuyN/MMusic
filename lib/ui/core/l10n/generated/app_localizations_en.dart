@@ -289,6 +289,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noResults => 'No results';
 
   @override
+  String showAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
   String passwordTooShort(int count) {
     return 'The password needs at least $count characters';
   }

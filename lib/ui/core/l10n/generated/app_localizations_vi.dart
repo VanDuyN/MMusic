@@ -288,6 +288,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noResults => 'Không tìm thấy kết quả nào';
 
   @override
+  String showAll(int count) {
+    return 'Xem tất cả ($count)';
+  }
+
+  @override
   String passwordTooShort(int count) {
     return 'Mật khẩu cần ít nhất $count ký tự';
   }

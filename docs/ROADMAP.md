@@ -57,7 +57,8 @@ Những gì mã nguồn còn thiếu, xếp theo nhóm. Trạng thái: **xong** 
 | Danh sách dựng dần, ảnh giải mã đúng cỡ | Cuộn mượt khi nhiều bài | xong, `refactor/playback-and-screens` |
 | Không giật khi có hàng nghìn bài | Mỗi chữ gõ vào ô tìm kiếm lại bỏ dấu mọi tên; đọc, ghi bản lưu JSON chạy trên luồng vẽ | xong, `perf/large-catalogues` |
 | Không tải lại danh mục chưa đổi | Mỗi lần mở app tải hơn 1 MB nếu có hàng nghìn bài | xong, `perf/unchanged-catalogue` |
-| Tải danh mục theo trang | Cần khi có hàng nghìn bài | chưa làm |
+| Tìm bài hát qua máy chủ, từng trang 30 bài | Kết quả dài không phải dựng một lần, và tìm thấy cả bài vừa thêm | xong, `feature/server-search` |
+| Tải danh mục theo trang | Cần khi có hàng nghìn bài | chưa làm: app vẫn giữ cả danh mục (chỉ tải lại khi đổi) vì yêu thích, danh sách phát, lịch sử và lúc mất mạng đều dùng tới |
 
 ## Trải nghiệm
 

@@ -4,7 +4,6 @@ import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
-import 'package:mmusic/ui/features/search/view_model/search_view_model.dart';
 import 'package:mmusic/ui/features/songs/view_model/favourite_songs_view_model.dart';
 import 'package:mmusic/ui/features/songs/view_model/song_list_view_model.dart';
 
@@ -124,17 +123,5 @@ void main() {
     expect(ids(), ['s1']);
     await container.read(authRepositoryProvider.notifier).logout();
     expect(favourites.read(), isNull);
-  });
-
-  test('search has no result until there is something to look for', () async {
-    final found = container.listen(searchViewModelProvider, (_, _) {});
-    final search = container.read(searchViewModelProvider.notifier);
-    search.search('dem');
-    expect(found.read(), isNull, reason: 'the catalogue is still loading');
-
-    await container.read(catalogueViewModelProvider.future);
-    expect(found.read()?.songs.single.id, 's2');
-    search.search('  ');
-    expect(found.read(), isNull);
   });
 }
