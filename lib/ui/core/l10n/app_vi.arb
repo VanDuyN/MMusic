@@ -48,6 +48,7 @@
   "clearHistory": "Xoá lịch sử nghe",
   "clearHistoryQuestion": "Xoá lịch sử nghe?",
   "clearHistoryBody": "Danh sách nghe gần đây sẽ trống.",
+  "clearHistoryEverywhereBody": "Danh sách nghe gần đây sẽ trống trên mọi máy dùng tài khoản này.",
   "historyCleared": "Đã xoá lịch sử nghe",
   "openSourceLicences": "Giấy phép mã nguồn mở",
   "welcomeBack": "Chào mừng quay trở lại !!!",
@@ -118,6 +119,14 @@
   },
   "historySubtitle": "{count} bài hát, chỉ lưu trên máy này",
   "@historySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historySyncedSubtitle": "{count} bài hát, dùng chung trên các máy của bạn",
+  "@historySyncedSubtitle": {
     "placeholders": {
       "count": {
         "type": "int"

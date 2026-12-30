@@ -157,6 +157,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearHistoryBody => 'Your recently played list will be empty.';
 
   @override
+  String get clearHistoryEverywhereBody =>
+      'Your recently played list will be empty on every device with this account.';
+
+  @override
   String get historyCleared => 'Listening history cleared';
 
   @override
@@ -318,6 +322,17 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 song',
     );
     return '$_temp0, kept on this phone only';
+  }
+
+  @override
+  String historySyncedSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0, shared by your devices';
   }
 
   @override

@@ -3,7 +3,10 @@ import 'package:mmusic/data/api_exception.dart';
 import 'package:mmusic/data/repositories/auth_repository.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
+import 'package:mmusic/data/repositories/history_repository.dart';
 import 'package:mmusic/data/repositories/playlists_repository.dart';
+import 'package:mmusic/data/services/preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
 import '../support/memory_session_store.dart';
@@ -50,6 +53,8 @@ void main() {
           value,
           {'status': value, 'success': value, 'data': value, 'token': value},
         ];
+        SharedPreferences.setMockInitialValues({});
+        final preferences = await SharedPreferences.getInstance();
         for (final body in bodies) {
           final backend = FakeBackend();
           for (final path in _paths) {
@@ -58,6 +63,9 @@ void main() {
           final container = testContainer(
             backend: backend,
             store: MemorySessionStore(fakeToken('a@b.c')),
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(preferences),
+            ],
           );
           final auth = container.read(authRepositoryProvider.notifier);
           final catalog = container.read(catalogRepositoryProvider);
@@ -69,6 +77,8 @@ void main() {
             playlistsRepositoryProvider.notifier,
           );
 
+          final history = container.read(historyRepositoryProvider.notifier);
+
           final calls = <String, Future<Object?> Function()>{
             'all': catalog.all,
             'refresh': catalog.refresh,
@@ -78,6 +88,7 @@ void main() {
             'countPlay': () => catalog.countPlay('s'),
             'favourites': favourites.load,
             'toggle': () => favourites.toggle('s'),
+            'syncHistory': history.sync,
             'playlists': () =>
                 container.read(playlistsRepositoryProvider.future),
             'create': () => playlists.create('n'),
@@ -132,6 +143,7 @@ const _paths = [
   'getAllFavourite',
   'addFavourite',
   'deleteFavourite',
+  'syncHistory',
   'getAllPlaylist',
   'createPlaylist',
   'renamePlaylist',

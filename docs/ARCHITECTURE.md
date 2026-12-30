@@ -115,6 +115,19 @@ a removed package comes back, or when an old folder reappears.
   controlled from the notification. `PlaybackViewModel` only mirrors them, and
   `PlaybackMemory` writes down the history and the queue to continue with.
 
+## Listening history
+
+`HistoryRepository` keeps the last 50 songs on the device: one list for each
+account and one for when nobody is logged in, which goes to the account at the
+next login. Every entry has the time of its last play, and the list has the time
+it was last cleared. With those, `ListeningHistory` can put the lists of two
+devices together in any order and get the same result.
+
+A sync sends the whole list and takes the answer of `POST /syncHistory`, plus
+whatever was played meanwhile. It happens at login, after a new song, after
+clearing and when the user comes back to the app. A failed one needs no repair,
+because the next sends everything again.
+
 ## Search
 
 Artists, albums and genres are few and already in memory, so they match while

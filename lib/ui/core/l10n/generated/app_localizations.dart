@@ -386,6 +386,12 @@ abstract class AppLocalizations {
   /// **'Danh sách nghe gần đây sẽ trống.'**
   String get clearHistoryBody;
 
+  /// No description provided for @clearHistoryEverywhereBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách nghe gần đây sẽ trống trên mọi máy dùng tài khoản này.'**
+  String get clearHistoryEverywhereBody;
+
   /// No description provided for @historyCleared.
   ///
   /// In vi, this message translates to:
@@ -673,6 +679,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{count} bài hát, chỉ lưu trên máy này'**
   String historySubtitle(int count);
+
+  /// No description provided for @historySyncedSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bài hát, dùng chung trên các máy của bạn'**
+  String historySyncedSubtitle(int count);
 
   /// No description provided for @album.
   ///

@@ -156,6 +156,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clearHistoryBody => 'Danh sách nghe gần đây sẽ trống.';
 
   @override
+  String get clearHistoryEverywhereBody =>
+      'Danh sách nghe gần đây sẽ trống trên mọi máy dùng tài khoản này.';
+
+  @override
   String get historyCleared => 'Đã xoá lịch sử nghe';
 
   @override
@@ -305,6 +309,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String historySubtitle(int count) {
     return '$count bài hát, chỉ lưu trên máy này';
+  }
+
+  @override
+  String historySyncedSubtitle(int count) {
+    return '$count bài hát, dùng chung trên các máy của bạn';
   }
 
   @override

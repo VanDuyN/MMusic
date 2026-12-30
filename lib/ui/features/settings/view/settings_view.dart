@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
+import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/settings/view_model/settings_view_model.dart';
 
@@ -12,6 +13,9 @@ class SettingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final historyLength = ref.watch(settingsViewModelProvider);
+    final isSynced = ref.watch(
+      sessionViewModelProvider.select((session) => session.isLoggedIn),
+    );
     return PageScaffold(
       title: context.l10n.settings,
       body: ListView(
@@ -20,11 +24,13 @@ class SettingsView extends ConsumerWidget {
             leading: const Icon(Icons.history, color: AppColors.primary),
             title: Text(context.l10n.clearHistory),
             subtitle: Text(
-              context.l10n.historySubtitle(historyLength),
+              isSynced
+                  ? context.l10n.historySyncedSubtitle(historyLength)
+                  : context.l10n.historySubtitle(historyLength),
               style: const TextStyle(color: AppColors.text60),
             ),
             enabled: historyLength > 0,
-            onTap: () => _confirmClear(context, ref),
+            onTap: () => _confirmClear(context, ref, isSynced: isSynced),
           ),
           ListTile(
             leading: const Icon(
@@ -40,12 +46,20 @@ class SettingsView extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmClear(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool isSynced,
+  }) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.clearHistoryQuestion),
-        content: Text(context.l10n.clearHistoryBody),
+        content: Text(
+          isSynced
+              ? context.l10n.clearHistoryEverywhereBody
+              : context.l10n.clearHistoryBody,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
