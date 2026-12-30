@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mmusic/data/models/song.dart';
+import 'package:mmusic/ui/core/widgets/favourite_button.dart';
+import 'package:mmusic/ui/core/widgets/loader_view.dart';
+import 'package:mmusic/ui/core/widgets/motion.dart';
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
+import 'package:mmusic/ui/core/widgets/removable_list.dart';
+
+import '../support/fake_backend.dart';
+import '../support/pump_app.dart';
+
+const songs = [
+  Song(id: '1', name: 'Bài 1', audio: 'audio/x.mp3', artistName: 'An'),
+  Song(id: '2', name: 'Bài 2', audio: 'audio/x.mp3', artistName: 'An'),
+];
+
+void turnAnimationsOff(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
+void main() {
+  const halfway = Duration(milliseconds: 60);
+
+  group('the deck', () {
+    const view = Scaffold(
+      body: Align(alignment: Alignment.bottomCenter, child: PlayerDeck()),
+    );
+    final cover = find.byType(ListTile);
+
+    testWidgets('comes up with the first song only', (tester) async {
+      final app = TestApp(FakeBackend({}));
+      await app.open(tester, view);
+      await app.songHandler.playSongs(songs);
+      await tester.pump();
+      await tester.pump(halfway);
+      final height = tester.getBottomLeft(cover).dy;
+      await tester.pumpAndSettle();
+      final settled = tester.getBottomLeft(cover).dy;
+      expect(height, greaterThan(settled));
+
+      await app.songHandler.skipToNext();
+      await tester.pump();
+      await tester.pump(halfway);
+      expect(tester.getBottomLeft(cover).dy, settled);
+      // The previous title fades out, but is not read aloud any more.
+      expect(find.text('Bài 1'), findsOneWidget);
+      expect(find.text('Bài 2'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Bài 1')), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('Bài 1'), findsNothing);
+    });
+
+    testWidgets('does not move when a screen with it is opened', (
+      tester,
+    ) async {
+      final app = TestApp(FakeBackend({}));
+      await app.songHandler.playSongs(songs);
+      await app.open(tester, view);
+      final first = tester.getTopLeft(cover);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(cover), first);
+    });
+
+    testWidgets('is there at once when animations are off', (tester) async {
+      turnAnimationsOff(tester);
+      final app = TestApp(FakeBackend({}));
+      await app.open(tester, view);
+      await app.songHandler.playSongs(songs);
+      await tester.pump();
+      final first = tester.getTopLeft(cover);
+      await app.songHandler.skipToNext();
+      await tester.pump();
+      expect(find.text('Bài 1'), findsNothing);
+      expect(find.text('Bài 2'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(cover), first);
+    });
+  });
+
+  group('a removed row', () {
+    Widget list(List<String> items) => MaterialApp(
+      home: Scaffold(
+        body: RemovableList(
+          items: items,
+          keyOf: ValueKey.new,
+          onReorder: (_, _) {},
+          itemBuilder: (_, index) =>
+              SizedBox(height: 60, child: Text(items[index])),
+        ),
+      ),
+    );
+
+    for (final removed in ['a', 'b', 'c']) {
+      testWidgets('$removed closes its gap', (tester) async {
+        await tester.pumpWidget(list(['a', 'b', 'c']));
+        final left = ['a', 'b', 'c']..remove(removed);
+        await tester.pumpWidget(list(left));
+        await tester.pump(halfway);
+        expect(find.text(removed), findsOneWidget);
+        expect(find.bySemanticsLabel(removed), findsNothing);
+        await tester.pumpAndSettle();
+        expect(find.text(removed), findsNothing);
+        expect(left.map((it) => tester.getTopLeft(find.text(it)).dy), [0, 60]);
+      });
+    }
+
+    testWidgets('is gone at once when animations are off', (tester) async {
+      turnAnimationsOff(tester);
+      await tester.pumpWidget(list(['a', 'b', 'c']));
+      await tester.pumpWidget(list(['b', 'c']));
+      expect(find.text('a'), findsNothing);
+      expect(tester.getTopLeft(find.text('b')).dy, 0);
+    });
+  });
+
+  group('loading', () {
+    double opacity(WidgetTester tester) => tester
+        .widget<FadeTransition>(
+          find.descendant(
+            of: find.byType(FadeIn),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .opacity
+        .value;
+
+    Future<TestApp> open(WidgetTester tester, AsyncValue<String> value) async {
+      final app = TestApp(FakeBackend({}));
+      await app.open(
+        tester,
+        LoaderView(
+          value: value,
+          onRetry: () {},
+          builder: (_, data) => Text(data),
+        ),
+      );
+      return app;
+    }
+
+    testWidgets('shows a skeleton after a moment, then fades to the data', (
+      tester,
+    ) async {
+      final value = ValueNotifier<AsyncValue<String>>(const AsyncLoading());
+      addTearDown(value.dispose);
+      await TestApp(FakeBackend({})).open(
+        tester,
+        ValueListenableBuilder(
+          valueListenable: value,
+          builder: (_, value, _) => LoaderView(
+            value: value,
+            onRetry: () {},
+            builder: (_, data) => Text(data),
+          ),
+        ),
+      );
+      expect(opacity(tester), 0);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(opacity(tester), 0);
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+
+      value.value = const AsyncData('songs');
+      await tester.pump();
+      expect(opacity(tester), 0);
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+
+      value.value = const AsyncData('newer songs');
+      await tester.pump();
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('data that is there already does not fade', (tester) async {
+      await open(tester, const AsyncData('songs'));
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('nothing fades when animations are off', (tester) async {
+      turnAnimationsOff(tester);
+      await open(tester, const AsyncLoading());
+      expect(opacity(tester), 1);
+    });
+  });
+
+  group('the heart', () {
+    double scale(WidgetTester tester) => tester
+        .widget<ScaleTransition>(
+          find.descendant(
+            of: find.byType(FavouriteButton),
+            matching: find.byType(ScaleTransition),
+          ),
+        )
+        .scale
+        .value;
+
+    Future<void> openHeart(WidgetTester tester, Handler add) async {
+      final app = TestApp(
+        FakeBackend({
+          'getDataUser': (_) => json({
+            'status': true,
+            'data': {'email': 'an@example.com', 'name': 'An', 'image': ''},
+          }),
+          'getAllFavourite': (_) =>
+              json({'status': true, 'success': <String>[]}),
+          'addFavourite': add,
+        }),
+        token: fakeToken('an@example.com'),
+      );
+      await tester.runAsync(app.auth.restore);
+      await app.open(
+        tester,
+        const Scaffold(body: FavouriteButton(songId: 's')),
+      );
+      await settleAnswers(tester);
+    }
+
+    testWidgets('moves only once the song is saved', (tester) async {
+      await openHeart(tester, (_) => json({'status': true}));
+      await tester.tap(find.byType(FavouriteButton));
+      expect(scale(tester), 1);
+      var smallest = 1.0;
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 5));
+        if (scale(tester) < smallest) smallest = scale(tester);
+      }
+      expect(smallest, lessThan(1));
+      await tester.pumpAndSettle();
+      expect(scale(tester), 1);
+      expect(find.byIcon(Icons.favorite), findsOneWidget);
+    });
+
+    testWidgets('does not move when saving fails', (tester) async {
+      await openHeart(tester, (_) => json({}, status: 500));
+      await tester.tap(find.byType(FavouriteButton));
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 5));
+        expect(scale(tester), 1);
+      }
+    });
+  });
+}
