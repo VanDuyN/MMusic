@@ -12,6 +12,9 @@ _Song _$SongFromJson(Map<String, dynamic> json) => _Song(
   audio: readString(json['song']),
   image: json['image'] == null ? '' : readString(json['image']),
   lyrics: json['lirics'] == null ? '' : readString(json['lirics']),
+  syncedLyrics: json['syncedLyrics'] == null
+      ? ''
+      : readString(json['syncedLyrics']),
   artistIds: json['idAtrist'] == null
       ? const <String>[]
       : readStringList(json['idAtrist']),

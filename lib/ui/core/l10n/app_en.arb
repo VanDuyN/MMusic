@@ -36,6 +36,7 @@
   "repeatOne": "Repeat: one song",
   "repeatAll": "Repeat: all",
   "lyrics": "Lyrics",
+  "instrumental": "No singing",
   "noLyrics": "This song has no lyrics yet",
   "nothingPlaying": "Nothing is playing",
   "favourite": "Add to favourites",

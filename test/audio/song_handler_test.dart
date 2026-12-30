@@ -14,6 +14,7 @@ Song song(String id, {String audio = 'audio/x.mp3'}) => Song.fromJson({
   'song': audio,
   'image': 'images/$id.png',
   'lirics': 'lời $id',
+  'syncedLyrics': '[00:01.00]lời $id',
 });
 
 void main() {
@@ -319,6 +320,7 @@ void main() {
   test('only the current song carries its lyrics', () async {
     await handler.playSongs(songs);
     expect(handler.mediaItem.value?.lyrics, 'lời 1');
+    expect(handler.mediaItem.value?.syncedLyrics, '[00:01.00]lời 1');
     expect(handler.queue.value.map((item) => item.extras), everyElement(null));
   });
 

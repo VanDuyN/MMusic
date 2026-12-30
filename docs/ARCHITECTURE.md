@@ -146,6 +146,19 @@ to reach it: `10.0.2.2` or an address on a home network is of no use to others.
 Opening the app without the button needs App Links and Universal Links, and those a
 domain with https. Any app can claim the `mmusic` scheme.
 
+## Lyrics
+
+A song has plain lyrics (`lirics` in the API) and may have the same words as an
+LRC text, with the time of each line (`syncedLyrics`). `parseSyncedLyrics` turns
+that into lines; a line without a time is left out, and a text without any gives
+no lines, so the player falls back to the plain words. `currentLyricLineProvider`
+turns the position, which changes several times a second, into the index of a
+line, so the list is built again only with the next one.
+
+The list scrolls to the line being sung, except for four seconds after the user
+scrolled it. Only the current media item carries lyrics: for a whole queue they
+would add up to megabytes.
+
 ## Suggestions
 
 "For you" on the home screen comes from `POST /getSuggestedSongs`; the backend
