@@ -200,4 +200,27 @@ void main() {
     await comeBack(tester);
     expect(app.backend.calls('renewToken'), greaterThan(before));
   });
+
+  testWidgets('the keyboard does not follow from search to another tab', (
+    tester,
+  ) async {
+    await start(tester);
+    Finder tab(String label) =>
+        find.descendant(of: find.byType(TabBar), matching: find.text(label));
+    final field = find.byType(TextField);
+
+    await tapAndSettle(tester, tab('Tìm kiếm'));
+    await tapAndSettle(tester, field);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tapAndSettle(tester, tab('Thư viện'));
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    // Without a touch, as a screen reader does it.
+    await tapAndSettle(tester, tab('Tìm kiếm'));
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tapAndSettle(tester, field);
+    tester.widget<TabBar>(find.byType(TabBar)).controller!.animateTo(0);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }

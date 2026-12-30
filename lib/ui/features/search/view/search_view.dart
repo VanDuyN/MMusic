@@ -117,6 +117,9 @@ class _SearchField extends StatelessWidget {
       child: TextField(
         controller: controller,
         textInputAction: TextInputAction.search,
+        // Otherwise the field takes the focus back, and opens the keyboard,
+        // when the user returns from another screen.
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         style: const TextStyle(color: AppColors.background),
         decoration: InputDecoration(
           border: InputBorder.none,

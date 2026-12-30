@@ -22,6 +22,20 @@ class _MainTabsState extends ConsumerState<MainTabs>
   late final _controller = TabController(length: 3, vsync: this);
 
   @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_closeKeyboard);
+  }
+
+  /// The search tab is kept alive, and its field would keep the focus with it.
+  void _closeKeyboard() {
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus?.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
+      focus!.unfocus();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
