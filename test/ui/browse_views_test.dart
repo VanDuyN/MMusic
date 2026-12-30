@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
+import 'package:mmusic/ui/features/home/widgets/home_cards.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
@@ -35,6 +39,34 @@ void main() {
   }
 
   group('home', () {
+    testWidgets('the albums come where their places were', (tester) async {
+      final answer = Completer<void>();
+      final handlers = catalogueHandlers();
+      final app = TestApp(
+        FakeBackend({
+          for (final MapEntry(:key, :value) in handlers.entries)
+            key: (request) async {
+              await answer.future;
+              return value(request);
+            },
+        }),
+      );
+      await app.open(tester, const HomeView());
+      await tester.pumpAndSettle();
+      final place = tester.getRect(find.byType(SkeletonBlock).first);
+
+      answer.complete();
+      await settleAnswers(tester);
+      expect(find.byType(SkeletonBlock), findsNothing);
+      final card = find.byType(AlbumCard).first;
+      expect(
+        tester.getRect(
+          find.descendant(of: card, matching: find.byType(InkWell)),
+        ),
+        place,
+      );
+    });
+
     testWidgets('shows every section', (tester) async {
       await open(tester, const HomeView());
 

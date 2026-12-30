@@ -17,6 +17,7 @@ class LoaderView<T extends Object> extends StatefulWidget {
     required this.builder,
     this.emptyText,
     this.emptyHint,
+    this.skeleton = const Skeleton.list(),
   });
 
   final AsyncValue<T> value;
@@ -26,6 +27,9 @@ class LoaderView<T extends Object> extends StatefulWidget {
 
   /// What the user can do about an empty list.
   final String? emptyHint;
+
+  /// Has the shape of what [builder] makes.
+  final Widget skeleton;
 
   @override
   State<LoaderView<T>> createState() => _LoaderViewState<T>();
@@ -43,7 +47,7 @@ class _LoaderViewState<T extends Object> extends State<LoaderView<T>> {
     if (data == null) {
       _hasWaited = true;
       return widget.value.isLoading
-          ? const _Skeleton()
+          ? widget.skeleton
           : ErrorRetry(error: widget.value.error, onRetry: widget.onRetry);
     }
     return FadeIn(
@@ -58,9 +62,27 @@ class _LoaderViewState<T extends Object> extends State<LoaderView<T>> {
   }
 }
 
-/// Where the rows of a list will be. Does not move.
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
+/// Stands in for what is loading. Does not move, and appears only when the wait
+/// is long enough to notice.
+class Skeleton extends StatelessWidget {
+  const Skeleton({
+    super.key,
+    this.padding = EdgeInsets.zero,
+    required this.children,
+  });
+
+  /// Where the rows of a list will be.
+  const Skeleton.list({super.key})
+    : padding = const EdgeInsets.all(16),
+      children = const [
+        _SkeletonRow(),
+        _SkeletonRow(),
+        _SkeletonRow(),
+        _SkeletonRow(),
+      ];
+
+  final EdgeInsets padding;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -73,36 +95,10 @@ class _Skeleton extends StatelessWidget {
         child: SingleChildScrollView(
           primary: false,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: padding,
           child: Column(
-            children: [
-              for (var i = 0; i < 4; i++)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    children: [
-                      _Block(width: 60, height: 60),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FractionallySizedBox(
-                              widthFactor: 0.7,
-                              child: _Block(height: 14),
-                            ),
-                            SizedBox(height: 8),
-                            FractionallySizedBox(
-                              widthFactor: 0.4,
-                              child: _Block(height: 12),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
       ),
@@ -110,18 +106,51 @@ class _Skeleton extends StatelessWidget {
   }
 }
 
-class _Block extends StatelessWidget {
-  const _Block({this.width, required this.height});
+class _SkeletonRow extends StatelessWidget {
+  const _SkeletonRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          SkeletonBlock(width: 60, height: 60),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(
+                  widthFactor: 0.7,
+                  child: SkeletonBlock(height: 14),
+                ),
+                SizedBox(height: 8),
+                FractionallySizedBox(
+                  widthFactor: 0.4,
+                  child: SkeletonBlock(height: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SkeletonBlock extends StatelessWidget {
+  const SkeletonBlock({super.key, this.width, this.height});
 
   final double? width;
-  final double height;
+  final double? height;
 
   @override
   Widget build(BuildContext context) => Container(
     width: width,
     height: height,
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: AppColors.skeleton,
       borderRadius: BorderRadius.circular(8),
     ),
   );

@@ -10,6 +10,9 @@ abstract final class AppColors {
   /// Raised above [background]: the player deck and the cards.
   static const surface = Color(0xff10191e);
 
+  /// Stands in for what is loading: visible on [background], still quiet.
+  static const skeleton = Color(0xff2b343b);
+
   static const primary = Color(0xff06a0b5);
 
   /// The brand colour behind white text, which [primary] is too light for.
