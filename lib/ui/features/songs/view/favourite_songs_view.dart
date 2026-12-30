@@ -8,6 +8,7 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/favourite_button.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
+import 'package:mmusic/ui/core/widgets/play_all_button.dart';
 import 'package:mmusic/ui/core/widgets/removable_list.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/songs/view_model/favourite_songs_view_model.dart';
@@ -58,6 +59,10 @@ class FavouriteSongsView extends ConsumerWidget {
                   keyOf: (song) => ValueKey(song.id),
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(28, 0, 8, 30),
+                  header: Padding(
+                    padding: const EdgeInsets.only(right: 20, bottom: 8),
+                    child: Center(child: PlayAllButton(songs)),
+                  ),
                   itemBuilder: (context, index) => Row(
                     children: [
                       Expanded(

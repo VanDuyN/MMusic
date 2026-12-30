@@ -124,6 +124,24 @@ void main() {
     expect(songs(), ['s2', 's1']);
   });
 
+  testWidgets('all favourites play in their order', (tester) async {
+    final app = await start(
+      tester,
+      handlers: {
+        'getAllFavourite': (_) => json({
+          'status': true,
+          'success': ['s2', 's1'],
+        }),
+      },
+    );
+    await openFavourites(tester, app);
+    await tapAndSettle(tester, find.text('Phát tất cả'));
+    expect(app.songHandler.queue.value.map((it) => it.title), [
+      'Đêm Trăng',
+      'Có Chàng Trai',
+    ]);
+  });
+
   testWidgets('a favourite that could not be removed says so', (tester) async {
     final app = await start(
       tester,
