@@ -1,25 +1,42 @@
 import 'dart:ui';
 
 /// Every colour of the app. Numbers in a name are the opacity in percent.
+///
+/// Text needs 4.5 to 1 against what is behind it and an icon 3 to 1:
+/// test/ui/accessibility_test.dart measures the text of every screen.
 abstract final class AppColors {
   static const background = Color(0xff000000);
 
+  /// Raised above [background]: the player deck and the cards.
+  static const surface = Color(0xff10191e);
+
   static const primary = Color(0xff06a0b5);
+
+  /// The brand colour behind white text, which [primary] is too light for.
+  static const primaryStrong = Color(0xff0a7486);
+  static const primaryDeep = Color(0xff06535f);
   static const primary30 = Color.fromRGBO(6, 160, 181, 0.3);
   static const accent = Color(0xff00c2cb);
   static const accentLight = Color(0xffa6f3ff);
+
+  /// Text and icons on [accent] and [accentLight].
+  static const onAccent = Color(0xff071a1d);
   static const sectionTitle = Color(0xff39c0d4);
 
   static const text = Color(0xffffffff);
   static const text80 = Color.fromRGBO(255, 255, 255, 0.8);
-  static const text60 = Color.fromRGBO(255, 255, 255, 0.6);
-  static const text35 = Color.fromRGBO(255, 255, 255, 0.35);
-  static const text28 = Color.fromRGBO(255, 255, 255, 0.28);
-  static const textMuted = Color(0xffc1c0c0);
-  static const error = Color(0xfff64040);
+  static const textSecondary = Color(0xffb8c6ca);
 
-  static const unfocused = Color(0xff63666e);
+  /// Only for the lines of the lyrics that are not being sung.
+  static const text60 = Color.fromRGBO(255, 255, 255, 0.6);
+  static const disabled = Color.fromRGBO(255, 255, 255, 0.38);
+  static const error = Color(0xffffb4ab);
+
+  /// What is left of a progress bar.
+  static const track = Color.fromRGBO(255, 255, 255, 0.28);
+
+  /// Hints and icons on the white search field.
+  static const onLight = Color(0xff414b52);
   static const darkGray = Color(0xff383849);
   static const lightGray = Color(0xffd0d1d4);
-  static const tile20 = Color.fromRGBO(67, 99, 105, 0.2);
 }

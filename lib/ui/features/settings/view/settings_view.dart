@@ -27,7 +27,7 @@ class SettingsView extends ConsumerWidget {
               isSynced
                   ? context.l10n.historySyncedSubtitle(historyLength)
                   : context.l10n.historySubtitle(historyLength),
-              style: const TextStyle(color: AppColors.text60),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             enabled: historyLength > 0,
             onTap: () => _confirmClear(context, ref, isSynced: isSynced),

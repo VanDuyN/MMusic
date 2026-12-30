@@ -127,7 +127,10 @@ class _CatalogueSize extends ConsumerWidget {
             child: Text(
               '$count\n$label',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
           ),
       ],

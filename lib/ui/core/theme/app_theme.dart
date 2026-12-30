@@ -11,6 +11,7 @@ final appTheme = ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: AppColors.primary,
     brightness: Brightness.dark,
+    error: AppColors.error,
   ),
   // Raised above the black screens, like the bottom sheets.
   dialogTheme: const DialogThemeData(backgroundColor: AppColors.darkGray),

@@ -178,7 +178,7 @@ class _PlaylistPickerState extends ConsumerState<_PlaylistPicker> {
                     hasSong
                         ? l10n.alreadyInPlaylist
                         : l10n.songCount(playlist.songIds.length),
-                    style: const TextStyle(color: AppColors.text60),
+                    style: const TextStyle(color: AppColors.textSecondary),
                   ),
                   onTap: hasSong || _isAdding ? null : () => _add(playlist),
                 );

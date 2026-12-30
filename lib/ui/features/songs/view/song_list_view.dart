@@ -101,7 +101,7 @@ class _Header extends StatelessWidget {
           Text(
             header.description,
             style: const TextStyle(
-              color: AppColors.text60,
+              color: AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

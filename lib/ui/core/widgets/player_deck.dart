@@ -18,43 +18,35 @@ class PlayerDeck extends ConsumerWidget {
     final song = ref.watch(playbackViewModelProvider.select((it) => it.song));
     if (song == null) return const SizedBox.shrink();
     final image = song.artUri?.toString() ?? '';
-    return SizedBox(
-      height: 80,
-      child: Stack(
-        fit: StackFit.expand,
+    return Material(
+      color: AppColors.surface,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Artwork(image),
-          ColoredBox(color: AppColors.background.withValues(alpha: 0.5)),
-          Material(
-            type: MaterialType.transparency,
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListTile(
-                    onTap: () => context.push<void>(Routes.player),
-                    leading: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Artwork(image, width: 60, height: 60),
-                    ),
-                    title: Text(
-                      song.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: song.artist == null
-                        ? null
-                        : Text(
-                            song.artist!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                    trailing: const PlayPauseButton(size: 32),
-                  ),
-                ),
-                const SongProgress.line(),
-              ],
+          ListTile(
+            // Grows with the size of the phone's text.
+            minTileHeight: 78,
+            onTap: () => context.push<void>(Routes.player),
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Artwork(image, width: 60, height: 60),
             ),
+            title: Text(
+              song.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: song.artist == null
+                ? null
+                : Text(
+                    song.artist!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+            trailing: const PlayPauseButton(size: 32),
           ),
+          const SongProgress.line(),
         ],
       ),
     );

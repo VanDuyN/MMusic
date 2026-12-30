@@ -108,7 +108,6 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final faded = AppColors.lightGray.withValues(alpha: 0.5);
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Material(
@@ -121,7 +120,7 @@ class _InfoRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
             child: Row(
               children: [
-                Icon(icon, color: faded),
+                Icon(icon, color: AppColors.textSecondary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -137,7 +136,7 @@ class _InfoRow extends StatelessWidget {
                   Icon(
                     editIcon,
                     size: 20,
-                    color: faded,
+                    color: AppColors.textSecondary,
                     semanticLabel: editLabel,
                   ),
               ],
