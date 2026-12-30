@@ -57,7 +57,10 @@ class PlayerView extends ConsumerWidget {
       body: song == null
           ? EmptyText(context.l10n.nothingPlaying)
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              // The lyrics end above the phone's own buttons.
+              padding:
+                  const EdgeInsets.all(20) +
+                  EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
               child: Column(
                 children: [
                   _Cover(song),
