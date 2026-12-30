@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
@@ -419,6 +420,16 @@ void main() {
     testWidgets('the deck is hidden until something plays', (tester) async {
       await open(tester, const Scaffold(body: PlayerDeck()));
       expect(find.byType(ListTile), findsNothing);
+    });
+
+    testWidgets('a notice leaves the deck free', (tester) async {
+      await play(tester, const MainTabs());
+      showNotice(tester.element(find.byType(HomeView)), 'Đã thêm');
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(find.text('Đã thêm')).dy,
+        lessThan(tester.getTopLeft(find.byType(PlayerDeck)).dy),
+      );
     });
 
     testWidgets('follows the queue', (tester) async {

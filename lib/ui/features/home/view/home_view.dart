@@ -11,7 +11,6 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
-import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/features/home/view_model/for_you_view_model.dart';
 import 'package:mmusic/ui/features/home/widgets/app_drawer.dart';
@@ -53,7 +52,6 @@ class HomeView extends ConsumerWidget {
                 ),
               ),
             ),
-            const PlayerDeck(),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/utils/messages.dart';
 import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
+import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
@@ -53,40 +54,47 @@ class _MainTabsState extends ConsumerState<MainTabs>
           children: const [HomeView(), SearchView(), LibraryView()],
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black38,
-              blurRadius: 5,
-              offset: Offset(0, -3),
-            ),
-          ],
-        ),
-        child: BottomAppBar(
-          color: Colors.transparent,
-          elevation: 0,
-          child: ListenableBuilder(
-            listenable: _controller,
-            builder: (_, _) => TabBar(
-              controller: _controller,
-              indicator: const _TabMark(),
-              labelColor: AppColors.accent,
-              labelStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-              unselectedLabelColor: AppColors.textSecondary,
-              unselectedLabelStyle: const TextStyle(fontSize: 12),
-              tabs: [
-                _tab(0, context.l10n.home, 'home_tab'),
-                _tab(1, context.l10n.search, 'search_tab'),
-                _tab(2, context.l10n.library, 'folder_tab'),
+      // The deck is part of the bar, so that notices appear above it.
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PlayerDeck(),
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.background,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black38,
+                  blurRadius: 5,
+                  offset: Offset(0, -3),
+                ),
               ],
             ),
+            child: BottomAppBar(
+              color: Colors.transparent,
+              elevation: 0,
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (_, _) => TabBar(
+                  controller: _controller,
+                  indicator: const _TabMark(),
+                  labelColor: AppColors.accent,
+                  labelStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelColor: AppColors.textSecondary,
+                  unselectedLabelStyle: const TextStyle(fontSize: 12),
+                  tabs: [
+                    _tab(0, context.l10n.home, 'home_tab'),
+                    _tab(1, context.l10n.search, 'search_tab'),
+                    _tab(2, context.l10n.library, 'folder_tab'),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
