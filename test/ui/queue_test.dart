@@ -52,6 +52,25 @@ void main() {
     expect(find.text('Bài 2'), findsNothing);
   });
 
+  testWidgets('the place of a removed song closes gradually', (tester) async {
+    await openQueue(tester);
+    double top(String title) => tester.getTopLeft(row(title)).dy;
+    final before = top('Bài 3');
+    final after = top('Bài 2');
+    await tester.tap(inRow('Bài 2', 'Bỏ khỏi hàng đợi'));
+    final places = <double>[];
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      places.add(top('Bài 3'));
+    }
+    expect(
+      places.where((it) => it > after && it < before).length,
+      greaterThan(8),
+    );
+    expect(places.last, after);
+    expect(find.text('Hoàn tác'), findsOneWidget);
+  });
+
   testWidgets('a removed song can be put back where it was', (tester) async {
     final app = await openQueue(tester);
     await tester.tap(inRow('Bài 2', 'Bỏ khỏi hàng đợi'));
