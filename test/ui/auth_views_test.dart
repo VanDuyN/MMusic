@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mmusic/routing/routes.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
+import 'package:mmusic/ui/features/auth/view/register_view.dart';
 
 import '../support/fake_backend.dart';
 import '../support/pump_app.dart';
@@ -121,6 +122,42 @@ void main() {
     await tester.tap(button('Đăng ký'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('back from registration leads to login again', (tester) async {
+    await openLogin(tester, FakeBackend(accountHandlers()));
+    await tester.enterText(field('Email'), email);
+    await tester.tap(find.text('Đăng ký ngay'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterView), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterView), findsNothing);
+    expect(find.byType(LoginView), findsOneWidget);
+    expect(find.text(email), findsOneWidget);
+  });
+
+  testWidgets('what is wrong with a field reads below its box', (tester) async {
+    await openLogin(tester, FakeBackend(accountHandlers()));
+    final box = tester.getRect(
+      find.descendant(of: field('Email'), matching: find.byType(EditableText)),
+    );
+    await tester.tap(button('Đăng nhập'));
+    await tester.pumpAndSettle();
+    final decoration = tester
+        .widget<InputDecorator>(
+          find.descendant(
+            of: field('Email'),
+            matching: find.byType(InputDecorator),
+          ),
+        )
+        .decoration;
+    expect(decoration.filled, isTrue);
+    expect(
+      tester.getTopLeft(find.text('Vui lòng nhập email')).dy,
+      greaterThan(box.bottom + 8),
+    );
+  });
 
   testWidgets('register compares the two passwords', (tester) async {
     final backend = FakeBackend(accountHandlers());

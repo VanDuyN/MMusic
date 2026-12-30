@@ -6,6 +6,7 @@ import 'package:mmusic/app.dart';
 import 'package:mmusic/data/repositories/favourites_repository.dart';
 import 'package:mmusic/routing/app_router.dart';
 import 'package:mmusic/routing/routes.dart';
+import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/auth/view/login_view.dart';
 import 'package:mmusic/ui/features/shell/view/main_tabs.dart';
 import 'package:mmusic/ui/features/shell/view/splash_view.dart';
@@ -80,6 +81,79 @@ void main() {
     await settleAnswers(tester);
     expect(find.byType(FavouriteSongsView), findsNothing);
     expect(find.byType(LoginView), findsOneWidget);
+  });
+
+  testWidgets('a removed favourite closes its gap and can be brought back', (
+    tester,
+  ) async {
+    final app = await start(
+      tester,
+      handlers: {
+        'getAllFavourite': (_) => json({
+          'status': true,
+          'success': ['s2', 's1'],
+        }),
+        for (final path in ['addFavourite', 'deleteFavourite'])
+          path: (_) => json({'status': true}),
+      },
+    );
+    await openFavourites(tester, app);
+    List<String> songs() => tester
+        .widgetList<SongTile>(find.byType(SongTile))
+        .map((tile) => tile.song.id)
+        .toList();
+    expect(songs(), ['s2', 's1']);
+    expect(
+      tester.getCenter(find.byIcon(Icons.more_vert).first).dy,
+      tester.getCenter(find.byTooltip('Bỏ yêu thích').first).dy,
+    );
+    final top = tester.getTopLeft(find.byType(SongTile).first).dy;
+    final below = tester.getTopLeft(find.byType(SongTile).last).dy;
+
+    await tester.tap(find.byTooltip('Bỏ yêu thích').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(
+      tester.getTopLeft(find.byType(SongTile).last).dy,
+      allOf(greaterThan(top), lessThan(below)),
+    );
+    await settleAnswers(tester);
+    expect(songs(), ['s1']);
+
+    await tapAndSettle(tester, find.text('Hoàn tác'));
+    expect(songs(), ['s2', 's1']);
+  });
+
+  testWidgets('all favourites play in their order', (tester) async {
+    final app = await start(
+      tester,
+      handlers: {
+        'getAllFavourite': (_) => json({
+          'status': true,
+          'success': ['s2', 's1'],
+        }),
+      },
+    );
+    await openFavourites(tester, app);
+    await tapAndSettle(tester, find.text('Phát tất cả'));
+    expect(app.songHandler.queue.value.map((it) => it.title), [
+      'Đêm Trăng',
+      'Có Chàng Trai',
+    ]);
+  });
+
+  testWidgets('a favourite that could not be removed says so', (tester) async {
+    final app = await start(
+      tester,
+      handlers: {
+        'deleteFavourite': (_) => json({'status': false}, status: 500),
+      },
+    );
+    await openFavourites(tester, app);
+    await tapAndSettle(tester, find.byTooltip('Bỏ yêu thích'));
+    expect(find.text('Đêm Trăng'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Hoàn tác'), findsNothing);
   });
 
   testWidgets('a favourite plays', (tester) async {

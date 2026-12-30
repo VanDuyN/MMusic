@@ -7,6 +7,7 @@ import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/name_dialog.dart';
+import 'package:mmusic/ui/core/widgets/page_scaffold.dart';
 import 'package:mmusic/ui/features/profile/view_model/profile_view_model.dart';
 
 class ProfileView extends ConsumerWidget {
@@ -15,23 +16,8 @@ class ProfileView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(sessionViewModelProvider).user;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: const BackButton(color: AppColors.lightGray),
-        title: FittedBox(
-          child: Text(
-            context.l10n.profile,
-            style: const TextStyle(
-              color: AppColors.accent,
-              fontSize: 27,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
-      ),
+    return PageScaffold(
+      title: context.l10n.profile,
       // The session can end while this screen is open.
       body: user == null
           ? Center(

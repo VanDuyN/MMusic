@@ -100,13 +100,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
   @override
   Widget build(BuildContext context) {
     final onSubmitted = widget.onSubmitted;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: AppColors.darkGray,
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: widget.controller,
         validator: widget.validator,
@@ -122,7 +117,14 @@ class _AuthTextFieldState extends State<AuthTextField> {
         onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
         style: const TextStyle(color: AppColors.text),
         decoration: InputDecoration(
-          border: InputBorder.none,
+          // Filled here and not by a box around the field, so that what is
+          // wrong with it reads below the colour.
+          filled: true,
+          fillColor: AppColors.darkGray,
+          border: UnderlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide.none,
+          ),
           labelText: widget.label,
           labelStyle: const TextStyle(color: AppColors.textSecondary),
           floatingLabelStyle: WidgetStateTextStyle.resolveWith(
@@ -134,7 +136,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
           ),
           errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
           errorMaxLines: 2,
-          icon: Icon(widget.icon, color: AppColors.textSecondary),
+          prefixIcon: Icon(widget.icon, color: AppColors.textSecondary),
           suffixIcon: widget.isPassword
               ? IconButton(
                   tooltip: _isObscured

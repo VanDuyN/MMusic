@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mmusic/data/repositories/catalog_repository.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
+import 'package:mmusic/ui/core/utils/messages.dart';
+import 'package:mmusic/ui/core/widgets/loader_view.dart';
 import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/home/view/home_view.dart';
+import 'package:mmusic/ui/features/home/widgets/home_cards.dart';
 import 'package:mmusic/ui/features/library/view/library_view.dart';
 import 'package:mmusic/ui/features/player/view/player_view.dart';
 import 'package:mmusic/ui/features/search/view/search_view.dart';
@@ -35,6 +40,51 @@ void main() {
   }
 
   group('home', () {
+    testWidgets('greets by name only who is logged in', (tester) async {
+      await open(tester, const HomeView());
+      expect(find.text('MMusic'), findsOneWidget);
+      expect(find.text('Chào mừng quay trở lại'), findsNothing);
+
+      final app = TestApp(
+        FakeBackend({...catalogueHandlers(), ...loggedInHandlers()}),
+        token: fakeToken('a@b.c'),
+      );
+      await tester.runAsync(app.auth.restore);
+      await tester.pumpWidget(const SizedBox());
+      await app.open(tester, const HomeView());
+      await settleAnswers(tester);
+      expect(find.text('Chào mừng quay trở lại'), findsOneWidget);
+      expect(find.text('Người Dùng'), findsOneWidget);
+    });
+
+    testWidgets('the albums come where their places were', (tester) async {
+      final answer = Completer<void>();
+      final handlers = catalogueHandlers();
+      final app = TestApp(
+        FakeBackend({
+          for (final MapEntry(:key, :value) in handlers.entries)
+            key: (request) async {
+              await answer.future;
+              return value(request);
+            },
+        }),
+      );
+      await app.open(tester, const HomeView());
+      await tester.pumpAndSettle();
+      final place = tester.getRect(find.byType(SkeletonBlock).first);
+
+      answer.complete();
+      await settleAnswers(tester);
+      expect(find.byType(SkeletonBlock), findsNothing);
+      final card = find.byType(AlbumCard).first;
+      expect(
+        tester.getRect(
+          find.descendant(of: card, matching: find.byType(InkWell)),
+        ),
+        place,
+      );
+    });
+
     testWidgets('shows every section', (tester) async {
       await open(tester, const HomeView());
 
@@ -387,6 +437,16 @@ void main() {
     testWidgets('the deck is hidden until something plays', (tester) async {
       await open(tester, const Scaffold(body: PlayerDeck()));
       expect(find.byType(ListTile), findsNothing);
+    });
+
+    testWidgets('a notice leaves the deck free', (tester) async {
+      await play(tester, const MainTabs());
+      showNotice(tester.element(find.byType(HomeView)), 'Đã thêm');
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(find.text('Đã thêm')).dy,
+        lessThan(tester.getTopLeft(find.byType(PlayerDeck)).dy),
+      );
     });
 
     testWidgets('follows the queue', (tester) async {

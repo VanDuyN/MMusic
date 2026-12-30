@@ -178,6 +178,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get welcomeBack => 'Chào mừng quay trở lại';
 
   @override
+  String get guestGreeting => 'Bạn muốn nghe gì hôm nay?';
+
+  @override
   String get notifications => 'Thông báo';
 
   @override

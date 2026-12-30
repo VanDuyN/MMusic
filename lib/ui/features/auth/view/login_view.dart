@@ -64,6 +64,17 @@ class _LoginViewState extends ConsumerState<LoginView> {
     }
   }
 
+  /// Going back from there leads here again.
+  Future<void> _openRegister() async {
+    final answer = await context.push<Object>(
+      Routes.withReturn(Routes.register, widget.from),
+      extra: true,
+    );
+    if (!mounted) return;
+    if (answer == true) return leaveAuth(context, widget.from);
+    if (answer is String && answer.isNotEmpty) _email.text = answer;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuthPage(
@@ -116,9 +127,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
         AuthSwitchLink(
           question: context.l10n.noAccountQuestion,
           action: context.l10n.registerNow,
-          onTap: () => context.pushReplacement(
-            Routes.withReturn(Routes.register, widget.from),
-          ),
+          onTap: _openRegister,
         ),
       ],
     );

@@ -38,24 +38,40 @@ void main() {
     tester,
   ) async {
     final app = await play(tester);
-    expect(colorOf(tester, 'Câu 1'), AppColors.text60);
+    expect(colorOf(tester, 'Câu 1'), AppColors.text50);
 
     app.player.tick(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
-    expect(colorOf(tester, 'Câu 1'), AppColors.text);
-    expect(colorOf(tester, 'Câu 2'), AppColors.text60);
+    expect(colorOf(tester, 'Câu 1'), AppColors.accentLight);
+    expect(colorOf(tester, 'Câu 2'), AppColors.text50);
 
     final title = middleOf(tester, find.text('Lời'));
     app.player.tick(const Duration(seconds: 20));
     await tester.pumpAndSettle();
-    expect(colorOf(tester, 'Câu 1'), AppColors.text60);
-    expect(colorOf(tester, 'Câu 20'), AppColors.text);
+    expect(colorOf(tester, 'Câu 1'), AppColors.text50);
+    expect(colorOf(tester, 'Câu 20'), AppColors.accentLight);
     expect(
       middleOf(tester, find.text('Câu 20')),
       closeTo(middleOf(tester, find.byType(SyncedLyrics)), 30),
     );
     // The page itself stays where it was.
     expect(middleOf(tester, find.text('Lời')), title);
+  });
+
+  testWidgets('the last line can be read above the buttons of the phone', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.resetPadding);
+    await play(tester);
+    tester.view.physicalSize = const Size(480, 700);
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Lời'), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byType(SyncedLyrics)).dy,
+      lessThan(700 - 48),
+    );
   });
 
   testWidgets('tapping a line plays from there', (tester) async {
@@ -65,7 +81,7 @@ void main() {
     await tester.tap(find.text('Câu 4'));
     await tester.pumpAndSettle();
     expect(app.player.position, const Duration(seconds: 4));
-    expect(colorOf(tester, 'Câu 4'), AppColors.text);
+    expect(colorOf(tester, 'Câu 4'), AppColors.accentLight);
   });
 
   testWidgets('stays where the user scrolls it for a moment', (tester) async {

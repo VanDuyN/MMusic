@@ -140,7 +140,10 @@ GoRouter createRouter({
             path: 'register',
             pageBuilder: (_, state) => _opened(
               state,
-              RegisterView(from: state.uri.queryParameters['from']),
+              RegisterView(
+                from: state.uri.queryParameters['from'],
+                isAboveLogin: state.extra == true,
+              ),
             ),
           ),
         ],

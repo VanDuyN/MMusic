@@ -7,7 +7,6 @@ import 'package:mmusic/ui/core/view_models/catalogue_view_model.dart';
 import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/widgets/catalog_tiles.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
-import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/core/widgets/song_tile.dart';
 import 'package:mmusic/ui/features/search/view_model/search_state.dart';
@@ -91,7 +90,6 @@ class _SearchViewState extends ConsumerState<SearchView>
                       builder: (_, catalogue) => _Browse(catalogue),
                     ),
             ),
-            const PlayerDeck(),
           ],
         ),
       ),

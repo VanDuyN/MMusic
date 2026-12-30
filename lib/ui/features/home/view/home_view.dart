@@ -11,7 +11,6 @@ import 'package:mmusic/ui/core/view_models/playback_view_model.dart';
 import 'package:mmusic/ui/core/view_models/session_view_model.dart';
 import 'package:mmusic/ui/core/widgets/artwork.dart';
 import 'package:mmusic/ui/core/widgets/loader_view.dart';
-import 'package:mmusic/ui/core/widgets/player_deck.dart';
 import 'package:mmusic/ui/core/widgets/section_title.dart';
 import 'package:mmusic/ui/features/home/view_model/for_you_view_model.dart';
 import 'package:mmusic/ui/features/home/widgets/app_drawer.dart';
@@ -24,7 +23,7 @@ class HomeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       drawer: const AppDrawer(),
-      appBar: _appBar(context),
+      appBar: _appBar(context, ref),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -43,6 +42,7 @@ class HomeView extends ConsumerWidget {
               child: LoaderView(
                 value: ref.watch(catalogueViewModelProvider),
                 onRetry: () => ref.invalidate(catalogueViewModelProvider),
+                skeleton: const _HomeSkeleton(),
                 builder: (_, catalogue) => RefreshIndicator(
                   onRefresh: () => refreshWithNotice(
                     context,
@@ -52,14 +52,16 @@ class HomeView extends ConsumerWidget {
                 ),
               ),
             ),
-            const PlayerDeck(),
           ],
         ),
       ),
     );
   }
 
-  AppBar _appBar(BuildContext context) {
+  AppBar _appBar(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(
+      sessionViewModelProvider.select((session) => session.user?.name ?? ''),
+    );
     return AppBar(
       titleSpacing: 0,
       leadingWidth: 70,
@@ -70,16 +72,18 @@ class HomeView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.l10n.welcomeBack,
+            name.isEmpty ? 'MMusic' : context.l10n.welcomeBack,
             style: const TextStyle(
               color: AppColors.text,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const Text(
-            'mmusic',
-            style: TextStyle(
+          Text(
+            name.isEmpty ? context.l10n.guestGreeting : name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -131,6 +135,73 @@ class _ProfileButton extends ConsumerWidget {
   }
 }
 
+const _sectionsPadding = EdgeInsets.only(top: 24, bottom: 16);
+
+const _albumGrid = SliverGridDelegateWithFixedCrossAxisCount(
+  crossAxisCount: 2,
+  mainAxisExtent: 76,
+);
+
+/// [_Sections] before anything is known but the titles.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeleton(
+      padding: _sectionsPadding,
+      children: [
+        SectionTitle(context.l10n.topAlbums),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          primary: false,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: _albumGrid,
+          itemCount: 6,
+          itemBuilder: (_, _) =>
+              const Padding(padding: EdgeInsets.all(4), child: SkeletonBlock()),
+        ),
+        const SizedBox(height: 20),
+        SectionTitle(context.l10n.suggestedCategories),
+        const SizedBox(height: 8),
+        const _SkeletonCovers(size: 150, top: 30),
+        const SizedBox(height: 34),
+        SectionTitle(context.l10n.forYou),
+        const SizedBox(height: 8),
+        const _SkeletonCovers(size: 182),
+      ],
+    );
+  }
+}
+
+/// The covers of a row that scrolls sideways.
+class _SkeletonCovers extends StatelessWidget {
+  const _SkeletonCovers({required this.size, this.top = 0});
+
+  final double size;
+
+  /// Room for a name above the cover.
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: top + size,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        primary: false,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.only(left: 16, top: top),
+        itemCount: 4,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, _) => SkeletonBlock(width: size),
+      ),
+    );
+  }
+}
+
 class _Sections extends ConsumerWidget {
   const _Sections(this.catalogue);
 
@@ -144,7 +215,7 @@ class _Sections extends ConsumerWidget {
     final songsHeight = heightWithText(context, 240, 26);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: 24, bottom: 16),
+      padding: _sectionsPadding,
       children: [
         SectionTitle(context.l10n.topAlbums),
         const SizedBox(height: 8),
@@ -156,10 +227,7 @@ class _Sections extends ConsumerWidget {
             // The cards have a margin of 4 themselves.
             padding: const EdgeInsets.symmetric(horizontal: 12),
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisExtent: 76,
-            ),
+            gridDelegate: _albumGrid,
             itemCount: albums.length,
             itemBuilder: (_, index) => AlbumCard(albums[index]),
           ),

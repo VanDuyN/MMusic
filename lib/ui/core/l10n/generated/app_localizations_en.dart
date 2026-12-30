@@ -179,6 +179,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeBack => 'Welcome back';
 
   @override
+  String get guestGreeting => 'What would you like to hear?';
+
+  @override
   String get notifications => 'Notifications';
 
   @override

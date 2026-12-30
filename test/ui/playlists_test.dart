@@ -212,6 +212,31 @@ void main() {
     expect(find.text('Danh sách phát chưa có bài hát nào'), findsOneWidget);
   });
 
+  testWidgets('the buttons of a row are on one axis', (tester) async {
+    await openPlaylist(tester);
+    expect(
+      tester.getCenter(find.byIcon(Icons.more_vert).first).dy,
+      tester.getCenter(find.byIcon(Icons.remove_circle_outline).first).dy,
+    );
+  });
+
+  testWidgets('the place of a song that was taken out closes gradually', (
+    tester,
+  ) async {
+    await openPlaylist(tester);
+    final top = tester.getTopLeft(find.byType(SongTile).first).dy;
+    final below = tester.getTopLeft(find.byType(SongTile).last).dy;
+    await tester.tap(find.byTooltip('Bỏ khỏi danh sách phát').first);
+    final places = <double>[];
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 16));
+      places.add(tester.getTopLeft(find.byType(SongTile).last).dy);
+    }
+    expect(places.last, top);
+    expect(places.where((it) => it > top && it < below).length, greaterThan(5));
+  });
+
   testWidgets('a song that was taken out goes back to its place', (
     tester,
   ) async {

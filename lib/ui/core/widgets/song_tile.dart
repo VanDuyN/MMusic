@@ -28,7 +28,8 @@ class SongTile extends ConsumerWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(1),
-        margin: const EdgeInsets.only(top: 10),
+        // As much below as above: buttons beside the row are centred on it.
+        margin: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           children: [
             ClipRRect(
