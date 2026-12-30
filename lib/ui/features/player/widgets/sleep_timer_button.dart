@@ -4,15 +4,21 @@ import 'package:mmusic/ui/core/l10n/l10n.dart';
 import 'package:mmusic/ui/core/theme/app_colors.dart';
 import 'package:mmusic/ui/features/player/view_model/sleep_timer_view_model.dart';
 
+String _stopsAt(BuildContext context, DateTime time) =>
+    context.l10n.musicStopsAt(TimeOfDay.fromDateTime(time).format(context));
+
 /// Opens the choice of when the music stops by itself.
 class SleepTimerButton extends ConsumerWidget {
   const SleepTimerButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isOn = ref.watch(sleepTimerViewModelProvider) != null;
+    final l10n = context.l10n;
+    final endsAt = ref.watch(sleepTimerViewModelProvider);
     return IconButton(
-      tooltip: context.l10n.sleepTimer,
+      tooltip: endsAt == null
+          ? l10n.sleepTimer
+          : '${l10n.sleepTimer}. ${_stopsAt(context, endsAt)}',
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: AppColors.darkGray,
@@ -20,7 +26,7 @@ class SleepTimerButton extends ConsumerWidget {
         useSafeArea: true,
         builder: (_) => const _SleepTimerMenu(),
       ),
-      icon: Icon(isOn ? Icons.bedtime : Icons.bedtime_outlined),
+      icon: Icon(endsAt != null ? Icons.bedtime : Icons.bedtime_outlined),
     );
   }
 }
@@ -49,9 +55,7 @@ class _SleepTimerMenu extends ConsumerWidget {
               subtitle: endsAt == null
                   ? null
                   : Text(
-                      l10n.musicStopsAt(
-                        TimeOfDay.fromDateTime(endsAt).format(context),
-                      ),
+                      _stopsAt(context, endsAt),
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
             ),

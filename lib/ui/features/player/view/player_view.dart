@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,10 +36,10 @@ class PlayerView extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_sharp, weight: 28),
         ),
         title: Text(
-          song?.title ?? '',
+          song == null ? '' : context.l10n.nowPlaying,
           style: const TextStyle(
             color: AppColors.text80,
-            fontSize: 12,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -56,12 +58,7 @@ class PlayerView extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Artwork(
-                    song.artUri?.toString() ?? '',
-                    width: 330,
-                    height: 345,
-                    fit: BoxFit.contain,
-                  ),
+                  _Cover(song),
                   _Title(song),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
@@ -74,6 +71,28 @@ class PlayerView extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// Square, and smaller on a narrow screen.
+class _Cover extends StatelessWidget {
+  const _Cover(this.song);
+
+  final MediaItem song;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final size = math.min(constraints.maxWidth, 330.0);
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Artwork(
+          song.artUri?.toString() ?? '',
+          width: size,
+          height: size,
+        ),
+      );
+    },
+  );
 }
 
 class _Title extends StatelessWidget {
@@ -132,12 +151,15 @@ class _Lyrics extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 30),
-              child: Text(
-                context.l10n.lyrics,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 18,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.lyrics,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
                 ),
               ),
             ),

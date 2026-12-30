@@ -25,7 +25,7 @@ class AlbumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+      padding: const EdgeInsets.all(4),
       child: Material(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
@@ -34,7 +34,7 @@ class AlbumCard extends StatelessWidget {
           onTap: () => context.push<void>(Routes.album(album.id)),
           child: Row(
             children: [
-              Artwork(album.image, width: 65, height: 67),
+              Artwork(album.image, width: 68, height: 68),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: 10, right: 5),
@@ -68,7 +68,7 @@ class CategoryCover extends StatelessWidget {
     return InkWell(
       onTap: () => context.push<void>(Routes.category(category.id)),
       child: Padding(
-        padding: const EdgeInsets.only(left: 20, right: 5, top: 10),
+        padding: const EdgeInsets.only(right: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -108,18 +108,18 @@ class SongCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 182,
-      margin: const EdgeInsets.only(left: 15, top: 5, right: 10),
+      margin: const EdgeInsets.only(right: 12),
       child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(8),
               child: Artwork(song.image, width: 182, height: 182),
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 10, top: 8, right: 1),
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
                 song.name,
                 maxLines: 1,
@@ -132,7 +132,7 @@ class SongCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 10, top: 2, right: 1),
+              padding: const EdgeInsets.only(top: 2),
               child: Text(
                 song.artistName,
                 maxLines: 1,
@@ -159,7 +159,7 @@ class ArtistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 15),
+      padding: const EdgeInsets.only(right: 12),
       child: InkWell(
         onTap: () => context.push<void>(Routes.artist(artist.id)),
         child: Column(

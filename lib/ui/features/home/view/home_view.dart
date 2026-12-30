@@ -141,43 +141,43 @@ class _Sections extends ConsumerWidget {
     final albums = catalogue.albums.mostPlayedFirst.take(6).toList();
     final forYou = ref.watch(forYouProvider);
     final songs = forYou.value ?? const <Song>[];
-    final songsHeight = heightWithText(context, 250, 26);
+    final songsHeight = heightWithText(context, 240, 26);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: 25),
+      padding: const EdgeInsets.only(top: 24, bottom: 16),
       children: [
         SectionTitle(context.l10n.topAlbums),
-        const SizedBox(height: 5),
+        const SizedBox(height: 8),
         if (albums.isEmpty)
           EmptyText(context.l10n.noAlbums)
         else
           GridView.builder(
             shrinkWrap: true,
-            padding: const EdgeInsets.only(left: 15, right: 5),
+            // The cards have a margin of 4 themselves.
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              crossAxisSpacing: 3,
-              mainAxisSpacing: 3,
-              mainAxisExtent: 83,
+              mainAxisExtent: 76,
             ),
             itemCount: albums.length,
             itemBuilder: (_, index) => AlbumCard(albums[index]),
           ),
         const SizedBox(height: 20),
         SectionTitle(context.l10n.suggestedCategories),
+        const SizedBox(height: 8),
         _Row(
           name: 'categories',
-          height: heightWithText(context, 200, 16),
+          height: heightWithText(context, 190, 16),
           emptyText: context.l10n.noCategories,
           children: [
             for (final category in catalogue.categories.take(10))
               CategoryCover(category),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         SectionTitle(context.l10n.forYou),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (forYou.isLoading && !forYou.hasValue)
           SizedBox(
             height: songsHeight,
@@ -201,12 +201,12 @@ class _Sections extends ConsumerWidget {
                 ),
             ],
           ),
+        const SizedBox(height: 24),
         SectionTitle(context.l10n.artists),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _Row(
           name: 'artists',
           height: heightWithText(context, 210, 15),
-          padding: const EdgeInsets.only(left: 20),
           emptyText: context.l10n.noArtists,
           children: [
             for (final artist in catalogue.artists.take(10)) ArtistCard(artist),
@@ -224,14 +224,12 @@ class _Row extends StatelessWidget {
     required this.height,
     required this.emptyText,
     required this.children,
-    this.padding = EdgeInsets.zero,
   });
 
   final String name;
   final double height;
   final String emptyText;
   final List<Widget> children;
-  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +239,8 @@ class _Row extends StatelessWidget {
       child: ListView(
         key: PageStorageKey(name),
         scrollDirection: Axis.horizontal,
-        padding: padding,
+        // The cards have a gap of 12 behind them.
+        padding: const EdgeInsets.only(left: 16, right: 4),
         children: children,
       ),
     );
