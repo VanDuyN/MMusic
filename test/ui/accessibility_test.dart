@@ -28,17 +28,12 @@ void main() {
     await settleAnswers(tester);
   }
 
-  Future<void> expectAccessible(
-    WidgetTester tester, {
-    bool withContrast = true,
-  }) async {
+  Future<void> expectAccessible(WidgetTester tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pump();
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    if (withContrast) {
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
   }
 
@@ -68,8 +63,6 @@ void main() {
     });
   }
 
-  // White on the brand colour of the main button is 3.1 to 1, under the 4.5 the
-  // guideline asks for. Listed in docs/ROADMAP.md: it takes another colour.
   for (final route in [
     Routes.login,
     Routes.register,
@@ -82,7 +75,7 @@ void main() {
         loggedIn: route != Routes.login && route != Routes.register,
       );
       await go(tester, route);
-      await expectAccessible(tester, withContrast: false);
+      await expectAccessible(tester);
     });
   }
 
@@ -102,8 +95,7 @@ void main() {
     testWidgets('the player', (tester) async {
       await play(tester);
       await go(tester, Routes.player);
-      // The title of the lyrics bar: also white on a brand colour.
-      await expectAccessible(tester, withContrast: false);
+      await expectAccessible(tester);
     });
 
     for (final (name, icon, route) in [
